@@ -8,6 +8,7 @@ import { Collections } from '@/utils/collections';
 import { ErrorBoundary } from '@/components/controls/error-boundary/error-boundary';
 import { HeaderText } from '@/components/controls/header-text/header-text';
 import { Hero } from '@/models/hero';
+import { PageToolbar } from '@/components/panels/new-ui/page-toolbar/page-toolbar';
 import { PregenData } from '@/data/pregen-data';
 import { PregenInfo } from '@/components/panels/token/token';
 import { PregenLogic } from '@/logic/pregen-logic';
@@ -18,6 +19,7 @@ import { TipData } from '@/data/tip-data';
 import { TipPanel } from '@/components/panels/tip/tip-panel';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { useNavigation } from '@/hooks/use-navigation';
+import { useNewUI } from '@/hooks/use-new-ui';
 import { useState } from 'react';
 
 import './welcome-page.scss';
@@ -43,6 +45,7 @@ export const WelcomePage = (props: Props) => {
 	const showTips = options.showTips;
 	const [ tipIndex, setTipIndex ] = useState<number>(0);
 	const navigation = useNavigation();
+	const newUI = useNewUI();
 
 	const toggleTips = () => {
 		dataManager.saveOptions({
@@ -66,13 +69,35 @@ export const WelcomePage = (props: Props) => {
 		)
 	};
 
+	// The new UI's sidebar / bottom nav already reach Heroes, Library and Session, so only the rest go in the menu
+	const toolbar = (
+		<PageToolbar
+			eyebrow='Forge Steel'
+			title='Welcome'
+			secondary={
+				tips.length > 0 && !isSmall ?
+					[ { key: 'tips', label: showTips ? 'Hide Tips' : 'Show Tips', icon: showTips ? <BulbFilled /> : <BulbOutlined />, onClick: toggleTips } ]
+					: []
+			}
+			menu={[
+				{ key: 'backup', label: 'Backup', onClick: () => navigation.goToBackup() },
+				{ key: 'clocktower', label: 'Clocktower', onClick: () => navigation.goToClocktower() }
+			]}
+		/>
+	);
+
 	if (isSmall) {
 		return (
 			<ErrorBoundary name='welcome-page'>
 				<div className='welcome-page'>
-					<AppHeader>
-						<ButtonGroup buttons={[ menu ]} />
-					</AppHeader>
+					{
+						newUI ?
+							toolbar
+							:
+							<AppHeader>
+								<ButtonGroup buttons={[ menu ]} />
+							</AppHeader>
+					}
 					<ErrorBoundary>
 						<div className='welcome-page-content compact'>
 							<div className='welcome-column'>
@@ -98,21 +123,26 @@ export const WelcomePage = (props: Props) => {
 	return (
 		<ErrorBoundary name='welcome-page'>
 			<div className='welcome-page'>
-				<AppHeader>
-					<ButtonGroup
-						buttons={[
-							tips.length > 0 ?
-								{
-									type: 'button',
-									tooltip: showTips ? 'Hide Tips' : 'Show Tips',
-									icon: showTips ? <BulbFilled style={{ color: 'rgba(64, 150, 255)' }} /> : <BulbOutlined />,
-									onClick: toggleTips
-								}
-								: null,
-							menu
-						]}
-					/>
-				</AppHeader>
+				{
+					newUI ?
+						toolbar
+						:
+						<AppHeader>
+							<ButtonGroup
+								buttons={[
+									tips.length > 0 ?
+										{
+											type: 'button',
+											tooltip: showTips ? 'Hide Tips' : 'Show Tips',
+											icon: showTips ? <BulbFilled style={{ color: 'rgba(64, 150, 255)' }} /> : <BulbOutlined />,
+											onClick: toggleTips
+										}
+										: null,
+									menu
+								]}
+							/>
+						</AppHeader>
+				}
 				<div className='welcome-page-content'>
 					<div className='welcome-column'>
 						<Welcome
@@ -167,6 +197,7 @@ interface WelcomeProps {
 }
 
 const Welcome = (props: WelcomeProps) => {
+	const newUI = useNewUI();
 	const navigation = useNavigation();
 	const [ page, setPage ] = useState<WelcomeType>('player');
 	const options = useOptions();
@@ -208,7 +239,7 @@ const Welcome = (props: WelcomeProps) => {
 								</li>
 							</ul>
 							<div className='ds-text'>
-								In addition, you can quickly look up rules at any time using the Reference button at the bottom right of the screen.
+								In addition, you can quickly look up rules at any time using the Reference button {newUI ? 'in the menu' : 'at the bottom right of the screen'}.
 							</div>
 						</div>
 						<div className='welcome-buttons'>

@@ -2,7 +2,7 @@ import { BookOutlined, DesktopOutlined, InfoCircleOutlined, MoonOutlined, PlayCi
 import { FooterParams, openPatreon } from '@/components/panels/app-footer/app-footer';
 import { NavAction, NavSection } from '@/components/panels/new-ui/nav-types';
 import { Outlet, useLocation, useNavigate } from 'react-router';
-import { ReactNode, useState } from 'react';
+import { ReactNode, useState, useSyncExternalStore } from 'react';
 import { useDataManager, useOptions } from '@/contexts/data-context';
 import { BottomNav } from '@/components/panels/new-ui/bottom-nav/bottom-nav';
 import { CookieConsent } from '@/components/panels/cookie-consent/cookie-consent';
@@ -13,6 +13,7 @@ import { Sidebar } from '@/components/panels/new-ui/sidebar/sidebar';
 import { ThemeMode } from '@/utils/theme';
 import { useLayout } from '@/hooks/use-layout';
 import { useNavigation } from '@/hooks/use-navigation';
+import { usePageChrome } from '@/components/main/new-ui/page-chrome-context';
 import { useTheme } from '@/hooks/use-theme';
 
 import './app-shell.scss';
@@ -26,8 +27,6 @@ const PatreonIcon = () => (
 
 interface Props {
 	footerParams: FooterParams;
-	// Actions for the current page's header bar (compact and medium). The first two show as icons.
-	pageActions?: NavAction[];
 }
 
 // Pages that are an area's root (the shield shows) rather than a page inside one (the back arrow shows)
@@ -85,6 +84,8 @@ const getTitle = (segments: string[], libraryLabels: Map<string, string>): strin
 export const AppShell = (props: Props) => {
 	const { footerParams } = props;
 	const layout = useLayout();
+	const chrome = usePageChrome();
+	const pageActive = useSyncExternalStore(chrome.subscribe, chrome.getPageActive);
 	const location = useLocation();
 	const navigate = useNavigate();
 	const navigation = useNavigation();
@@ -169,11 +170,13 @@ export const AppShell = (props: Props) => {
 		dataManager.saveOptions({ ...options, sidebarCollapsed: !options.sidebarCollapsed });
 	};
 
+	// Compact and medium: the foot under the content, where a page's primary action goes
 	const content = (
 		<div className='nu-shell-content'>
 			<div className='main'>
 				<Outlet />
 			</div>
+			{layout !== 'wide' ? <div className='nu-shell-foot' ref={chrome.setFoot} /> : null}
 			<CookieConsent variant='shell' />
 		</div>
 	);
@@ -203,7 +206,8 @@ export const AppShell = (props: Props) => {
 				isTopLevel={topLevel}
 				onHome={() => navigation.goToWelcome()}
 				onBack={onBack}
-				actions={props.pageActions ?? []}
+				pageActive={pageActive}
+				setPageNode={chrome.setHeader}
 			/>
 			{content}
 			<BottomNav items={sections} more={more} />

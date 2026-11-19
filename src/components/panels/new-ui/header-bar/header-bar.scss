@@ -45,6 +45,9 @@ html[data-ui='new'] {
 		flex: 1 1 auto;
 		min-width: 0;
 		margin: 0;
+		// The global classic h1 rule draws a 5px rule underneath
+		padding: 0;
+		border: 0;
 		overflow: hidden;
 		color: var(--nu-chrome-text-active);
 		font-family: var(--nu-font-chapter);
@@ -61,5 +64,21 @@ html[data-ui='new'] {
 		display: flex;
 		align-items: center;
 		flex: 0 0 auto;
+	}
+}
+
+html[data-ui='new'] {
+	// Where a page's toolbar puts its title and icon actions (see PageToolbar)
+	.nu-header-page {
+		flex: 1 1 auto;
+		min-width: 0;
+		display: flex;
+		align-items: center;
+		gap: var(--nu-space-3);
+	}
+
+	.nu-header-action:disabled {
+		opacity: 0.4;
+		cursor: not-allowed;
 	}
 }

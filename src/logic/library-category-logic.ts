@@ -12,6 +12,20 @@ export interface LibraryCategories {
 }
 
 export class LibraryCategoryLogic {
+	// "Ancestries" → "Ancestry", "Classes" → "Class", "Monster Groups" → "Monster Group", "Terrain" → "Terrain"
+	static getSingularLabel(label: string): string {
+		if (label.endsWith('ies')) {
+			return `${label.slice(0, -3)}y`;
+		}
+		if (label.endsWith('sses')) {
+			return label.slice(0, -2);
+		}
+		if (label.endsWith('s')) {
+			return label.slice(0, -1);
+		}
+		return label;
+	}
+
 	// The kinds shown in the Library's selector, grouped the same way on every layout.
 	static getCategories(showMonsters: boolean): LibraryCategories {
 		const player: LibraryCategory[] = [

@@ -5,6 +5,7 @@ import { AppHeader } from '@/components/panels/app-header/app-header';
 import { CheckIcon } from '@/components/controls/check-icon/check-icon';
 import { ConnectionSettings } from '@/models/connection-settings';
 import { ErrorBoundary } from '@/components/controls/error-boundary/error-boundary';
+import { PageToolbar } from '@/components/panels/new-ui/page-toolbar/page-toolbar';
 import { PatreonLogic } from '@/logic/patreon-logic';
 import { PatreonService } from '@/services/patreon-service';
 import { PatreonSession } from '@/models/patreon-connection';
@@ -12,6 +13,7 @@ import { PatreonStatusPanel } from '@/components/panels/connection-settings/patr
 import { Utils } from '@/utils/utils';
 import axios from 'axios';
 import { useNavigation } from '@/hooks/use-navigation';
+import { useNewUI } from '@/hooks/use-new-ui';
 import { useSearchParams } from 'react-router';
 
 import './auth-page.scss';
@@ -25,6 +27,7 @@ interface Props {
 export const AuthPage = (props: Props) => {
 	const [ searchParams ] = useSearchParams();
 	const navigation = useNavigation();
+	const newUI = useNewUI();
 	const service = new PatreonService();
 
 	const [ showTransferButton, setShowTransferButton ] = useState<boolean>(false);
@@ -116,7 +119,7 @@ export const AuthPage = (props: Props) => {
 	return (
 		<ErrorBoundary>
 			<div className='auth-page'>
-				<AppHeader />
+				{newUI ? <PageToolbar eyebrow='Forge Steel' title='Patreon Connection' /> : <AppHeader />}
 				<div className='auth-page-content'>
 					<div className='data-loader-container'>
 						<div className='overall-state'>

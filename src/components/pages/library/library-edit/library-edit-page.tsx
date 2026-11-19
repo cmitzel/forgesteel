@@ -39,6 +39,7 @@ import { Montage } from '@/models/montage';
 import { MontageEditPanel } from '@/components/panels/edit/montage-edit/montage-edit-panel';
 import { Negotiation } from '@/models/negotiation';
 import { NegotiationEditPanel } from '@/components/panels/edit/negotiation-edit/negotiation-edit-panel';
+import { PageToolbar } from '@/components/panels/new-ui/page-toolbar/page-toolbar';
 import { PanelMode } from '@/enums/panel-mode';
 import { Perk } from '@/models/perk';
 import { Project } from '@/models/project';
@@ -56,6 +57,7 @@ import { Utils } from '@/utils/utils';
 import { useDirectorSourcebooks } from '@/contexts/data-context';
 import { useIsSmall } from '@/hooks/use-is-small';
 import { useNavigation } from '@/hooks/use-navigation';
+import { useNewUI } from '@/hooks/use-new-ui';
 import { useParams } from 'react-router';
 import { useState } from 'react';
 import { useTitle } from '@/hooks/use-title';
@@ -75,6 +77,7 @@ export const LibraryEditPage = (props: Props) => {
 	// Encounters, maps and adventures are edited with their monster groups as the director's tools will see them
 	const directorSourcebooks = useDirectorSourcebooks();
 	const navigation = useNavigation();
+	const newUI = useNewUI();
 	const { kind, sourcebookID, elementID } = useParams<{ kind: SourcebookElementKind, sourcebookID: string, elementID: string }>();
 
 	const findOriginal = (): Element | undefined => {
@@ -387,14 +390,26 @@ export const LibraryEditPage = (props: Props) => {
 	return (
 		<ErrorBoundary>
 			<div className='library-edit-page'>
-				<AppHeader subheader={getSubheader()}>
-					<ButtonGroup
-						buttons={[
-							{ type: 'button', label: isSmall ? undefined : 'Save Changes', icon: <SaveOutlined />, primary: true, disabled: !dirty || !element, onClick: () => props.saveChanges(kind!, sourcebookID!, element!) },
-							{ type: 'button', label: isSmall ? undefined : 'Cancel', icon: <CloseOutlined />, onClick: () => navigation.goToLibrary(kind!, elementID!) }
-						]}
-					/>
-				</AppHeader>
+				{
+					newUI ?
+						<PageToolbar
+							eyebrow='Library · Edit'
+							title={element?.name || 'Element'}
+							secondary={[
+								{ key: 'cancel', label: 'Cancel', icon: <CloseOutlined />, onClick: () => navigation.goToLibrary(kind!, elementID!) }
+							]}
+							primary={{ key: 'save', label: 'Save Changes', icon: <SaveOutlined />, disabled: !dirty || !element, onClick: () => props.saveChanges(kind!, sourcebookID!, element!) }}
+						/>
+						:
+						<AppHeader subheader={getSubheader()}>
+							<ButtonGroup
+								buttons={[
+									{ type: 'button', label: isSmall ? undefined : 'Save Changes', icon: <SaveOutlined />, primary: true, disabled: !dirty || !element, onClick: () => props.saveChanges(kind!, sourcebookID!, element!) },
+									{ type: 'button', label: isSmall ? undefined : 'Cancel', icon: <CloseOutlined />, onClick: () => navigation.goToLibrary(kind!, elementID!) }
+								]}
+							/>
+						</AppHeader>
+				}
 				<div className='library-edit-page-content'>
 					{
 						element ?

@@ -1,6 +1,6 @@
 import { Alert, Button, Divider, Flex, Segmented } from 'antd';
 import { AppFooter, FooterParams } from '@/components/panels/app-footer/app-footer';
-import { ArrowRightOutlined, CopyOutlined, DoubleLeftOutlined, DoubleRightOutlined, EditOutlined, FilterFilled, FilterOutlined, PlayCircleOutlined, PlusOutlined, UploadOutlined } from '@ant-design/icons';
+import { ArrowRightOutlined, BookOutlined, CopyOutlined, DoubleLeftOutlined, DoubleRightOutlined, EditOutlined, FilterFilled, FilterOutlined, PlayCircleOutlined, PlusOutlined, UploadOutlined } from '@ant-design/icons';
 import { ButtonConfig, ButtonGroup, DangerConfig, DropdownConfig } from '@/components/controls/button-group/button-group';
 import { ReactNode, useState } from 'react';
 import { Sourcebook, SourcebookElementKind } from '@/models/sourcebook';
@@ -58,6 +58,7 @@ import { MontageSheetPage } from '@/components/panels/classic-sheet/montage-shee
 import { Negotiation } from '@/models/negotiation';
 import { NegotiationPanel } from '@/components/panels/elements/negotiation-panel/negotiation-panel';
 import { NegotiationSheetPage } from '@/components/panels/classic-sheet/negotiation-sheet/negotiation-sheet-page';
+import { PageToolbar } from '@/components/panels/new-ui/page-toolbar/page-toolbar';
 import { PanelMode } from '@/enums/panel-mode';
 import { Perk } from '@/models/perk';
 import { PerkPanel } from '@/components/panels/elements/perk-panel/perk-panel';
@@ -81,6 +82,7 @@ import { Toggle } from '@/components/controls/toggle/toggle';
 import { ViewSelector } from '@/components/panels/view-selector/view-selector';
 import { useIsSmall } from '@/hooks/use-is-small';
 import { useNavigation } from '@/hooks/use-navigation';
+import { useNewUI } from '@/hooks/use-new-ui';
 import { useParams } from 'react-router';
 import { useTitle } from '@/hooks/use-title';
 
@@ -108,6 +110,7 @@ interface Props {
 
 export const LibraryListPage = (props: Props) => {
 	const isSmall = useIsSmall();
+	const newUI = useNewUI();
 	const navigation = useNavigation();
 	const { kind, elementID } = useParams<{ kind: SourcebookElementKind, elementID: string }>();
 	const [ category, setCategory ] = useState<SourcebookElementKind>(kind || 'ancestry');
@@ -939,37 +942,61 @@ export const LibraryListPage = (props: Props) => {
 	const selected = getList(category).find(item => item.id == selectedID);
 	const getPanel = getElementPanel();
 
+	// The category's name, as the library's sidebar shows it
+	const categories = LibraryCategoryLogic.getCategories(showMonsters);
+	const categoryLabel = [ ...categories.player, ...categories.director, ...categories.homebrew ].find(c => c.kind === category)?.label ?? 'Library';
+
+	const addButton = (label?: string) => (
+		<AddBtn
+			label={label}
+			category={category}
+			sourcebooks={directorSourcebooks}
+			showMonsters={showMonsters}
+			sourcebookID={sourcebookID}
+			setShowMonsters={setShowMonsters}
+			setSourcebookID={setSourcebookID}
+			createElement={props.createElement}
+			importElement={props.importElement}
+		/>
+	);
+
 	return (
 		<ErrorBoundary>
 			<div className='library-list-page'>
-				<AppHeader subheader='Library'>
-					<ButtonGroup
-						buttons={[
-							{
-								type: 'control',
-								control: <SearchBox searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
-							},
-							{
-								type: 'control',
-								control: (
-									<AddBtn
-										category={category}
-										sourcebooks={directorSourcebooks}
-										showMonsters={showMonsters}
-										sourcebookID={sourcebookID}
-										setShowMonsters={setShowMonsters}
-										setSourcebookID={setSourcebookID}
-										createElement={props.createElement}
-										importElement={props.importElement}
-									/>
-								)
-							},
-							...getElementToolbarItems(),
-							{ type: 'control', control: getViewSelector() },
-							{ type: 'button', label: 'Sourcebooks', onClick: props.showSourcebooks }
-						]}
-					/>
-				</AppHeader>
+				{
+					newUI ?
+						<PageToolbar
+							eyebrow='Library'
+							title={categoryLabel}
+							secondary={[ { key: 'sourcebooks', label: 'Sourcebooks', icon: <BookOutlined />, onClick: props.showSourcebooks } ]}
+							primary={{ key: 'new', label: `New ${LibraryCategoryLogic.getSingularLabel(categoryLabel)}`, control: addButton(`New ${LibraryCategoryLogic.getSingularLabel(categoryLabel)}`) }}
+							extra={
+								<>
+									<SearchBox searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
+									{getViewSelector()}
+									<ButtonGroup buttons={getElementToolbarItems()} />
+								</>
+							}
+						/>
+						:
+						<AppHeader subheader='Library'>
+							<ButtonGroup
+								buttons={[
+									{
+										type: 'control',
+										control: <SearchBox searchTerm={searchTerm} setSearchTerm={setSearchTerm} />
+									},
+									{
+										type: 'control',
+										control: addButton()
+									},
+									...getElementToolbarItems(),
+									{ type: 'control', control: getViewSelector() },
+									{ type: 'button', label: 'Sourcebooks', onClick: props.showSourcebooks }
+								]}
+							/>
+						</AppHeader>
+				}
 				<ErrorBoundary>
 					<div className='library-list-page-content'>
 						{getSidebar()}

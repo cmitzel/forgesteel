@@ -25,6 +25,15 @@ html[data-ui='new'] {
 		overflow: hidden;
 	}
 
+	// Compact and medium: a page's primary action sits here, under its content. Empty (and hidden) otherwise.
+	.nu-shell-foot {
+		flex: 0 0 auto;
+
+		&:empty {
+			display: none;
+		}
+	}
+
 	.nu-patreon-logo {
 		width: 16px;
 		height: 16px;

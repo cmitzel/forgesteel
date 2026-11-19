@@ -3,6 +3,7 @@ import { Drawer } from 'antd';
 import { ErrorBoundary } from '@/components/controls/error-boundary/error-boundary';
 import { FooterParams } from '@/components/panels/app-footer/app-footer';
 import { Outlet } from 'react-router';
+import { PageChromeProvider } from '@/components/main/new-ui/page-chrome-context';
 import { ReactNode } from 'react';
 import { useNewUI } from '@/hooks/use-new-ui';
 
@@ -19,7 +20,9 @@ export const MainLayout = (props: Props) => {
 		<ErrorBoundary name='main-layout'>
 			{
 				newUI ?
-					<AppShell footerParams={props.footerParams} />
+					<PageChromeProvider>
+						<AppShell footerParams={props.footerParams} />
+					</PageChromeProvider>
 					:
 					<div className='main'>
 						<Outlet />

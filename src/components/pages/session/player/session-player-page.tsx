@@ -6,10 +6,12 @@ import { EncounterRunPanel } from '@/components/panels/run/encounter-run/encount
 import { ErrorBoundary } from '@/components/controls/error-boundary/error-boundary';
 import { MontageRunPanel } from '@/components/panels/run/montage-run/montage-run-panel';
 import { NegotiationRunPanel } from '@/components/panels/run/negotiation-run/negotiation-run-panel';
+import { PageToolbar } from '@/components/panels/new-ui/page-toolbar/page-toolbar';
 import { PanelMode } from '@/enums/panel-mode';
 import { Sourcebook } from '@/models/sourcebook';
 import { TacticalMapDisplayType } from '@/enums/tactical-map-display-type';
 import { TacticalMapPanel } from '@/components/panels/elements/tactical-map-panel/tactical-map-panel';
+import { useNewUI } from '@/hooks/use-new-ui';
 import { useSession } from '@/contexts/data-context';
 
 import './session-player-page.scss';
@@ -21,6 +23,7 @@ interface Props {
 
 export const SessionPlayerPage = (props: Props) => {
 	const session = useSession();
+	const newUI = useNewUI();
 	const getContent = () => {
 		const encounter = session.encounters.find(e => e.id === session.playerViewID);
 		if (encounter) {
@@ -83,7 +86,7 @@ export const SessionPlayerPage = (props: Props) => {
 	return (
 		<ErrorBoundary>
 			<div className='session-player-page'>
-				<AppHeader subheader='Forge Steel' />
+				{newUI ? <PageToolbar eyebrow='Session · Player' title='Player View' /> : <AppHeader subheader='Forge Steel' />}
 				<ErrorBoundary>
 					<div className='session-player-page-content'>
 						{getContent()}

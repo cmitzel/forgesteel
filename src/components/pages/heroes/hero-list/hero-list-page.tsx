@@ -3,7 +3,7 @@ import { Button, Divider, Space, Tabs, Upload } from 'antd';
 import { DownloadOutlined, PlusOutlined, TeamOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import { Hero, HeroOverview } from '@/models/hero';
 import { useHeroes, useHiddenSourcebookIDs, useOptions } from '@/contexts/data-context';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { AppHeader } from '@/components/panels/app-header/app-header';
 import { ButtonGroup } from '@/components/controls/button-group/button-group';
 import { Collections } from '@/utils/collections';
@@ -12,15 +12,18 @@ import { ErrorBoundary } from '@/components/controls/error-boundary/error-bounda
 import { Expander } from '@/components/controls/expander/expander';
 import { HeroLogic } from '@/logic/hero-logic';
 import { HeroOverviewPanel } from '@/components/panels/hero-overview/hero-overview-panel';
+import { PageToolbar } from '@/components/panels/new-ui/page-toolbar/page-toolbar';
 import { PregenData } from '@/data/pregen-data';
 import { PregenInfo } from '@/components/panels/token/token';
 import { PregenLogic } from '@/logic/pregen-logic';
 import { SearchBox } from '@/components/controls/text-input/text-input';
 import { SelectablePanel } from '@/components/controls/selectable-panel/selectable-panel';
 import { Sourcebook } from '@/models/sourcebook';
+import { ToolbarAction } from '@/components/panels/new-ui/nav-types';
 import { Utils } from '@/utils/utils';
 import { useIsSmall } from '@/hooks/use-is-small';
 import { useNavigation } from '@/hooks/use-navigation';
+import { useNewUI } from '@/hooks/use-new-ui';
 import { useParams } from 'react-router';
 import { useTitle } from '@/hooks/use-title';
 
@@ -43,7 +46,9 @@ export const HeroListPage = (props: Props) => {
 	const [ previousTab, setPreviousTab ] = useState<string | undefined>(folder);
 	const [ currentTab, setCurrentTab ] = useState<string>(folder ?? '');
 	const [ searchTerm, setSearchTerm ] = useState<string>('');
+	const importInput = useRef<HTMLInputElement>(null);
 	useTitle('Heroes');
+	const newUI = useNewUI();
 	const options = useOptions();
 	const fullHeroes = useHeroes();
 	const hiddenSourcebookIDs = useHiddenSourcebookIDs();
@@ -60,6 +65,15 @@ export const HeroListPage = (props: Props) => {
 	if (folders.length === 0) {
 		folders.push('');
 	}
+
+	// Hero files chosen to import, into the current folder
+	const importHeroFiles = (files: File[]) => {
+		Promise.all(files.map(f => f.text()))
+			.then(texts => {
+				const heroes = texts.map(json => JSON.parse(json) as Hero);
+				props.importHeroes(heroes, currentTab);
+			});
+	};
 
 	const getHeroes = (folder: string) => {
 		return heroes
@@ -118,78 +132,116 @@ export const HeroListPage = (props: Props) => {
 	return (
 		<ErrorBoundary>
 			<div className='hero-list-page'>
-				<AppHeader subheader='Heroes'>
-					<ButtonGroup
-						buttons={[
-							{ type: 'control', control: <SearchBox searchTerm={searchTerm} setSearchTerm={setSearchTerm} /> },
-							{
-								type: 'dropdown',
-								label: isSmall ? undefined : 'Add',
-								icon: <PlusOutlined />,
-								primary: true,
-								popover: (
-									<Space orientation='vertical' style={{ width: '300px' }}>
-										<Button type='primary' block={true} icon={<PlusOutlined />} onClick={() => props.addHero(currentTab)}>
-											Create a New Hero
-										</Button>
-										<Divider />
-										<Upload
-											style={{ width: '100%' }}
-											accept='.drawsteel-hero,.ds-hero'
-											multiple={true}
-											showUploadList={false}
-											beforeUpload={(file, fileList) => {
-												// This is called once for each file chosen, each time with all of them;
-												// they're imported together, the first time round
-												if (file.uid === fileList[0].uid) {
-													Promise.all(fileList.map(f => f.text()))
-														.then(texts => {
-															const heroes = texts.map(json => JSON.parse(json) as Hero);
-															props.importHeroes(heroes, currentTab);
-														});
-												}
-												return false;
-											}}
-										>
-											<Button block={true} icon={<DownloadOutlined />}>
-												Import Hero Files
-											</Button>
-										</Upload>
-										<Button block={true} icon={<ThunderboltOutlined />} onClick={() => props.importHero(HeroLogic.createRandomHero(props.sourcebooks.filter(sb => !hiddenSourcebookIDs.includes(sb.id))), currentTab)}>
-											Generate a Random Hero
-										</Button>
-										<Expander title='Use a premade example'>
-											<Space orientation='vertical' style={{ width: '100%', maxHeight: '220px', overflowY: 'auto' }}>
-												{
-													PregenData.getPregens().map(p => (
-														<Button
-															key={p.id}
-															className='container-button'
-															block={true}
-															onClick={() => {
-																const hero = PregenLogic.pregenToHero(p, props.sourcebooks, options);
-																props.importHero(hero, currentTab);
-															}}
-														>
-															<PregenInfo pregen={p} />
-														</Button>
-													))
-												}
+				{
+					newUI ?
+						<PageToolbar
+							eyebrow='Heroes'
+							title='Your Heroes'
+							secondary={[
+								{ key: 'import', label: 'Import', icon: <DownloadOutlined />, onClick: () => importInput.current?.click() }
+							]}
+							primary={{ key: 'new', label: 'New Hero', icon: <PlusOutlined />, onClick: () => props.addHero(currentTab) }}
+							menu={[
+								{
+									key: 'random',
+									label: 'Generate a Random Hero',
+									icon: <ThunderboltOutlined />,
+									onClick: () => props.importHero(HeroLogic.createRandomHero(props.sourcebooks.filter(sb => !hiddenSourcebookIDs.includes(sb.id))), currentTab)
+								},
+								{
+									key: 'premades',
+									label: 'Use a premade example',
+									children: PregenData.getPregens().map((p): ToolbarAction => ({
+										key: p.id,
+										label: p.name,
+										onClick: () => props.importHero(PregenLogic.pregenToHero(p, props.sourcebooks, options), currentTab)
+									}))
+								},
+								{
+									key: 'party',
+									label: 'Party',
+									icon: <TeamOutlined />,
+									disabled: getHeroes(currentTab).filter(h => h.isActive).length < 2,
+									onClick: () => props.showParty(currentTab)
+								}
+							]}
+							extra={<SearchBox searchTerm={searchTerm} setSearchTerm={setSearchTerm} />}
+						/>
+						:
+						<AppHeader subheader='Heroes'>
+							<ButtonGroup
+								buttons={[
+									{ type: 'control', control: <SearchBox searchTerm={searchTerm} setSearchTerm={setSearchTerm} /> },
+									{
+										type: 'dropdown',
+										label: isSmall ? undefined : 'Add',
+										icon: <PlusOutlined />,
+										primary: true,
+										popover: (
+											<Space orientation='vertical' style={{ width: '300px' }}>
+												<Button type='primary' block={true} icon={<PlusOutlined />} onClick={() => props.addHero(currentTab)}>
+													Create a New Hero
+												</Button>
+												<Divider />
+												<Upload
+													style={{ width: '100%' }}
+													accept='.drawsteel-hero,.ds-hero'
+													multiple={true}
+													showUploadList={false}
+													beforeUpload={(file, fileList) => {
+													// This is called once for each file chosen, each time with all of them;
+													// they're imported together, the first time round
+														if (file.uid === fileList[0].uid) {
+															importHeroFiles(fileList);
+														}
+														return false;
+													}}
+												>
+													<Button block={true} icon={<DownloadOutlined />}>
+														Import Hero Files
+													</Button>
+												</Upload>
+												<Button block={true} icon={<ThunderboltOutlined />} onClick={() => props.importHero(HeroLogic.createRandomHero(props.sourcebooks.filter(sb => !hiddenSourcebookIDs.includes(sb.id))), currentTab)}>
+													Generate a Random Hero
+												</Button>
+												<Expander title='Use a premade example'>
+													<Space orientation='vertical' style={{ width: '100%', maxHeight: '220px', overflowY: 'auto' }}>
+														{
+															PregenData.getPregens().map(p => (
+																<Button
+																	key={p.id}
+																	className='container-button'
+																	block={true}
+																	onClick={() => {
+																		const hero = PregenLogic.pregenToHero(p, props.sourcebooks, options);
+																		props.importHero(hero, currentTab);
+																	}}
+																>
+																	<PregenInfo pregen={p} />
+																</Button>
+															))
+														}
+													</Space>
+												</Expander>
 											</Space>
-										</Expander>
-									</Space>
-								)
-							},
-							{
-								type: 'button',
-								label: isSmall ? undefined : 'Party',
-								icon: <TeamOutlined />,
-								disabled: getHeroes(currentTab).filter(h => h.isActive).length < 2,
-								onClick: () => props.showParty(currentTab)
-							}
-						]}
-					/>
-				</AppHeader>
+										)
+									},
+									{
+										type: 'button',
+										label: isSmall ? undefined : 'Party',
+										icon: <TeamOutlined />,
+										disabled: getHeroes(currentTab).filter(h => h.isActive).length < 2,
+										onClick: () => props.showParty(currentTab)
+									}
+								]}
+							/>
+						</AppHeader>
+				}
+				{
+					newUI ?
+						<input ref={importInput} type='file' accept='.drawsteel-hero,.ds-hero' multiple={true} hidden={true} onChange={e => { importHeroFiles(Array.from(e.target.files ?? [])); e.target.value = ''; }} />
+						: null
+				}
 				<ErrorBoundary>
 					<div className='hero-list-page-content'>
 						<Tabs

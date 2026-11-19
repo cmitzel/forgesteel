@@ -7,6 +7,8 @@ import { ClocktowerData } from '@/data/clocktower-data';
 import { ClocktowerLogic } from '@/logic/clocktower-logic';
 import { ClocktowerScriptPanel } from '@/components/pages/clocktower/clocktower-script-panel/clocktower-script-panel';
 import { ErrorBoundary } from '@/components/controls/error-boundary/error-boundary';
+import { PageToolbar } from '@/components/panels/new-ui/page-toolbar/page-toolbar';
+import { useNewUI } from '@/hooks/use-new-ui';
 import { useState } from 'react';
 
 import './clocktower-page.scss';
@@ -18,6 +20,7 @@ interface Props {
 export const ClocktowerPage = (props: Props) => {
 	const [ scriptName, setScriptName ] = useState<string>(ClocktowerData.standard.meta.name);
 	const [ notify, notifyContext ] = notification.useNotification();
+	const newUI = useNewUI();
 
 	const script = [
 		ClocktowerData.standard,
@@ -75,9 +78,19 @@ export const ClocktowerPage = (props: Props) => {
 	return (
 		<ErrorBoundary>
 			<div className='clocktower-page'>
-				<AppHeader>
-					<ButtonGroup buttons={buttons} />
-				</AppHeader>
+				{
+					newUI ?
+						<PageToolbar
+							eyebrow='Forge Steel'
+							title='Clocktower'
+							secondary={[ { key: 'copy', label: 'Copy', icon: <CopyOutlined />, disabled: !script, onClick: copyToClipboard } ]}
+							extra={<ButtonGroup buttons={buttons.filter(b => b.type !== 'button')} />}
+						/>
+						:
+						<AppHeader>
+							<ButtonGroup buttons={buttons} />
+						</AppHeader>
+				}
 				<div className='clocktower-page-content'>
 					{script ? <ClocktowerScriptPanel script={script} /> : null}
 				</div>

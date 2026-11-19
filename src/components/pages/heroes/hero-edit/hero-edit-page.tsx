@@ -29,6 +29,7 @@ import { Format } from '@/utils/format';
 import { HeroClass } from '@/models/class';
 import { HeroLogic } from '@/logic/hero-logic';
 import { HeroUpdateLogic } from '@/logic/update/hero-update-logic';
+import { PageToolbar } from '@/components/panels/new-ui/page-toolbar/page-toolbar';
 import { SearchBox } from '@/components/controls/text-input/text-input';
 import { SkillsLanguagesSection } from '@/components/pages/heroes/hero-edit/skills-languages-section/skills-languages-section';
 import { Sourcebook } from '@/models/sourcebook';
@@ -39,6 +40,7 @@ import { TutorialMode } from '@/enums/tutorial-mode';
 import { Utils } from '@/utils/utils';
 import { useIsSmall } from '@/hooks/use-is-small';
 import { useNavigation } from '@/hooks/use-navigation';
+import { useNewUI } from '@/hooks/use-new-ui';
 import { useParams } from 'react-router';
 import { useTitle } from '@/hooks/use-title';
 
@@ -64,6 +66,7 @@ export const HeroEditPage = (props: Props) => {
 	const options = useOptions();
 	const heroes = useHeroes();
 	const navigation = useNavigation();
+	const newUI = useNewUI();
 	const { heroID, page } = useParams<{ heroID: string; page: HeroEditTab }>();
 	const originalHero = useMemo(() => heroes.find(h => h.id === heroID)!, [ heroID, heroes ]);
 	const [ hero, setHero ] = useState<Hero>(Utils.copy(originalHero));
@@ -673,15 +676,28 @@ export const HeroEditPage = (props: Props) => {
 	return (
 		<ErrorBoundary>
 			<div className='hero-edit-page'>
-				<AppHeader subheader='Hero Builder'>
-					<ButtonGroup
-						buttons={[
-							{ type: 'control', control: <SearchBox disabled={!allowSearch()} searchTerm={searchTerm} setSearchTerm={setSearchTerm} /> },
-							{ type: 'button', label: isSmall ? undefined : 'Save Changes', icon: <SaveOutlined />, primary: true, disabled: !dirty, onClick: saveChanges },
-							{ type: 'button', label: isSmall ? undefined : 'Cancel', icon: <CloseOutlined />, onClick: () => navigation.goToHeroView(heroID!) }
-						]}
-					/>
-				</AppHeader>
+				{
+					newUI ?
+						<PageToolbar
+							eyebrow='Heroes · Edit'
+							title={hero.name || 'Unnamed Hero'}
+							secondary={[
+								{ key: 'cancel', label: 'Cancel', icon: <CloseOutlined />, onClick: () => navigation.goToHeroView(heroID!) }
+							]}
+							primary={{ key: 'save', label: 'Save Changes', icon: <SaveOutlined />, disabled: !dirty, onClick: saveChanges }}
+							extra={<SearchBox disabled={!allowSearch()} searchTerm={searchTerm} setSearchTerm={setSearchTerm} />}
+						/>
+						:
+						<AppHeader subheader='Hero Builder'>
+							<ButtonGroup
+								buttons={[
+									{ type: 'control', control: <SearchBox disabled={!allowSearch()} searchTerm={searchTerm} setSearchTerm={setSearchTerm} /> },
+									{ type: 'button', label: isSmall ? undefined : 'Save Changes', icon: <SaveOutlined />, primary: true, disabled: !dirty, onClick: saveChanges },
+									{ type: 'button', label: isSmall ? undefined : 'Cancel', icon: <CloseOutlined />, onClick: () => navigation.goToHeroView(heroID!) }
+								]}
+							/>
+						</AppHeader>
+				}
 				<ErrorBoundary>
 					<div className={isSmall ? 'hero-edit-page-content small' : 'hero-edit-page-content'}>
 						{getControls()}

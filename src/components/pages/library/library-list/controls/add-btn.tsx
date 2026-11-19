@@ -20,6 +20,8 @@ import { useState } from 'react';
 
 interface Props {
 	category: SourcebookElementKind;
+	// The button's text; the classic header uses "Add"
+	label?: string;
 	sourcebooks: Sourcebook[];
 	showMonsters: boolean;
 	sourcebookID: string;
@@ -57,7 +59,7 @@ export const AddBtn = (props: Props) => {
 				)}
 			>
 				<Button type='primary'>
-					Add
+					{props.label ?? 'Add'}
 					<DownOutlined />
 				</Button>
 			</Popover>
@@ -274,7 +276,7 @@ export const AddBtn = (props: Props) => {
 			)}
 		>
 			<Button type='primary'>
-				Add
+				{props.label ?? 'Add'}
 				<DownOutlined />
 			</Button>
 		</Popover>

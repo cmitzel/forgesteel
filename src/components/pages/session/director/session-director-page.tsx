@@ -22,6 +22,7 @@ import { Negotiation } from '@/models/negotiation';
 import { NegotiationData } from '@/data/negotiation-data';
 import { NegotiationRunPanel } from '@/components/panels/run/negotiation-run/negotiation-run-panel';
 import { NumberSpin } from '@/components/controls/number-spin/number-spin';
+import { PageToolbar } from '@/components/panels/new-ui/page-toolbar/page-toolbar';
 import { PanelMode } from '@/enums/panel-mode';
 import { Sourcebook } from '@/models/sourcebook';
 import { SourcebookLogic } from '@/logic/sourcebook-logic';
@@ -32,6 +33,7 @@ import { TextInput } from '@/components/controls/text-input/text-input';
 import { Utils } from '@/utils/utils';
 import { useIsSmall } from '@/hooks/use-is-small';
 import { useNavigation } from '@/hooks/use-navigation';
+import { useNewUI } from '@/hooks/use-new-ui';
 import { useSession } from '@/contexts/data-context';
 import { useState } from 'react';
 import { useTitle } from '@/hooks/use-title';
@@ -73,6 +75,7 @@ const emptyRewards: EncounterRewards = {
 
 export const SessionDirectorPage = (props: Props) => {
 	const isSmall = useIsSmall();
+	const newUI = useNewUI();
 	const navigation = useNavigation();
 	const session = useSession();
 	const [ selectedElementID, setSelectedElementID ] = useState<string | null>(() => {
@@ -379,6 +382,19 @@ export const SessionDirectorPage = (props: Props) => {
 		}
 	};
 
+	const startPanel = (
+		<div style={{ width: '500px', display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '500px', overflowY: 'auto' }}>
+			<Segmented
+				name='startelements'
+				block={true}
+				options={[ 'encounter', 'montage', 'negotiation', 'map', 'counter' ].map(o => ({ value: o, label: Format.capitalize(o) }))}
+				value={startElement}
+				onChange={setStartElement}
+			/>
+			{getStartContent()}
+		</div>
+	);
+
 	const finish = () => {
 		if (selectedElementID) {
 			const encounter = session.encounters.find(e => e.id === selectedElementID);
@@ -498,32 +514,37 @@ export const SessionDirectorPage = (props: Props) => {
 	return (
 		<ErrorBoundary>
 			<div className='session-director-page'>
-				<AppHeader subheader='Session'>
-					<ButtonGroup
-						buttons={[
-							{
-								type: 'dropdown',
-								label: isSmall ? undefined : 'Start',
+				{
+					newUI ?
+						<PageToolbar
+							eyebrow='Session · Director'
+							title='Session'
+							secondary={[ { key: 'player-view', label: 'Player View', icon: <PlayCircleOutlined />, onClick: props.showPlayerView } ]}
+							primary={{
+								key: 'start',
+								label: 'Start',
 								icon: <PlayCircleOutlined />,
-								primary: true,
-								popover: (
-									<div style={{ width: '500px', display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '500px', overflowY: 'auto' }}>
-										<Segmented
-											name='startelements'
-											block={true}
-											options={[ 'encounter', 'montage', 'negotiation', 'map', 'counter' ].map(o => ({ value: o, label: Format.capitalize(o) }))}
-											value={startElement}
-											onChange={setStartElement}
-										/>
-										{getStartContent()}
-									</div>
-								)
-							},
-							{ type: 'danger', label: isSmall ? undefined : 'Finish', disabled: !selectedElementID, onClick: finish },
-							{ type: 'button', label: isSmall ? undefined : 'Player View', icon: <PlayCircleOutlined />, onClick: props.showPlayerView }
-						]}
-					/>
-				</AppHeader>
+								popover: startPanel
+							}}
+							menu={[ { key: 'finish', label: 'Finish', danger: true, disabled: !selectedElementID, onClick: finish } ]}
+						/>
+						:
+						<AppHeader subheader='Session'>
+							<ButtonGroup
+								buttons={[
+									{
+										type: 'dropdown',
+										label: isSmall ? undefined : 'Start',
+										icon: <PlayCircleOutlined />,
+										primary: true,
+										popover: startPanel
+									},
+									{ type: 'danger', label: isSmall ? undefined : 'Finish', disabled: !selectedElementID, onClick: finish },
+									{ type: 'button', label: isSmall ? undefined : 'Player View', icon: <PlayCircleOutlined />, onClick: props.showPlayerView }
+								]}
+							/>
+						</AppHeader>
+				}
 				<ErrorBoundary>
 					<div className='session-director-page-content'>
 						{getSelector()}
