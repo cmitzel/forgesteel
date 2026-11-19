@@ -1081,6 +1081,8 @@ export class FactoryLogic {
 			cookieConsent: false,
 			showDataSource: false,
 			showTips: true,
+			newUI: false,
+			sidebarCollapsed: false,
 			// Hero
 			shownStandardAbilities: [],
 			xpPerLevel: 16,

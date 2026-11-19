@@ -70,6 +70,13 @@ export const SettingsModal = (props: Props) => {
 	};
 
 	const getAppearance = () => {
+		const setNewUI = (value: boolean) => {
+			const copy = Utils.copy(options);
+			copy.newUI = value;
+			setOptions(copy);
+			saveOptions(copy);
+		};
+
 		const setShowDataSource = (value: boolean) => {
 			const copy = Utils.copy(options);
 			copy.showDataSource = value;
@@ -80,6 +87,7 @@ export const SettingsModal = (props: Props) => {
 		return (
 			<Expander title='Appearance'>
 				<Space orientation='vertical' style={{ width: '100%' }}>
+					<Toggle label='Use new UI (preview)' value={options.newUI} onChange={setNewUI} />
 					<Segmented
 						block={true}
 						value={themeMode}

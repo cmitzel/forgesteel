@@ -6,6 +6,8 @@ export interface Options {
 	cookieConsent: boolean;
 	showDataSource: boolean;
 	showTips: boolean;
+	newUI: boolean;
+	sidebarCollapsed: boolean;
 	// Hero
 	shownStandardAbilities: string[];
 	xpPerLevel: number;
