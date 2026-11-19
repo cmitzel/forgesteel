@@ -1,0 +1,194 @@
+// The new UI's Sheet (docs/new-ui/DESIGN.md → Sheet). Ant portals the drawer to <body>, so this is styled at its root.
+html[data-ui='new'] .nu-sheet-root {
+	.ant-drawer-content-wrapper {
+		box-shadow: var(--nu-shadow-sheet);
+	}
+
+	.ant-drawer-content {
+		background: transparent;
+		overflow: visible;
+	}
+
+	.ant-drawer-body {
+		display: flex;
+		flex-direction: column;
+		padding: 0;
+		overflow: hidden;
+	}
+
+	.nu-sheet {
+		display: flex;
+		flex-direction: column;
+		flex: 1 1 auto;
+		min-height: 0;
+		background: var(--fs-surface-raised);
+		border-top: 3px solid var(--nu-gold);
+		transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+		will-change: transform;
+	}
+
+	.nu-sheet--dragging {
+		transition: none;
+	}
+
+	// Phone only: a thin strip above the toolbar row to drag the sheet down by
+	.nu-sheet-grip-row {
+		flex: 0 0 auto;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 20px;
+		touch-action: none;
+		cursor: grab;
+	}
+
+	.nu-sheet-grip {
+		width: 40px;
+		height: 4px;
+		border-radius: 2px;
+		background: var(--fs-border);
+	}
+
+	// Overlays the right-hand end of the view's toolbar row (Modal's .modal-toolbar is 50px tall).
+	// Opaque, with a fade on its left, so a toolbar that scrolls sideways disappears under it.
+	.nu-sheet-close {
+		appearance: none;
+		position: absolute;
+		top: 0;
+		right: 0;
+		z-index: 1;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: calc(var(--nu-touch-min) + var(--nu-space-2));
+		height: 49px;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: var(--fs-surface-raised);
+		box-shadow: -12px 0 12px var(--fs-surface-raised);
+		color: var(--fs-text);
+		font-size: 18px;
+		cursor: pointer;
+
+		&:focus-visible {
+			outline: 2px solid var(--nu-focus);
+			outline-offset: -4px;
+		}
+	}
+
+	.nu-sheet-body {
+		position: relative;
+		flex: 1 1 auto;
+		display: flex;
+		flex-direction: column;
+		min-height: 0;
+		overflow: hidden;
+	}
+
+	// The views shown in a sheet are wrapped in Modal; fit it to the sheet instead of a fixed-height drawer
+	.modal {
+		flex: 1 1 auto;
+		height: auto;
+		min-height: 0;
+		background: var(--fs-surface-raised);
+	}
+
+	.modal-content {
+		flex: 1 1 auto;
+		min-height: 0;
+	}
+
+	// The toolbar row is the sheet's head: same surface as the sheet, room on the right for the close button,
+	// and the same on the left so whatever the view puts there stays centred
+	.modal-toolbar {
+		padding: 0 calc(var(--nu-touch-min) + var(--nu-space-2));
+		background: transparent;
+		border-bottom: 1px solid var(--fs-border);
+		// Too wide for the row (e.g. Reference's tabs on a phone): scroll sideways rather than run under the close button
+		justify-content: safe center;
+		overflow-x: auto;
+		scrollbar-width: none;
+
+		> * {
+			flex-shrink: 0;
+		}
+	}
+
+	.modal-content {
+		padding-bottom: env(safe-area-inset-bottom);
+	}
+
+	// The sheet's close button replaces the view's own Close (the only thing in this footer)
+	.modal-footer {
+		display: none;
+	}
+}
+
+// Bottom sheet: sized to its content, up to 92% of the viewport, the body scrolls and the foot stays
+html[data-ui='new'] .nu-sheet-root--bottom {
+	.ant-drawer-content-wrapper {
+		height: auto !important;
+		max-height: 92dvh;
+	}
+
+	.nu-sheet {
+		max-height: 92dvh;
+	}
+}
+
+// Side sheet: full height
+html[data-ui='new'] .nu-sheet-root--side {
+	.nu-sheet {
+		height: 100%;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html[data-ui='new'] .nu-sheet-root {
+		.nu-sheet {
+			transition: none;
+		}
+
+		.ant-drawer-content-wrapper {
+			transition: none !important;
+			animation-duration: 1ms !important;
+		}
+	}
+}
+
+// Dialog variant, medium and up: a large centred box for views too big for a sheet (Reference)
+html[data-ui='new'] .nu-sheet-root--dialog {
+	.ant-modal-container,
+	.ant-modal-content {
+		padding: 0;
+		overflow: hidden;
+		border-radius: var(--nu-radius-sm);
+		background: transparent;
+		box-shadow: var(--nu-shadow-sheet);
+	}
+
+	.ant-modal-body {
+		display: flex;
+		flex-direction: column;
+		height: 85dvh;
+		padding: 0;
+	}
+
+	.nu-sheet {
+		height: 100%;
+	}
+}
+
+// Dialog variant on compact: the bottom sheet at full height
+html[data-ui='new'] .nu-sheet-root--full {
+	.ant-drawer-content-wrapper {
+		height: 100dvh !important;
+		max-height: 100dvh;
+	}
+
+	.nu-sheet {
+		height: 100%;
+		max-height: 100dvh;
+	}
+}

@@ -1,0 +1,204 @@
+import { Modal as AntModal, Drawer } from 'antd';
+import { PointerEvent, ReactNode, useEffect, useRef, useState } from 'react';
+import { CloseOutlined } from '@ant-design/icons';
+import { useLayout } from '@/hooks/use-layout';
+
+import './sheet.scss';
+
+interface Props {
+	open: boolean;
+	onClose: () => void;
+	children: ReactNode;
+	// sheet: the usual bottom / side sheet. dialog: for views too big for a sheet (Reference) -
+	// a large centred dialog from medium up, full height on compact
+	variant?: 'sheet' | 'dialog';
+}
+
+// How far (px) or how fast (px/ms) a downward drag on the head has to be to close the sheet
+const CLOSE_DISTANCE = 100;
+const CLOSE_VELOCITY = 0.6;
+
+// One popstate listener for all sheets, installed once and never removed, so that the
+// history.back() a sheet makes when it closes some other way is always seen and skipped
+// (including after that sheet has unmounted), and only a real Back closes the open sheet.
+let ignoredPops = 0;
+let closeOpenSheet: (() => void) | null = null;
+let listening = false;
+const onPopState = () => {
+	if (ignoredPops > 0) {
+		ignoredPops--;
+		return;
+	}
+	const close = closeOpenSheet;
+	closeOpenSheet = null;
+	close?.();
+};
+
+/**
+ * A closer look at one thing without leaving the page (docs/new-ui/DESIGN.md → Sheet).
+ *
+ * A bottom sheet on compact, a 440px side sheet from medium up. Ant's Drawer provides the
+ * portal, mask, focus trap, scroll lock, Escape and open/close motion; this adds the grip,
+ * swipe-down to close, the close button (in the view's toolbar row), Back-button support and the look.
+ */
+export const Sheet = (props: Props) => {
+	const layout = useLayout();
+	const bottom = layout === 'compact';
+	const dialog = props.variant === 'dialog';
+
+	// Keep showing the last content while the sheet animates closed, so it doesn't collapse mid-slide
+	const [ lastChildren, setLastChildren ] = useState<ReactNode>(props.children);
+	if (props.children && props.children !== lastChildren) {
+		setLastChildren(props.children);
+	}
+
+	const [ dragY, setDragY ] = useState<number>(0);
+	const [ dragging, setDragging ] = useState<boolean>(false);
+	const drag = useRef<{ startY: number, lastY: number, lastT: number, velocity: number } | null>(null);
+
+	const onCloseRef = useRef(props.onClose);
+	useEffect(() => {
+		onCloseRef.current = props.onClose;
+	}, [ props.onClose ]);
+
+	// The Back button (or gesture) closes the sheet rather than leaving the page under it
+	useEffect(() => {
+		if (!props.open) {
+			return;
+		}
+
+		if (!listening) {
+			window.addEventListener('popstate', onPopState);
+			listening = true;
+		}
+
+		window.history.pushState({ ...window.history.state, nuSheet: true }, '');
+		let closedByBack = false;
+		const close = () => {
+			closedByBack = true;
+			onCloseRef.current();
+		};
+		closeOpenSheet = close;
+
+		return () => {
+			if (closeOpenSheet === close) {
+				closeOpenSheet = null;
+			}
+			// Closed some other way: drop the entry we pushed, unless something has navigated on top of it
+			if (!closedByBack && window.history.state?.nuSheet) {
+				ignoredPops++;
+				window.history.back();
+			}
+		};
+	}, [ props.open ]);
+
+	const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+		if (!bottom) {
+			return;
+		}
+		e.currentTarget.setPointerCapture(e.pointerId);
+		drag.current = { startY: e.clientY, lastY: e.clientY, lastT: e.timeStamp, velocity: 0 };
+		setDragging(true);
+	};
+
+	const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+		const d = drag.current;
+		if (!d) {
+			return;
+		}
+		const dt = e.timeStamp - d.lastT;
+		if (dt > 0) {
+			d.velocity = (e.clientY - d.lastY) / dt;
+		}
+		d.lastY = e.clientY;
+		d.lastT = e.timeStamp;
+		setDragY(Math.max(0, e.clientY - d.startY));
+	};
+
+	const onPointerUp = () => {
+		const d = drag.current;
+		drag.current = null;
+		setDragging(false);
+		if (!d) {
+			return;
+		}
+		const distance = d.lastY - d.startY;
+		if (distance > CLOSE_DISTANCE || d.velocity > CLOSE_VELOCITY) {
+			props.onClose();
+		} else {
+			setDragY(0);
+		}
+	};
+
+	const afterOpenChange = (open: boolean) => {
+		if (!open) {
+			setLastChildren(null);
+			setDragY(0);
+		}
+	};
+
+	const content = (
+		<div
+			className={dragging ? 'nu-sheet nu-sheet--dragging' : 'nu-sheet'}
+			style={dragY > 0 ? { transform: `translateY(${dragY}px)` } : undefined}
+		>
+			{
+				bottom ?
+					<div
+						className='nu-sheet-grip-row'
+						onPointerDown={onPointerDown}
+						onPointerMove={onPointerMove}
+						onPointerUp={onPointerUp}
+						onPointerCancel={onPointerUp}
+					>
+						<div className='nu-sheet-grip' aria-hidden='true' />
+					</div>
+					: null
+			}
+			<div className='nu-sheet-body'>
+				{props.children ?? lastChildren}
+				{/* Sits in the view's own toolbar row, top right */}
+				<button type='button' className='nu-sheet-close' aria-label='Close' title='Close' onClick={props.onClose}>
+					<CloseOutlined />
+				</button>
+			</div>
+		</div>
+	);
+
+	if (dialog && !bottom) {
+		return (
+			<AntModal
+				open={props.open}
+				onCancel={props.onClose}
+				afterOpenChange={afterOpenChange}
+				centered={true}
+				closable={false}
+				footer={null}
+				width='min(1100px, 92vw)'
+				rootClassName='nu-sheet-root nu-sheet-root--dialog'
+			>
+				{content}
+			</AntModal>
+		);
+	}
+
+	let rootClassName = 'nu-sheet-root nu-sheet-root--side';
+	if (bottom) {
+		rootClassName = dialog ? 'nu-sheet-root nu-sheet-root--bottom nu-sheet-root--full' : 'nu-sheet-root nu-sheet-root--bottom';
+	}
+
+	return (
+		<Drawer
+			open={props.open}
+			onClose={props.onClose}
+			afterOpenChange={afterOpenChange}
+			placement={bottom ? 'bottom' : 'right'}
+			size={bottom ? 'auto' : 440}
+			closeIcon={null}
+			push={false}
+			rootClassName={rootClassName}
+		>
+			{content}
+		</Drawer>
+	);
+};
