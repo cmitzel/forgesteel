@@ -11,6 +11,7 @@ import { AbilityUsage } from '@/enums/ability-usage';
 import { ButtonGroup } from '@/components/controls/button-group/button-group';
 import { Collections } from '@/utils/collections';
 import { ConditionType } from '@/enums/condition-type';
+import { D10Glyph } from '@/components/controls/new-ui/stat-tiles/stat-tiles';
 import { ErrorBoundary } from '@/components/controls/error-boundary/error-boundary';
 import { FeatureType } from '@/enums/feature-type';
 import { Field } from '@/components/controls/field/field';
@@ -40,6 +41,8 @@ interface Props {
 	odds?: number[];
 	mode?: PanelMode;
 	style?: CSSProperties;
+	// New UI hero sheet: a "Roll 2d10 + N" button directly above the tier rows
+	onRoll?: () => void;
 }
 
 export const AbilityPanel = (props: Props) => {
@@ -234,7 +237,7 @@ export const AbilityPanel = (props: Props) => {
 				);
 			}
 			case 'roll': {
-				return (
+				const panel = (
 					<PowerRollPanel
 						key={index}
 						powerRoll={section.roll}
@@ -244,6 +247,26 @@ export const AbilityPanel = (props: Props) => {
 						highlightTier={props.highlightTier}
 						odds={props.odds}
 					/>
+				);
+				if (!props.onRoll) {
+					return panel;
+				}
+				const bonus = AbilityLogic.getPowerRollBonusValue(props.ability, props.hero || props.monster);
+				return (
+					<div key={index} className='nu-ability-roll'>
+						<button
+							type='button'
+							className='nu-ability-roll-btn'
+							onClick={e => {
+								e.stopPropagation();
+								props.onRoll!();
+							}}
+						>
+							<D10Glyph />
+							Roll 2d10 {bonus < 0 ? '−' : '+'} {Math.abs(bonus)}
+						</button>
+						{panel}
+					</div>
 				);
 			}
 			case 'package': {

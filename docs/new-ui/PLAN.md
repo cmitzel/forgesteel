@@ -106,6 +106,11 @@ The hero view is **one scrolling page that reads like the printed Forge Steel ch
   - Phone: a slim sticky bar naming the current section (tap opens the menu), and a **Jump** floating button (bottom right, above the bottom nav) that opens a full-screen **section menu** listing every section, plus Export and Hero options. Picking an entry scrolls to it. **Find on page** in the ⋯ menu pins a search bar with a match count, previous/next and close, highlighting matches (browser find isn't reachable in an installed PWA).
 - Hero tokens are a party resource. Don't show them on the hero sheet (they appear in the dice dialog's after-roll cards).
 - Wire everything to the existing hero model and logic (`HeroLogic`, hero state). Respite should reuse whatever the current "Take a Respite" action does, plus the victories → XP conversion.
+- **Clarifications (decided after the mockups):**
+  - In the identity line, ancestry, class (with subclass) and career are links that open their description sheets.
+  - Skills "tap to toggle" really adds or removes the skill. Adding one records it as a hero customization (a skill-choice feature on `hero.features`). Removing a builder-chosen skill records a skill cancel there, so the builder's choices stay intact.
+  - Sections not in the mockup appear only when the hero has them, each with a rail/menu entry: **Retinue** (followers, companions, summons) after Abilities, and **Other features** for anything that fits no other section.
+  - The Conditions sheet also offers **Until removed** as an end type, and a **+ Custom condition** row.
 
 ## Phase 7 — Dice dialog
 

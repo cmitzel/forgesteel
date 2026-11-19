@@ -17,3 +17,11 @@
 		}
 	}
 }
+
+// New UI: the header, pinned vitals and sections share one scroller, so the header scrolls away and the vitals stick
+html[data-ui='new'] .hero-view-page .hero-view-page-content.nu-hero-scroll {
+	padding: 0;
+	overflow-x: hidden;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}

@@ -21,6 +21,10 @@ interface Props {
 	menu?: ToolbarAction[];
 	// Anything else the page has up here, such as a search box. Always inline under the title row
 	extra?: ReactNode;
+	// Identity, for pages about one thing (a hero): a picture before the title and a line under it.
+	// On compact and medium they sit at the top of the page.
+	leading?: ReactNode;
+	details?: ReactNode;
 }
 
 export const PageToolbar = (props: Props) => {
@@ -135,6 +139,14 @@ export const PageToolbar = (props: Props) => {
 		return (
 			<>
 				{headerNode ? createPortal(headerContent, headerNode) : null}
+				{
+					props.leading || props.details ?
+						<div className='nu-page-toolbar-identity'>
+							{props.leading ? <div className='nu-page-toolbar-leading'>{props.leading}</div> : null}
+							{props.details ? <div className='nu-page-toolbar-details'>{props.details}</div> : null}
+						</div>
+						: null
+				}
 				{props.extra ? <div className='nu-page-toolbar-extra'>{props.extra}</div> : null}
 				{
 					footNode && props.primary ?
@@ -149,9 +161,11 @@ export const PageToolbar = (props: Props) => {
 	return (
 		<div className='nu-page-toolbar'>
 			<div className='nu-page-toolbar-row'>
+				{props.leading ? <div className='nu-page-toolbar-leading'>{props.leading}</div> : null}
 				<div className='nu-page-toolbar-heading'>
 					<span className='nu-page-toolbar-eyebrow'>{props.eyebrow}</span>
 					<h1 className='nu-page-toolbar-title'>{props.title}</h1>
+					{props.details ? <div className='nu-page-toolbar-details'>{props.details}</div> : null}
 				</div>
 				<div className='nu-page-toolbar-actions'>
 					{secondary.map(renderButton)}

@@ -55,8 +55,6 @@ interface Props {
 	onSelectFeature: (feature: Feature) => void;
 	onSelectAbility: (ability: Ability) => void;
 	onShowState: (type: HeroModalType) => void;
-	// New UI: lets the hero sheet change the hero in place (steppers)
-	onChangeHero?: (hero: Hero) => void;
 	onShowReference: (page: RulesPage) => void;
 	onAddSquad: (hero: Hero, monster: Monster, count: number) => void;
 	onRemoveSquad: (hero: Hero, slotID: string) => void;
@@ -144,7 +142,6 @@ export const HeroPanel = (props: Props) => {
 							hero={props.hero}
 							onSelectCharacteristic={props.onSelectCharacteristic}
 							onShowState={props.onShowState}
-							onChangeHero={props.onChangeHero}
 						/>
 						<ChoicesPanel
 							hero={props.hero}

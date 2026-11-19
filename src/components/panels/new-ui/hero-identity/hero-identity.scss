@@ -1,0 +1,47 @@
+html[data-ui='new'] {
+	.nu-identity-line {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		color: var(--nu-gold-text);
+		font-family: var(--nu-font-chapter);
+		font-size: 13px;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+
+	.nu-identity-part {
+		white-space: nowrap;
+	}
+
+	.nu-identity-sep {
+		margin: 0 0.5em;
+		opacity: 0.7;
+	}
+
+	.nu-identity-link {
+		appearance: none;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: inherit;
+		font: inherit;
+		letter-spacing: inherit;
+		text-transform: inherit;
+		text-decoration: underline;
+		text-decoration-color: transparent;
+		text-underline-offset: 3px;
+		cursor: pointer;
+
+		&:hover {
+			text-decoration-color: currentColor;
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--nu-focus);
+			outline-offset: 2px;
+		}
+	}
+}

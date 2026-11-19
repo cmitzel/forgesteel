@@ -86,3 +86,31 @@ html[data-ui='new'] {
 		}
 	}
 }
+
+html[data-ui='new'] {
+	.nu-page-toolbar-leading {
+		flex: 0 0 auto;
+		display: flex;
+		align-items: center;
+	}
+
+	.nu-page-toolbar-details {
+		margin-top: var(--nu-space-1);
+	}
+
+	// Compact / medium: the title is in the header bar; the rest of the identity sits at the top of the page
+	.nu-page-toolbar-identity {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--nu-space-3);
+		padding: var(--nu-space-3) var(--nu-space-4);
+		background: var(--fs-surface);
+		border-bottom: 1px solid var(--nu-hairline);
+
+		.nu-page-toolbar-details {
+			flex: 1 1 200px;
+			margin-top: 0;
+		}
+	}
+}
