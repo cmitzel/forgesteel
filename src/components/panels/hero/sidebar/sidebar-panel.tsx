@@ -37,6 +37,7 @@ import { Skill } from '@/models/skill';
 import { SkillList } from '@/enums/skill-list';
 import { Sourcebook } from '@/models/sourcebook';
 import { Toggle } from '@/components/controls/toggle/toggle';
+import { useNewUI } from '@/hooks/use-new-ui';
 import { useOptions } from '@/contexts/data-context';
 import { useState } from 'react';
 
@@ -61,6 +62,7 @@ interface Props {
 export const SidebarPanel = (props: Props) => {
 	const [ page, setPage ] = useState<string>('hero');
 	const options = useOptions();
+	const newUI = useNewUI();
 
 	const useRows = options.singlePage && options.compactView;
 
@@ -230,7 +232,8 @@ export const SidebarPanel = (props: Props) => {
 					)
 				}
 				{
-					useRows ?
+					// The new UI's hero sheet shows stamina and recoveries in its vitals band
+					useRows || newUI ?
 						null
 						:
 						<div className='overview-tile clickable' style={{ display: 'flex', justifyContent: 'center', padding: '0' }} onClick={onShowVitals}>

@@ -1,0 +1,88 @@
+html[data-ui='new'] {
+	.nu-prompt-title {
+		font-family: var(--nu-font-chapter);
+		font-size: 16px;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+	}
+
+	.nu-prompt {
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-3);
+		padding: var(--nu-space-4);
+	}
+
+	.nu-prompt-input {
+		width: 100%;
+		box-sizing: border-box;
+		padding: var(--nu-space-2) var(--nu-space-3);
+		border: 1px solid var(--nu-control-border);
+		border-radius: var(--nu-radius-sm);
+		background: var(--fs-surface);
+		color: var(--fs-text);
+		font-family: var(--nu-font-chapter);
+		font-size: 40px;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+		text-align: right;
+
+		&:focus {
+			outline: 2px solid var(--nu-focus);
+			outline-offset: 1px;
+		}
+	}
+
+	.nu-prompt-actions {
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-2);
+
+		.ant-btn {
+			min-height: 48px;
+		}
+
+		.nu-prompt-menu-btn {
+			display: flex;
+			flex-direction: column;
+			height: auto;
+			padding-top: var(--nu-space-2);
+			padding-bottom: var(--nu-space-2);
+		}
+	}
+
+	.nu-prompt-detail {
+		font-family: var(--nu-font-body);
+		font-size: 14px;
+		font-weight: 400;
+		opacity: 0.75;
+	}
+}
+
+// From medium up the prompt is a small centred dialog
+html[data-ui='new'] .nu-prompt-dialog {
+	.ant-modal-container,
+	.ant-modal-content {
+		padding: 0;
+		overflow: hidden;
+		border-top: 3px solid var(--nu-gold);
+		border-radius: var(--nu-radius-sm);
+		background: var(--fs-surface-raised);
+		box-shadow: var(--nu-shadow-sheet);
+	}
+
+	.ant-modal-header {
+		margin: 0;
+		padding: var(--nu-space-3) var(--nu-space-4) 0;
+		background: transparent;
+	}
+
+	.ant-modal-title {
+		font-family: var(--nu-font-chapter);
+		font-size: 16px;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+	}
+}

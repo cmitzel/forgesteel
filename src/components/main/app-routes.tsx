@@ -149,6 +149,9 @@ export const AppRoutes = (props: Props) => {
 								<HeroViewPage
 									sourcebooks={sourcebooks}
 									params={footerParams}
+									updateHero={hero => {
+										persistHero(hero);
+									}}
 									exportHeroData={exportHeroData}
 									exportHeroImage={exportHeroImage}
 									exportHeroPdf={exportHeroPdf}

@@ -45,6 +45,8 @@ import './hero-view-page.scss';
 interface Props {
 	sourcebooks: Sourcebook[];
 	params: FooterParams;
+	// New UI: saves a change made in place on the hero sheet (steppers)
+	updateHero?: (hero: Hero) => void;
 	exportHeroData: (hero: Hero) => void;
 	exportHeroImage: (hero: Hero) => void;
 	exportHeroPdf: (hero: Hero, resolution: 'standard' | 'high') => void;
@@ -154,6 +156,7 @@ export const HeroViewPage = (props: Props) => {
 						onSelectFeature={feature => props.showFeature(feature, hero)}
 						onSelectAbility={ability => props.showAbility(ability, hero)}
 						onShowState={page => props.showHeroState(hero, page)}
+						onChangeHero={props.updateHero}
 						onShowReference={page => props.showHeroReference(hero, page)}
 						onAddSquad={props.onAddSquad}
 						onRemoveSquad={props.onRemoveSquad}

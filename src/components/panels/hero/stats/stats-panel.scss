@@ -3,3 +3,211 @@
 	display: flex;
 	flex-direction: column;
 }
+
+html[data-ui='new'] .nu-stats-section {
+	display: flex;
+	flex-direction: column;
+	gap: var(--nu-space-3);
+	container-type: inline-size;
+
+	// Characteristics | Stamina | Recoveries | heroic resource | Surges, in the paper sheet's order.
+	// One row when there's room; the vitals drop under the characteristics when there isn't.
+	.nu-vitals-band {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--nu-space-4);
+		padding: var(--nu-space-3);
+		border: 1px solid var(--nu-hairline);
+		border-radius: var(--nu-radius-sm);
+		background: var(--fs-surface);
+	}
+
+	.nu-vitals-chars {
+		flex: 1 1 380px;
+		min-width: 0;
+	}
+
+	.nu-vitals-sub {
+		display: flex;
+		justify-content: center;
+		gap: var(--nu-space-4);
+		margin-top: var(--nu-space-2);
+		color: var(--nu-ink-muted);
+		font-size: 14px;
+
+		b {
+			color: var(--fs-text);
+			font-family: var(--nu-font-chapter);
+			font-size: 16px;
+		}
+	}
+
+	.nu-vitals-blocks {
+		flex: 1 1 520px;
+		display: grid;
+		grid-template-columns: 1.5fr 1fr 1fr 1fr;
+		min-width: 0;
+	}
+
+	.nu-vitals-block {
+		appearance: none;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 2px;
+		min-width: 0;
+		margin: 0;
+		padding: 0 var(--nu-space-3);
+		border: 0;
+		border-left: 1px solid var(--nu-hairline);
+		background: transparent;
+		color: var(--fs-text);
+		text-align: center;
+	}
+
+	button.nu-vitals-block {
+		font: inherit;
+		cursor: pointer;
+		border-radius: 0;
+
+		&:hover {
+			background: var(--fs-hover-fill);
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--nu-focus);
+			outline-offset: -2px;
+		}
+	}
+
+	.nu-vitals-block--stepper .nu-stepper {
+		width: 100%;
+		max-width: 150px;
+
+		// The block's caption already names it
+		.nu-stepper-value small {
+			display: none;
+		}
+	}
+
+	.nu-vitals-caption {
+		color: var(--nu-ink-muted);
+		font-family: var(--nu-font-chapter);
+		font-size: 13px;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		white-space: nowrap;
+	}
+
+	.nu-vitals-value {
+		font-family: var(--nu-font-chapter);
+		font-size: 34px;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+		line-height: 1.05;
+		white-space: nowrap;
+	}
+
+	.nu-vitals-max {
+		font-size: 18px;
+		opacity: 0.6;
+	}
+
+	.nu-vitals-line {
+		color: var(--nu-ink-muted);
+		font-size: 13px;
+		line-height: 1.3;
+		white-space: nowrap;
+
+		b {
+			color: var(--fs-text);
+		}
+	}
+
+	.nu-vitals-meter-wrap {
+		align-self: stretch;
+		display: block;
+		margin: var(--nu-space-1) var(--nu-space-2) 0;
+	}
+
+	.nu-vitals-meter {
+		position: relative;
+		display: block;
+		height: 6px;
+		background: var(--nu-hairline);
+
+		.nu-vitals-meter-fill {
+			display: block;
+			height: 100%;
+			background: var(--nu-success);
+			transition: width 160ms ease, background-color 160ms ease;
+		}
+
+		&--winded .nu-vitals-meter-fill {
+			background: var(--nu-ability-move);
+		}
+
+		&--dying .nu-vitals-meter-fill {
+			background: var(--nu-danger);
+		}
+	}
+
+	.nu-vitals-meter-tick {
+		position: absolute;
+		top: -3px;
+		bottom: -3px;
+		width: 2px;
+		margin-left: -1px;
+		background: var(--fs-text);
+		opacity: 0.55;
+	}
+
+	.nu-vitals-meter-labels {
+		position: relative;
+		display: block;
+		height: 16px;
+		margin-top: 2px;
+		color: var(--nu-ink-muted);
+		font-family: var(--nu-font-chapter);
+		font-size: 12px;
+		font-variant-numeric: tabular-nums;
+
+		> span {
+			position: absolute;
+			top: 0;
+			transform: translateX(-50%);
+			white-space: nowrap;
+
+			&:first-child {
+				transform: none;
+			}
+
+			&:last-child {
+				transform: translateX(-100%);
+			}
+		}
+	}
+
+	.nu-vitals-state {
+		font-family: var(--nu-font-chapter);
+		font-size: 13px;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+	}
+
+	// Not enough room for four across (phones, narrow tablets): two by two
+	@container (max-width: 620px) {
+		.nu-vitals-blocks {
+			grid-template-columns: 1fr 1fr;
+			row-gap: var(--nu-space-3);
+		}
+
+		.nu-vitals-block {
+			padding: var(--nu-space-2);
+			border-left: 0;
+			border-top: 1px solid var(--nu-hairline);
+		}
+	}
+}
