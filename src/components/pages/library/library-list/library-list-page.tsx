@@ -42,6 +42,7 @@ import { Item } from '@/models/item';
 import { ItemPanel } from '@/components/panels/elements/item-panel/item-panel';
 import { Kit } from '@/models/kit';
 import { KitPanel } from '@/components/panels/elements/kit-panel/kit-panel';
+import { LibraryCategoryLogic } from '@/logic/library-category-logic';
 import { LibraryItemSheetPage } from '@/components/panels/classic-sheet/library-item-sheet/library-item-sheet-page';
 import { LibraryLogic } from '@/logic/library-logic';
 import { Monster } from '@/models/monster';
@@ -458,99 +459,7 @@ export const LibraryListPage = (props: Props) => {
 			return listItems;
 		};
 
-		const playerCategories: { kind: SourcebookElementKind, label: string }[] = [
-			{
-				kind: 'ancestry',
-				label: 'Ancestries'
-			},
-			{
-				kind: 'career',
-				label: 'Careers'
-			},
-			{
-				kind: 'class',
-				label: 'Classes'
-			},
-			{
-				kind: 'complication',
-				label: 'Complications'
-			},
-			{
-				kind: 'culture',
-				label: 'Cultures'
-			},
-			{
-				kind: 'domain',
-				label: 'Domains'
-			},
-			{
-				kind: 'imbuement',
-				label: 'Imbuements'
-			},
-			{
-				kind: 'item',
-				label: 'Items'
-			},
-			{
-				kind: 'kit',
-				label: 'Kits'
-			},
-			{
-				kind: 'perk',
-				label: 'Perks'
-			},
-			{
-				kind: 'project',
-				label: 'Projects'
-			},
-			{
-				kind: 'subclass',
-				label: 'Subclasses'
-			},
-			{
-				kind: 'title',
-				label: 'Titles'
-			}
-		];
-
-		const directorCategories: { kind: SourcebookElementKind, label: string }[] = [
-			{
-				kind: 'adventure',
-				label: 'Adventures'
-			},
-			{
-				kind: 'encounter',
-				label: 'Encounters'
-			},
-			{
-				kind: 'monster-group',
-				label: showMonsters ? 'Monsters' : 'Monster Groups'
-			},
-			{
-				kind: 'montage',
-				label: 'Montages'
-			},
-			{
-				kind: 'negotiation',
-				label: 'Negotiations'
-			},
-			{
-				kind: 'tactical-map',
-				label: 'Tactical Maps'
-			},
-			{
-				kind: 'terrain',
-				label: 'Terrain'
-			}
-		];
-
-		// Extensions change elements from both lists, so they get a section of their own
-		const homebrewCategories: { kind: SourcebookElementKind, label: string }[] = [
-			{
-				kind: 'extension',
-				label: 'Extensions'
-			}
-		];
+		const { player: playerCategories, director: directorCategories, homebrew: homebrewCategories } = LibraryCategoryLogic.getCategories(showMonsters);
 
 		let className = 'selection-sidebar';
 		if (!showSidebar) {

@@ -1,0 +1,210 @@
+// Wide layouts only (1024px and up). Reference: docs/new-ui/components.css and mockups/HeroesCollapsed.html.
+html[data-ui='new'] {
+	.nu-sidebar {
+		flex: 0 0 232px;
+		width: 232px;
+		box-sizing: border-box;
+		display: flex;
+		flex-direction: column;
+		padding: 0 0 var(--nu-space-4);
+		background: var(--fs-chrome);
+		border-right: 2px solid var(--nu-gold);
+		overflow-x: hidden;
+		overflow-y: auto;
+		transition: width 0.18s ease, flex-basis 0.18s ease;
+
+		&--collapsed {
+			flex-basis: 64px;
+			width: 64px;
+
+			.nu-sidebar-label,
+			.nu-sidebar-wordmark,
+			.nu-sidebar-status .nu-sidebar-label {
+				display: none;
+			}
+
+			.nu-sidebar-item,
+			.nu-sidebar-brand {
+				justify-content: center;
+				padding: 0;
+				gap: 0;
+			}
+
+			.nu-sidebar-dia {
+				display: none;
+			}
+		}
+	}
+
+	.nu-sidebar-brand {
+		appearance: none;
+		display: flex;
+		align-items: center;
+		gap: var(--nu-space-3);
+		min-height: 72px;
+		padding: var(--nu-space-4) 20px;
+		margin: 0;
+		border: 0;
+		background: none;
+		color: var(--nu-chrome-text-active);
+		cursor: pointer;
+		text-align: left;
+
+		&:focus-visible {
+			outline: 2px solid var(--nu-focus);
+			outline-offset: -2px;
+		}
+	}
+
+	.nu-sidebar-shield {
+		width: 32px;
+		height: 32px;
+		flex: 0 0 auto;
+	}
+
+	.nu-sidebar-wordmark {
+		font-family: var(--nu-font-display);
+		font-weight: 900;
+		font-size: 18px;
+		line-height: 1.1;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--nu-gold-soft);
+		white-space: nowrap;
+	}
+
+	.nu-sidebar-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.nu-sidebar-item {
+		appearance: none;
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		width: 100%;
+		min-height: var(--nu-touch-min);
+		box-sizing: border-box;
+		padding: 0 20px;
+		margin: 0;
+		border: 0;
+		background: transparent;
+		color: var(--nu-chrome-text);
+		font-family: var(--nu-font-chapter);
+		font-size: 16px;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-align: left;
+		text-transform: uppercase;
+		cursor: pointer;
+
+		&:hover {
+			color: var(--nu-chrome-text-active);
+			background: rgba(242, 238, 227, 0.06);
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--nu-focus);
+			outline-offset: -2px;
+		}
+
+		&[aria-current='page'] {
+			color: var(--nu-chrome-text-active);
+			background: rgba(242, 238, 227, 0.08);
+
+			.nu-sidebar-dia {
+				color: var(--nu-gold);
+			}
+		}
+	}
+
+	.nu-sidebar-icon {
+		display: inline-flex;
+		flex: 0 0 20px;
+		width: 20px;
+		height: 20px;
+		font-size: 20px;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.nu-sidebar-dia {
+		margin-left: auto;
+		font-size: 9px;
+		color: transparent;
+	}
+
+	.nu-sidebar-spacer {
+		flex: 1 1 auto;
+		min-height: var(--nu-space-4);
+	}
+
+	.nu-sidebar-status {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		min-height: 36px;
+		padding: 0 20px;
+		color: var(--nu-chrome-text);
+		font-family: var(--nu-font-chapter);
+		font-size: 13px;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+	}
+
+
+	.nu-sidebar-toggle {
+		margin-top: var(--nu-space-2);
+		border-top: 1px solid rgba(242, 238, 227, 0.1);
+	}
+}
+
+// The pop-up picker (Theme) on the sidebar. It is portalled to <body>, so it is styled here at the root.
+// Same width, font, icon column and gold selection as the sidebar items, so it reads as part of the sidebar.
+html[data-ui='new'] .nu-sidebar-picker {
+	.ant-dropdown-menu {
+		width: 230px;
+		padding: var(--nu-space-1) 0;
+		border: 1px solid rgba(242, 238, 227, 0.12);
+		border-radius: var(--nu-radius-sm);
+		background: var(--fs-chrome);
+		box-shadow: var(--nu-shadow-pop);
+	}
+
+	.ant-dropdown-menu-item {
+		gap: 12px;
+		min-height: var(--nu-touch-min);
+		margin: 0;
+		padding: 0 20px;
+		border-radius: 0;
+		color: var(--nu-chrome-text);
+		font-family: var(--nu-font-chapter);
+		font-size: 16px;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+
+		&:hover {
+			color: var(--nu-chrome-text-active);
+			background: rgba(242, 238, 227, 0.06);
+		}
+	}
+
+	.ant-dropdown-menu-item-icon {
+		width: 20px;
+		min-width: 20px;
+		margin: 0;
+		font-size: 20px;
+	}
+
+	.ant-dropdown-menu-item-selected,
+	.ant-dropdown-menu-item-selected:hover {
+		color: var(--nu-gold-soft);
+		background: rgba(184, 150, 12, 0.16);
+		box-shadow: inset 3px 0 0 var(--nu-gold);
+	}
+}

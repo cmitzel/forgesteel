@@ -1,0 +1,29 @@
+// The new UI's cookie banner, at the foot of the content area until consent is given.
+// The classic footer uses ButtonGroup and is not styled here.
+html[data-ui='new'] {
+	.nu-cookie-banner {
+		flex: 0 0 auto;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--nu-space-3);
+		padding: var(--nu-space-3) var(--nu-space-4);
+		border-top: 2px solid var(--nu-gold);
+		background: var(--fs-chrome);
+		color: var(--nu-chrome-text-active);
+		font-family: var(--nu-font-body);
+		font-size: 16px;
+		line-height: 1.4;
+	}
+
+	.nu-cookie-banner-text {
+		flex: 1 1 240px;
+	}
+
+	.nu-cookie-banner-actions {
+		display: flex;
+		flex: 0 0 auto;
+		gap: var(--nu-space-2);
+	}
+}

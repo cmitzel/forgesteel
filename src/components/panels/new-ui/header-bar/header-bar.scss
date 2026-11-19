@@ -1,0 +1,65 @@
+// Compact and medium layouts. Reference: docs/new-ui/components.css (.dd-header).
+html[data-ui='new'] {
+	.nu-header {
+		flex: 0 0 var(--nu-header-bar);
+		height: var(--nu-header-bar);
+		box-sizing: border-box;
+		display: flex;
+		align-items: center;
+		gap: var(--nu-space-3);
+		padding: 0 var(--nu-space-2) 0 var(--nu-space-4);
+		background: var(--fs-chrome);
+		border-bottom: 2px solid var(--nu-gold);
+	}
+
+	.nu-header-home,
+	.nu-header-action {
+		appearance: none;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex: 0 0 auto;
+		min-width: var(--nu-touch-min);
+		min-height: var(--nu-touch-min);
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: var(--nu-gold);
+		font-size: 20px;
+		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
+
+		&:focus-visible {
+			outline: 2px solid var(--nu-focus);
+			outline-offset: -2px;
+		}
+	}
+
+	.nu-header-shield {
+		width: 26px;
+		height: 26px;
+	}
+
+	.nu-header-title {
+		flex: 1 1 auto;
+		min-width: 0;
+		margin: 0;
+		overflow: hidden;
+		color: var(--nu-chrome-text-active);
+		font-family: var(--nu-font-chapter);
+		font-size: 17px;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		line-height: 1.2;
+		text-overflow: ellipsis;
+		text-transform: uppercase;
+		white-space: nowrap;
+	}
+
+	.nu-header-actions {
+		display: flex;
+		align-items: center;
+		flex: 0 0 auto;
+	}
+}
