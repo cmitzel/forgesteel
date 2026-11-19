@@ -1,4 +1,4 @@
-import { DatabaseFilled, DoubleLeftOutlined, DoubleRightOutlined } from '@ant-design/icons';
+import { DatabaseFilled, DoubleLeftOutlined, DoubleRightOutlined, ExportOutlined } from '@ant-design/icons';
 import { NavAction, NavSection } from '@/components/panels/new-ui/nav-types';
 import { Dropdown } from 'antd';
 import shield from '@/assets/forgesteel-shield-gold.png';
@@ -20,7 +20,7 @@ const ItemButton = (props: { item: NavAction, collapsed: boolean, className: str
 		<button
 			type='button'
 			className={className}
-			aria-label={item.label}
+			aria-label={item.external ? `${item.label} (opens in a new tab)` : item.label}
 			title={collapsed ? item.label : undefined}
 			aria-current={item.active ? 'page' : undefined}
 			aria-haspopup={item.picker ? 'menu' : undefined}
@@ -28,6 +28,7 @@ const ItemButton = (props: { item: NavAction, collapsed: boolean, className: str
 		>
 			{item.icon ? <span className='nu-sidebar-icon' aria-hidden='true'>{item.icon}</span> : null}
 			<span className='nu-sidebar-label'>{item.label}</span>
+			{item.external ? <ExportOutlined className='nu-sidebar-external' aria-hidden='true' /> : null}
 			<span className='nu-sidebar-dia' aria-hidden='true'>◆</span>
 		</button>
 	);

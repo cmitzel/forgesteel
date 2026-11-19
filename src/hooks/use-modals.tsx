@@ -51,6 +51,7 @@ import { Terrain } from '@/models/terrain';
 import { TerrainModal } from '@/components/modals/terrain/terrain-modal';
 import { Utils } from '@/utils/utils';
 import { notification } from 'antd';
+import { useNavigation } from '@/hooks/use-navigation';
 
 interface Props {
 	notify: ReturnType<typeof notification.useNotification>[0];
@@ -73,6 +74,7 @@ interface Props {
 export const useModals = (props: Props) => {
 	const { notify, setDrawer, setErrors, setPlayerView, errors, connectionSettings, dataService, persistHero, persistSession, persistHomebrewSourcebook, replaceHomebrewSourcebook, deleteHomebrewSourcebook, persistConnectionSettings, exportLibraryElementData, copyLibraryElementCode } = props;
 	const options = useOptions();
+	const navigation = useNavigation();
 	const heroes = useHeroes();
 	const homebrewSourcebooks = useHomebrewSourcebooks();
 	const builtInSourcebooks = useBuiltInSourcebooks();
@@ -80,6 +82,11 @@ export const useModals = (props: Props) => {
 	const directorSourcebooks = useDirectorSourcebooks();
 
 	const showAbout = () => {
+		// The new UI shows About as a page
+		if (options.newUI) {
+			navigation.goToAbout();
+			return;
+		}
 		setDrawer(
 			<AboutModal
 				onClose={() => setDrawer(null)}

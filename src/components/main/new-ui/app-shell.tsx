@@ -147,7 +147,7 @@ export const AppShell = (props: Props) => {
 		{ key: 'settings', label: 'Settings', icon: <SettingOutlined />, onClick: footerParams.showSettings },
 		themeAction,
 		{ key: 'about', label: 'About', icon: <InfoCircleOutlined />, onClick: footerParams.showAbout },
-		{ key: 'patreon', label: 'Patreon', icon: <PatreonIcon />, onClick: openPatreon }
+		{ key: 'patreon', label: 'Patreon', icon: <PatreonIcon />, external: true, onClick: openPatreon }
 	];
 	if (footerParams.errorsExist) {
 		actions.push({ key: 'errors', label: 'Errors', icon: <WarningFilled className='nu-danger' />, onClick: footerParams.showErrors });

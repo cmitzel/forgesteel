@@ -1,0 +1,31 @@
+html[data-ui='new'] .about-page {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	min-height: 0;
+
+	.about-page-content {
+		flex: 1 1 auto;
+		min-height: 0;
+		overflow-y: auto;
+	}
+
+	// On a page there's nothing to close: drop the modal wrapper's toolbar and footer
+	.modal {
+		height: auto;
+		max-width: 760px;
+		margin: 0 auto;
+		background: transparent;
+	}
+
+	// The modal's content is sized for a fixed-height drawer (flex-basis 0); on a page it takes its natural height
+	.modal-content {
+		flex: none;
+		overflow: visible;
+	}
+
+	.modal-toolbar,
+	.modal-footer {
+		display: none;
+	}
+}
