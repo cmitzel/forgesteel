@@ -12,6 +12,7 @@ import { usePersistence } from '@/hooks/use-persistence';
 import { useSessionActions } from '@/hooks/use-session-actions';
 
 const AuthPage = lazy(() => import('@/components/pages/auth/auth-page').then(m => ({ default: m.AuthPage })));
+const AboutPage = lazy(() => import('@/components/pages/about/about-page').then(m => ({ default: m.AboutPage })));
 const BackupPage = lazy(() => import('@/components/pages/backup/backup-page').then(m => ({ default: m.BackupPage })));
 const ClocktowerPage = lazy(() => import('@/components/pages/clocktower/clocktower-page').then(m => ({ default: m.ClocktowerPage })));
 const HeroEditPage = lazy(() => import('@/components/pages/heroes/hero-edit/hero-edit-page').then(m => ({ default: m.HeroEditPage })));
@@ -311,6 +312,10 @@ export const AppRoutes = (props: Props) => {
 					<Route
 						path='clocktower'
 						element={<ClocktowerPage params={footerParams} />}
+					/>
+					<Route
+						path='about'
+						element={<AboutPage />}
 					/>
 				</Route>
 				<Route

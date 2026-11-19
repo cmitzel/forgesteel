@@ -1,4 +1,5 @@
 import { Drawer, Segmented } from 'antd';
+import { ExportOutlined } from '@ant-design/icons';
 import { NavAction } from '@/components/panels/new-ui/nav-types';
 
 import './more-drawer.scss';
@@ -45,6 +46,7 @@ export const MoreDrawer = (props: Props) => {
 							>
 								<span className='nu-more-icon' aria-hidden='true'>{action.icon}</span>
 								<span>{action.label}</span>
+								{action.external ? <ExportOutlined className='nu-more-external' aria-label='(opens in a new tab)' /> : null}
 							</button>
 						</li>
 					)

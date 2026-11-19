@@ -1,13 +1,18 @@
-import { Outlet, useLocation } from 'react-router';
 import { ReactNode, isValidElement, useState } from 'react';
 import { AppShell } from '@/components/main/new-ui/app-shell';
 import { Drawer } from 'antd';
 import { ErrorBoundary } from '@/components/controls/error-boundary/error-boundary';
 import { FooterParams } from '@/components/panels/app-footer/app-footer';
+import { Outlet } from 'react-router';
 import { PageChromeProvider } from '@/components/main/new-ui/page-chrome-context';
 import { ReferenceModal } from '@/components/modals/reference/reference-modal';
+import { SettingsModal } from '@/components/modals/settings/settings-modal';
 import { Sheet } from '@/components/controls/new-ui/sheet/sheet';
+import { SourcebooksModal } from '@/components/modals/sourcebooks/sourcebooks-modal';
 import { useNewUI } from '@/hooks/use-new-ui';
+
+// Views too big for a sheet; in the new UI they open as a large dialog (full height on phones)
+const dialogViews: unknown[] = [ ReferenceModal, SettingsModal, SourcebooksModal ];
 
 interface Props {
 	drawer: ReactNode;
@@ -17,15 +22,11 @@ interface Props {
 
 export const MainLayout = (props: Props) => {
 	const newUI = useNewUI();
-	const location = useLocation();
-
-	// TRIAL: only the hero view uses the new Sheet until it's signed off; everything else keeps the drawer
-	const useSheet = newUI && location.pathname.startsWith('/hero/view');
 
 	// Views too big for a sheet open as a dialog. Remembered while the slot is empty, so it closes the way it opened
 	const [ sheetVariant, setSheetVariant ] = useState<'sheet' | 'dialog'>('sheet');
 	if (props.drawer !== null) {
-		const variant = isValidElement(props.drawer) && props.drawer.type === ReferenceModal ? 'dialog' : 'sheet';
+		const variant = isValidElement(props.drawer) && dialogViews.includes(props.drawer.type) ? 'dialog' : 'sheet';
 		if (variant !== sheetVariant) {
 			setSheetVariant(variant);
 		}
@@ -44,7 +45,7 @@ export const MainLayout = (props: Props) => {
 					</div>
 			}
 			{
-				useSheet ?
+				newUI ?
 					<Sheet open={props.drawer !== null} onClose={() => props.setDrawer(null)} variant={sheetVariant}>
 						{props.drawer}
 					</Sheet>

@@ -7,6 +7,8 @@ export interface NavAction {
 	icon?: ReactNode;
 	active?: boolean;
 	onClick: () => void;
+	// Opens another site (Patreon): shown with an external-link mark
+	external?: boolean;
 	// When set, the item opens a picker of these choices instead of acting straight away
 	picker?: NavPicker;
 }
