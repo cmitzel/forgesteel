@@ -4,22 +4,27 @@ Static HTML exports of the new-UI design canvas. Open any file in a browser; lin
 
 | File | Screen | Plan phase |
 | --- | --- | --- |
-| `Heroes.html` | Desktop, sidebar expanded: hero list beside hero sheet, page toolbar | 3, 4, 6 |
-| `HeroesCollapsed.html` | Same, sidebar collapsed to the icon rail | 3 |
+| `HeroSheet.html` | **Hero sheet, desktop (current design)**: header, pinned vitals + characteristics, section rail, sections in sheet order | 6 |
+| `DeskSheetStamina.html` / `DeskSheetConditions.html` | Desktop side sheets opened from the vitals boxes | 5, 6 |
+| `PhoneHeroSheet.html` | **Hero sheet, phone (current design)**: header with 3×2 vitals, current-section bar, Jump button | 6 |
+| `PhoneHeroMenu.html` | Phone section menu (opened by Jump or the section bar) | 6 |
+| `PhoneSheetStamina` / `Recoveries` / `Victories` / `Focus` / `Conditions` / `Surges` `.html` | Phone bottom sheets, one per vital | 6 |
+| `PhoneHeroOverflow.html` / `PhoneHeroFind.html` | Phone ⋯ menu (Edit hero, Find on page) and the find bar in use | 6 |
+| `Heroes.html` / `HeroesCollapsed.html` | Desktop shell: sidebar expanded / collapsed, page toolbar, hero list. *The hero detail on the right is the old tabbed design: use `HeroSheet.html` for it.* | 3, 4 |
 | `Library.html` / `LibraryCollapsed.html` | Library → Monsters: groups, Undead table, Ghoul summary card listing every ability | 3, 8 |
 | `Session.html` / `SessionCollapsed.html` | Encounter runner: round/Malice/Victories strip, turn order, acting combatant panel | 9 |
 | `HeroesAbilitySheet.html` | Side sheet: ability details | 5 |
 | `SessionStatSheet.html` | Side sheet: monster stat block from the turn order (abilities have roll buttons) | 5, 9 |
 | `LibraryStatSheet.html` | Side sheet: full stat block from the Library (no roll buttons) | 5, 8 |
 | `PhoneHeroes.html` | Phone: hero list, bottom nav, the one place a floating "New Hero" button is used | 3 |
-| `PhoneHeroSheet.html` | Phone: hero sheet with tap-to-roll characteristic tiles and roll buttons | 6 |
 | `PhoneAbilitySheet.html` | Phone bottom sheet: ability details | 5 |
 | `PhoneLibrary.html` | Phone: Undead list | 8 |
 | `PhoneSession.html` | Phone: turn order with the acting combatant in a bottom sheet | 9 |
-| `PhoneRollTest.html` | Dice dialog, phone, a characteristic test before rolling (edge/bane/assist/skill/bonus cards) | 7 |
-| `PhoneRollPower.html` | Dice dialog, phone, a power roll after rolling (hero token reroll, surges, tier strip) | 7 |
+| `PhoneRollTest.html` / `PhoneRollPower.html` | Dice dialog, phone: a test before rolling; a power roll after rolling | 7 |
 | `DeskRollTest.html` / `DeskRollPower.html` | Dice dialog, desktop | 7 |
-| `TabletHeroes.html` | Tablet portrait (834px): header bar + bottom nav, list beside sheet | 3 |
+| `TabletHeroes.html` | Tablet portrait (834px): header bar + bottom nav, list beside sheet (*hero detail is the old design*) | 3 |
 | `TabletRollPower.html` | Dice dialog, tablet | 7 |
+
+The hero-sheet mockups are frozen at their starting values (no conditions active, stamina full). In the design canvas they're interactive.
 
 The dice drawn here are static SVG, the fallback and first version. Plan Phase 7 covers the optional three.js animation.

@@ -287,3 +287,17 @@ A dark, gold-framed dialog in both themes (`#141210` ground, `gold` 1px frame wi
 ### Monster summary (Library)
 
 Name, level/organisation/role/EV header, keyword tags, the five-stat strip, a one-line description, then every ability as a row (name, type in its colour, a one-line summary). "View stat block" opens the full block in a sheet; "Add to Encounter" is the primary action. No roll buttons.
+
+## Hero sheet
+
+The hero view is a single scrolling page modelled on the printed Forge Steel character sheet, in the same section order, using this system's styling (not its boxed print grid). Decisions behind it:
+
+- **Read-outs up top, controls in sheets.** The pinned vitals are six equal boxes showing values only: Stamina, Recoveries, Victories, Heroic resource, Conditions, Surges. Tapping one opens its own sheet with the stepper and the rules help. One sheet per vital, never a shared "vitals" sheet.
+- **Stamina by colour.** White = full, green = healthy, orange = winded, red = dying, faded = dead. Desktop adds the tick-mark bar (−winded, 0, winded, max). Phone shows the coloured number only, since there's no room for a bar.
+- **Victories, XP and respite belong together.** A respite turns victories into XP and resets them, so they share one box and one sheet.
+- **No duplicates.** Anything in the pinned vitals (conditions, surges, heroic resource, victories) never also appears as a page section.
+- **Potency is reference, not a stat.** Abilities print it resolved, so it only appears on the Surges sheet.
+- **Hero tokens are party-level**, so they're not shown on the hero sheet.
+- **Navigation.** Desktop: a sticky section rail beside the content with scroll-spy, and the browser's own find. Phone: a slim current-section bar, a "Jump" floating button opening a full-screen section menu, and "Find on page" in the header's ⋯ menu.
+- **Layout details.** No filler cells to square off a grid: five characteristic tiles go three then two centred. Read-out boxes centre their contents. Speed and Stability don't get prime spots. They sit with Size and Disengage beside or above the characteristic tiles.
+- **Header actions.** Phone header: back, portrait, name, ⋯ (Edit hero, Find on page). Hero options (tutorial mode, sourcebooks) is rarely used and lives in the section menu or ⋯, never as a header button.

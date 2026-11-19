@@ -59,7 +59,7 @@ After this phase, the new UI changes the app's whole look while every screen wor
   - **wide:** a left **Sidebar**. At the top, the gold shield (`docs/new-ui/assets/forgesteel-shield-gold.png`) and the "Forge Steel" wordmark. Then Heroes, Library (with its kinds nested beneath when active: Ancestries … Monsters, Terrain) and Session. At the bottom: Reference, Settings, Warehouse/sync status, and a **Collapse** toggle. Collapsed, it becomes a 64px icon rail (labels hidden, `title`/`aria-label` kept). Persist the state in `options.sidebarCollapsed`.
   - **compact and medium:** a dark **header bar** (shield or back arrow, page title, up to two icon actions plus a "⋯" menu) and a **BottomNav** (Heroes, Library, Session, More), 60px plus the safe-area inset. More opens a Sheet with Reference, Settings, Warehouse, About.
 - The footer's Heroes / Library / Session buttons and its Reference / Settings / About / Patreon actions move into the shell. Hide `AppFooter` in the new UI.
-- Mockups: `Heroes`, `HeroesCollapsed`, `PhoneHeroes`, `TabletHeroes`.
+- Mockups: `Heroes`, `HeroesCollapsed`, `PhoneHeroes`, `TabletHeroes` for the shell. The hero detail shown inside them is the old tabbed version; Phase 6 replaces it.
 
 **Done when:** you can reach every top-level area from the sidebar (wide) and the bottom nav (compact/medium) without the footer, and the sidebar collapses and remembers it.
 
@@ -83,14 +83,29 @@ The biggest structural change. Today `use-modals.tsx` sends every view through o
 
 **Done when:** no new-UI flow opens the 500px drawer, settings and sourcebooks are real routes, and sheets behave per layout.
 
-## Phase 6 — Hero sheet
+## Phase 6 — Hero sheet: one page, like a character sheet
 
-- **StatTiles:** the five characteristics. On the new UI each tile is a **roll button**: its own bordered box, pressable look, a small rust d10 glyph under the number, at least 76px tall, accessible name "Roll Reason test, +2". A one-line hint under the row on touch devices: "Tap a characteristic to roll a test". Numbers that aren't rollable never get the glyph.
-- **Stepper:** stamina (with meter: success → winded → dying, always also labelled), recoveries, heroic resource, surges. ±buttons 52–60px wide; tapping the number opens a keypad sheet for typing an amount ("take 14 damage"); long-press on ± repeats.
-- **Ability cards (StatBlock):** a `chrome` header with the name and cost, and a 3px rule in the ability-type colour; the type written in the body; keywords as tags; distance and target. Every ability with a power roll gets a full-width **"Roll 2d10 + N"** button (d10 glyph, rust text) directly above its three tier rows. Abilities without a roll get no button. Tapping the ability name opens its details sheet.
-- **Tabs:** a horizontally scrolling TabStrip (gold underline) instead of `Segmented` wherever there are more than three options.
-- Layout: single column on compact; on medium and wide, the hero list beside the sheet (list 272–340px).
-- Mockups: `Heroes`, `PhoneHeroSheet`, `TabletHeroes`.
+**Revised.** This replaces the earlier tabbed hero sheet (Hero / Features / Abilities tabs plus a row of action buttons that each open a drawer). If `new-ui-hero-stats` was built against the old version, adapt it to this. The roll tiles, the stamina meter and the steppers carry over; where they live changes. Full spec: DESIGN.md → "Hero sheet". Mockups: `HeroSheet` (desktop), `DeskSheetStamina`, `DeskSheetConditions`, `PhoneHeroSheet`, `PhoneHeroMenu`, `PhoneSheet*`, `PhoneHeroOverflow`, `PhoneHeroFind`.
+
+The hero view is **one scrolling page that reads like the printed Forge Steel character sheet**, in the same section order, not a set of tabs and drawers.
+
+- **Header** (scrolls away): portrait tile, hero name, one identity line ("High Elf · Tactician (Vanguard) · Soldier · Level 1"). Desktop: Edit, Export and ⋯ on the right. Phone: back, then a ⋯ menu holding **Edit hero** and **Find on page**.
+- **Pinned vitals** (sticky under the header): six equal read-out boxes. No steppers in the boxes. Each box opens its own sheet (desktop: 440px side sheet; phone: bottom sheet):
+  - **Stamina**: number coloured by state, white when full, green when healthy, orange when winded (≤ winded value), red when dying (≤ 0), faded when dead (≤ −winded). Desktop also shows the tick-mark bar (−winded · 0 · winded · max, as in the current build). Phone: no bar, the colour carries the state. Sheet: stepper, an amount field with Damage and Heal, temporary stamina, thresholds.
+  - **Recoveries**: current / max, "N stamina each". Sheet: "Spend a recovery (+recovery value)", stepper, how it works.
+  - **Victories**: count, "XP n · respite". Sheet: victories stepper, XP, **Take a respite** (victories become XP, then reset to 0; restores Stamina and Recoveries), Wealth and Renown. Victories, XP and respite always live together.
+  - **Heroic resource** (Focus here; the class's resource in general). Sheet: stepper, the class's "gaining" rules, what abilities cost.
+  - **Conditions**: active count and names. Sheet: the end-of-turn / save-ends toggles, the save note, immunities and weaknesses, conditions you inflict.
+  - **Surges**: count. Sheet: stepper, "1 surge = +damage, 2 surges = +1 potency", the hero's potency values as a reference, how surges are gained.
+  - Phone layout: 3 × 2 grid (Stamina, Recoveries, Victories / Focus, Conditions, Surges), contents centred. Desktop: one row of six, Stamina wider.
+- **Characteristics**: five roll tiles (tap or click to roll a test via the dice dialog), plus Size, Speed, Disengage and Stability. Desktop: in the pinned block, beside the tiles. Phone: at the top of the first section, the Size/Speed/Disengage/Stability row above the tiles, three tiles then two centred (no filler cell).
+- **Sections, in the printed sheet's order**: Equipment & kit → Class features → Culture → Career (and complication) → Skills (toggle on the page) → Ancestry traits & perks → Abilities (cards; roll button above the tiers on every ability with a power roll) → Titles & treasures → Projects → Notes (+ roll modifiers).
+- **Nothing appears twice.** Conditions, surges, victories/respite and the heroic resource live in the vitals and their sheets only, never also as page sections. Potency is not a section: abilities already show it resolved (M<0, M<1…), and it appears only as a reference on the Surges sheet.
+- **Getting around:**
+  - Desktop: a sticky **section rail** to the left of the content, with the current section highlighted (scroll-spy) and Customize / Hero options below. Use the browser's own Ctrl/Cmd+F for find. Don't build an in-app find on desktop.
+  - Phone: a slim sticky bar naming the current section (tap opens the menu), and a **Jump** floating button (bottom right, above the bottom nav) that opens a full-screen **section menu** listing every section, plus Export and Hero options. Picking an entry scrolls to it. **Find on page** in the ⋯ menu pins a search bar with a match count, previous/next and close, highlighting matches (browser find isn't reachable in an installed PWA).
+- Hero tokens are a party resource. Don't show them on the hero sheet (they appear in the dice dialog's after-roll cards).
+- Wire everything to the existing hero model and logic (`HeroLogic`, hero state). Respite should reuse whatever the current "Take a Respite" action does, plus the victories → XP conversion.
 
 ## Phase 7 — Dice dialog
 
