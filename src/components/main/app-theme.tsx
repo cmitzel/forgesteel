@@ -1,5 +1,6 @@
 import { ConfigProvider, theme as antdTheme } from 'antd';
-import { ReactNode } from 'react';
+import { ReactNode, useContext, useEffect } from 'react';
+import { OptionsContext } from '@/contexts/data-context';
 import { useTheme } from '@/hooks/use-theme';
 
 interface Props {
@@ -9,6 +10,14 @@ interface Props {
 export const AppTheme = (props: Props) => {
 	const { theme } = useTheme();
 	const isDark = theme === 'dark';
+
+	// Null outside DataManagerProvider (while data is loading), which is the classic UI.
+	const options = useContext(OptionsContext);
+	const newUI = options?.newUI ?? false;
+
+	useEffect(() => {
+		document.documentElement.dataset.ui = newUI ? 'new' : 'classic';
+	}, [ newUI ]);
 
 	return (
 		<ConfigProvider

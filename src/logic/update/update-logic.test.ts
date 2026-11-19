@@ -11,6 +11,30 @@ describe('updateOptions', () => {
 
 		expect(options.showTips).toBe(true);
 	});
+
+	it('turns the new UI off by default when updating existing options', () => {
+		const options = {} as Options;
+
+		UpdateLogic.updateOptions(options);
+
+		expect(options.newUI).toBe(false);
+	});
+
+	it('leaves the sidebar expanded by default when updating existing options', () => {
+		const options = {} as Options;
+
+		UpdateLogic.updateOptions(options);
+
+		expect(options.sidebarCollapsed).toBe(false);
+	});
+
+	it('keeps the new UI setting when updating options that already have it', () => {
+		const options = { newUI: true } as Options;
+
+		UpdateLogic.updateOptions(options);
+
+		expect(options.newUI).toBe(true);
+	});
 });
 
 describe('updateSourcebook', () => {

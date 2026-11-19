@@ -35,27 +35,30 @@ root.render(
 			<AppTheme>
 				<DataLoader
 					onComplete={data => {
+						// Set before the first render so the page does not flash the classic UI on reload
+						document.documentElement.dataset.ui = data.options.newUI ? 'new' : 'classic';
 						root.render(
 							<ErrorBoundary>
 								<StrictMode>
-									<AppTheme>
-										<HashRouter>
-											<DataManagerProvider
-												dataService={data.service}
-												initialOptions={data.options}
-												initialSession={data.session}
-												initialHeroes={data.heroes}
-												initialHomebrewSourcebooks={data.homebrewSourcebooks}
-												initialBuiltInSourcebooks={data.builtInSourcebooks}
-												initialHiddenSourcebookIDs={data.hiddenSourcebookIDs}
-											>
+									<HashRouter>
+										<DataManagerProvider
+											dataService={data.service}
+											initialOptions={data.options}
+											initialSession={data.session}
+											initialHeroes={data.heroes}
+											initialHomebrewSourcebooks={data.homebrewSourcebooks}
+											initialBuiltInSourcebooks={data.builtInSourcebooks}
+											initialHiddenSourcebookIDs={data.hiddenSourcebookIDs}
+										>
+											{/* Inside the provider so it can read the options that set data-ui */}
+											<AppTheme>
 												<Main
 													connectionSettings={data.connectionSettings}
 													dataService={data.service}
 												/>
-											</DataManagerProvider>
-										</HashRouter>
-									</AppTheme>
+											</AppTheme>
+										</DataManagerProvider>
+									</HashRouter>
 								</StrictMode>
 							</ErrorBoundary>
 						);

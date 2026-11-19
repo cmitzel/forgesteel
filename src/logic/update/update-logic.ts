@@ -776,6 +776,14 @@ ${encounter.objective.victories}`
 			options.showTips = true;
 		}
 
+		if (options.newUI === undefined) {
+			options.newUI = false;
+		}
+
+		if (options.sidebarCollapsed === undefined) {
+			options.sidebarCollapsed = false;
+		}
+
 		if (options.xpPerLevel === undefined) {
 			options.xpPerLevel = 16;
 		}

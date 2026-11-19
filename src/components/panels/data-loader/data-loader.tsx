@@ -18,11 +18,29 @@ import { Sourcebook } from '@/models/sourcebook';
 import { SourcebookData } from '@/data/sourcebook-data';
 import { SourcebookLogic } from '@/logic/sourcebook-logic';
 import { StorageServiceFactory } from '@/services/storage/storage-service-factory';
+import { UIParamLogic } from '@/logic/ui-param-logic';
 import { UpdateLogic } from '@/logic/update/update-logic';
+import { Utils } from '@/utils/utils';
 import localforage from 'localforage';
 import { useIsSmall } from '@/hooks/use-is-small';
 
 import './data-loader.scss';
+
+// ?ui=new or ?ui=classic (in the search or the hash) sets the new UI option, so a link can switch a player over.
+// Returns true when the option was changed. The parameter is removed from the address once read.
+function applyUIQueryParam(options: Options): boolean {
+	const { value, href } = UIParamLogic.read(window.location.href);
+	if (!value) {
+		return false;
+	}
+
+	window.history.replaceState(window.history.state, '', href);
+
+	const newUI = value === 'new';
+	const changed = options.newUI !== newUI;
+	options.newUI = newUI;
+	return changed;
+}
 
 export interface LoadedData {
 	connectionSettings: ConnectionSettings;
@@ -219,6 +237,10 @@ export const DataLoader = (props: Props) => {
 
 					const options = results[4] as Options;
 					UpdateLogic.updateOptions(options);
+					// Save before the screen-size adjustment below, so only the URL change is persisted
+					if (applyUIQueryParam(options)) {
+						dataService.saveOptions(Utils.copy(options)).catch(reason => console.error('Error saving options', reason));
+					}
 					if (isSmall) {
 						options.compactView = true;
 					}
