@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Heroes — Forge Steel</title>
+
+</head>
+<body>
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@900&amp;family=Crimson+Pro:ital,wght@0,400;0,600;1,400&amp;family=Barlow+Condensed:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.app{font-family:'Crimson Pro',Georgia,serif;font-size:17px;line-height:1.5;color:var(--ink);background:var(--canvas)}
+.t-vellum{--canvas:#e4dfd0;--surface:#f2eee3;--raised:#f7f4ec;--chrome:#1a1714;--chrome-text:#a09888;--chrome-on:#f2eee3;--ink:#1a1714;--ink-mid:#3a3530;--muted:#655c52;--hair:#c8c0b0;--ctrl:#7e7566;--gold:#b8960c;--gold-text:#7a6107;--gold-soft:#e8d98b;--rust:#8b3a1e;--rust-fill:#8b3a1e;--on-rust:#f2eee3;--sel:rgba(139,58,30,.10);--hover:rgba(26,23,20,.06);--danger:#9e2b25;--success:#4a6b35;--a-main:#9e2b25;--a-man:#2f5f8a;--a-trig:#4a6b35;--a-move:#9a5414;--a-vil:#6a3d6b;--focus:#8a6e08}
+.t-ink{--canvas:#141210;--surface:#1f1c18;--raised:#28241f;--chrome:#0e0c0a;--chrome-text:#a09888;--chrome-on:#f2eee3;--ink:#f2eee3;--ink-mid:#d6cfc1;--muted:#a89f8f;--hair:#3a342c;--ctrl:#7a7064;--gold:#d4b23a;--gold-text:#d4b23a;--gold-soft:#e8d98b;--rust:#d9825a;--rust-fill:#a8482a;--on-rust:#f2eee3;--sel:rgba(217,130,90,.16);--hover:rgba(242,238,227,.07);--danger:#e0705f;--success:#9cbf7a;--a-main:#e0705f;--a-man:#7fa8d6;--a-trig:#9cbf7a;--a-move:#e39a52;--a-vil:#c08bc1;--focus:#d4b23a}
+.lbl{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;padding:0 16px;border:1px solid var(--ctrl);border-radius:2px;background:var(--surface);color:var(--ink);font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;box-sizing:border-box;text-decoration:none}
+.btn:hover{background:var(--hover)}
+.btn:focus-visible,.nav a:focus-visible,.row:focus-visible,.tab:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.btn-p{background:var(--rust-fill);border-color:var(--rust-fill);color:var(--on-rust)}
+.btn-p:hover{background:var(--rust-fill);filter:brightness(1.08)}
+.btn-i{padding:0}
+.btn svg,.nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.tag{display:inline-block;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;line-height:1;padding:5px 8px;background:var(--chrome);color:var(--gold-soft)}
+.nav{flex:0 0 232px;width:232px;overflow:hidden;transition:flex-basis .18s ease,width .18s ease}
+.nav.col{flex-basis:64px;width:64px}
+.nav.col .tx,.nav.col .sub,.nav.col .brandtx,.nav.col .dia{display:none !important}
+.nav.col a,.nav.col .navtoggle{justify-content:center !important;padding:0 !important;gap:0 !important}
+.nav.col .brand{justify-content:center !important;padding:0 !important;gap:0 !important}
+.nav.col .chev{transform:rotate(180deg)}
+.navtoggle{appearance:none;background:none;border:none;width:100%;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 20px;color:var(--chrome-text);cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.navtoggle:hover{color:var(--chrome-on);background:rgba(242,238,227,.06)}
+.navtoggle:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.chev{transition:transform .18s ease}
+.nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 20px;color:var(--chrome-text);text-decoration:none;font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.nav a:hover{color:var(--chrome-on);background:rgba(242,238,227,.06)}
+.nav a.on{color:var(--chrome-on);background:rgba(242,238,227,.08)}
+.nav a.on .dia{color:var(--gold)}
+.nav a.sub{min-height:36px;padding-left:52px;font-size:14px;letter-spacing:.1em}
+.nav a.sub.on{color:var(--gold-soft);background:transparent}
+.dia{font-size:9px;width:20px;text-align:center;color:transparent}
+.row{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 16px;border-bottom:1px solid var(--hair);color:var(--ink);text-decoration:none;box-sizing:border-box}
+.row:hover{background:var(--hover)}
+.row.on{background:var(--sel)}
+.row.on .rn{color:var(--rust)}
+.disc{width:40px;height:40px;border-radius:50%;background:var(--chrome);color:var(--gold);display:grid;place-items:center;font-family:Cinzel,serif;font-weight:900;font-size:16px;flex:0 0 auto}
+.row.on .disc{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--rust)}
+.rn{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;line-height:1.1}
+.rm{font-size:15px;color:var(--muted);line-height:1.3}
+.num{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-variant-numeric:tabular-nums}
+.tab{appearance:none;background:none;border:none;min-height:44px;padding:0 16px;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;cursor:pointer}
+.tab.on{color:var(--ink);border-bottom-color:var(--gold)}
+.rollbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:8px 0 2px;border:1px solid var(--ctrl);border-radius:2px;background:var(--surface);color:var(--rust);font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;box-shadow:0 2px 0 var(--hair);box-sizing:border-box}
+.rollbtn:hover{background:var(--hover)}
+.rollbtn:active{transform:translateY(2px);box-shadow:none;background:var(--sel)}
+.rollbtn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.rollbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.field{min-height:44px;box-sizing:border-box;border:1px solid var(--ctrl);border-radius:2px;background:var(--surface);color:var(--ink);font-family:'Crimson Pro',serif;font-size:16px;padding:0 12px;width:100%}
+.field::placeholder{color:var(--muted)}
+</style>
+
+<div class="app t-vellum" style="display: flex; flex-wrap: wrap; min-height: 960px; width: 100%">
+<nav class="nav " aria-label="Main" style="background: var(--chrome); border-right: 2px solid var(--gold); display: flex; flex-direction: column; padding: 0 0 16px; box-sizing: border-box">
+<div class="brand" style="display: flex; align-items: center; gap: 12px; padding: 0 20px; height: 72px; border-bottom: 1px solid rgba(242,238,227,.1); margin-bottom: 12px">
+<img src="../assets/forgesteel-shield-gold.png" alt="" style="width: 28px; height: 28px">
+<div class="brandtx" style="display: flex; flex-direction: column">
+<span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 20px; letter-spacing: .08em; text-transform: uppercase; color: var(--chrome-on); line-height: 1">Forge Steel</span>
+</div>
+</div>
+<a href="Heroes.html" class="on" aria-current="page" aria-label="Heroes" title="Heroes"><span class="dia" aria-hidden="true">◆</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg><span class="tx">Heroes</span></a>
+<a href="Library.html" aria-label="Library" title="Library"><span class="dia" aria-hidden="true">◆</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg><span class="tx">Library</span></a>
+
+<a href="Session.html" aria-label="Session" title="Session"><span class="dia" aria-hidden="true">◆</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 9-8 9-8-9z"/><path d="M12 8v8M8 12h8"/></svg><span class="tx">Session</span></a>
+<div style="flex: 1 1 auto; min-height: 24px"></div>
+<div style="border-top: 1px solid rgba(242,238,227,.1); padding-top: 8px">
+<a href="#" aria-label="Reference" title="Reference"><span class="dia" aria-hidden="true">◆</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span class="tx">Reference</span></a>
+<a href="#" aria-label="Settings" title="Settings"><span class="dia" aria-hidden="true">◆</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span class="tx">Settings</span></a>
+<a href="#" aria-label="Warehouse: synced" title="Warehouse: synced"><span class="dia" aria-hidden="true">◆</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg><span class="tx" style="flex: 1 1 auto">Warehouse</span><span class="tx" style="font-size: 12px; letter-spacing: .12em; color: var(--gold-soft)">Synced</span></a>
+<button class="navtoggle" type="button" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar"><span class="chev" style="display: inline-flex"><svg viewBox="0 0 24 24" aria-hidden="true" style="width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round"><path d="M15 6l-6 6 6 6"/></svg></span><span class="tx">Collapse</span></button>
+</div>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; min-height: 72px; padding: 12px 32px; box-sizing: border-box; background: var(--surface); border-bottom: 2px solid var(--ink)">
+<div style="flex: 1 1 240px; min-width: 0">
+<span class="lbl" style="display: block; font-size: 12px; letter-spacing: .22em; color: var(--gold-text)">Heroes</span>
+<h1 style="margin: 2px 0 0; font-family: 'Barlow Condensed', sans-serif; font-size: 30px; line-height: 1; font-weight: 700; letter-spacing: .03em; text-transform: uppercase">Your Heroes</h1>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center"><button class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 10l5 5 5-5M5 15v5h14v-5"/></svg>Import</button><a class="btn btn-p" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New Hero</a><button class="btn btn-i" aria-label="More actions"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button></div>
+</header><div style="display: flex; flex-wrap: wrap; flex: 1 1 auto"><section aria-label="Hero list" style="flex: 1 1 300px; max-width: 340px; background: var(--surface); border-right: 1px solid var(--hair); display: flex; flex-direction: column">
+<div style="padding: 16px">
+<label class="lbl" for="hs" style="display: block; color: var(--muted); margin-bottom: 6px">Search heroes</label>
+<input id="hs" class="field" type="search" placeholder="Name, class, ancestry">
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 16px; border-bottom: 1px solid var(--hair)">
+<span class="lbl" style="color: var(--gold-text)">◆ Pregens</span>
+<span class="lbl" style="color: var(--muted)">9 heroes</span>
+</div>
+<a class="row" href="#"><span class="disc" aria-hidden="true">K</span><span style="flex: 1 1 auto; min-width: 0"><span class="rn" style="display: block">Keth</span><span class="rm">Level 1 · Dwarf Fury</span></span></a><a class="row on" href="#" aria-current="true"><span class="disc" aria-hidden="true">T</span><span style="flex: 1 1 auto; min-width: 0"><span class="rn" style="display: block">The Earth Cries The Skies Divide</span><span class="rm">Level 1 · High Elf Tactician</span></span></a><a class="row" href="#"><span class="disc" aria-hidden="true">J</span><span style="flex: 1 1 auto; min-width: 0"><span class="rn" style="display: block">Jennet</span><span class="rm">Level 1 · Human Censor</span></span></a><a class="row" href="#"><span class="disc" aria-hidden="true">A</span><span style="flex: 1 1 auto; min-width: 0"><span class="rn" style="display: block">Ashley</span><span class="rm">Level 1 · Human Null</span></span></a><a class="row" href="#"><span class="disc" aria-hidden="true">G</span><span style="flex: 1 1 auto; min-width: 0"><span class="rn" style="display: block">Garrick</span><span class="rm">Level 1 · Human Talent</span></span></a><a class="row" href="#"><span class="disc" aria-hidden="true">K</span><span style="flex: 1 1 auto; min-width: 0"><span class="rn" style="display: block">Khettovek</span><span class="rm">Level 1 · Orc Conduit</span></span></a><a class="row" href="#"><span class="disc" aria-hidden="true">B</span><span style="flex: 1 1 auto; min-width: 0"><span class="rn" style="display: block">Bethell</span><span class="rm">Level 1 · Polder Elementalist</span></span></a><a class="row" href="#"><span class="disc" aria-hidden="true">B</span><span style="flex: 1 1 auto; min-width: 0"><span class="rn" style="display: block">Bellamy</span><span class="rm">Level 1 · Polder Shadow</span></span></a><a class="row" href="#"><span class="disc" aria-hidden="true">L</span><span style="flex: 1 1 auto; min-width: 0"><span class="rn" style="display: block">Lliarion</span><span class="rm">Level 1 · Wode Elf Troubadour</span></span></a>
+<div style="padding: 8px 16px; border-bottom: 1px solid var(--hair)"><span class="lbl" style="color: var(--muted)">◆ Unfiled · 0</span></div>
+</section><section aria-label="The Earth Cries The Skies Divide" style="flex: 999 1 520px; min-width: 0; padding: 0 32px 48px; box-sizing: border-box">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 28px 0 16px; border-bottom: 1px solid var(--hair)">
+<div style="flex: 1 1 280px">
+<span class="lbl" style="display: block; font-size: 12px; letter-spacing: .22em; color: var(--gold-text)">High Elf · Tactician · Level 1</span>
+<h2 style="margin: 4px 0 0; font-family: 'Barlow Condensed', sans-serif; font-size: 48px; line-height: 1; font-weight: 700; letter-spacing: .03em; text-transform: uppercase">The Earth Cries The Skies Divide</h2>
+</div>
+<div style="display: flex; gap: 8px">
+<button class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Edit</button>
+<button class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 15v5h14v-5"/></svg>Export</button>
+<button class="btn btn-i" aria-label="More hero actions"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; margin-top: 20px">
+<div style="flex: 2 1 360px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--hair); background: var(--surface)"><div style="text-align: center; padding: 8px 4px; border-right: 1px solid var(--hair)"><span class="lbl" style="display: block; font-size: 12px; color: var(--muted)">Might</span><span class="num" style="display: block; font-size: 30px; line-height: 1.1">+2</span></div><div style="text-align: center; padding: 8px 4px; border-right: 1px solid var(--hair)"><span class="lbl" style="display: block; font-size: 12px; color: var(--muted)">Agility</span><span class="num" style="display: block; font-size: 30px; line-height: 1.1">+1</span></div><div style="text-align: center; padding: 8px 4px; border-right: 1px solid var(--hair)"><span class="lbl" style="display: block; font-size: 12px; color: var(--muted)">Reason</span><span class="num" style="display: block; font-size: 30px; line-height: 1.1">+2</span></div><div style="text-align: center; padding: 8px 4px; border-right: 1px solid var(--hair)"><span class="lbl" style="display: block; font-size: 12px; color: var(--muted)">Intuition</span><span class="num" style="display: block; font-size: 30px; line-height: 1.1">−1</span></div><div style="text-align: center; padding: 8px 4px; border-right: 1px solid var(--hair)"><span class="lbl" style="display: block; font-size: 12px; color: var(--muted)">Presence</span><span class="num" style="display: block; font-size: 30px; line-height: 1.1">+1</span></div></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px">
+<div style="flex: 1 1 200px">
+<div style="display: flex; border: 1px solid var(--ctrl); border-radius: 2px; background: var(--surface)">
+<button class="btn btn-i" style="border: none; border-radius: 0; min-width: 52px" aria-label="Decrease Stamina"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+<div style="flex: 1 1 auto; text-align: center; padding: 4px 0; border-left: 1px solid var(--hair); border-right: 1px solid var(--hair)"><span class="num" style="display: block; font-size: 30px; line-height: 1">18 / 21</span><span class="lbl" style="font-size: 12px; color: var(--muted)">Stamina</span></div>
+<button class="btn btn-i" style="border: none; border-radius: 0; min-width: 52px" aria-label="Increase Stamina"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+</div><div style="height: 6px; background: var(--hair); margin-top: 8px"><span style="display: block; height: 100%; width: 85%; background: var(--success)"></span></div>
+</div>
+<div style="flex: 1 1 200px">
+<div style="display: flex; border: 1px solid var(--ctrl); border-radius: 2px; background: var(--surface)">
+<button class="btn btn-i" style="border: none; border-radius: 0; min-width: 52px" aria-label="Decrease Recoveries"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+<div style="flex: 1 1 auto; text-align: center; padding: 4px 0; border-left: 1px solid var(--hair); border-right: 1px solid var(--hair)"><span class="num" style="display: block; font-size: 30px; line-height: 1">8 / 8</span><span class="lbl" style="font-size: 12px; color: var(--muted)">Recoveries</span></div>
+<button class="btn btn-i" style="border: none; border-radius: 0; min-width: 52px" aria-label="Increase Recoveries"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+</div>
+</div>
+<div style="flex: 1 1 200px">
+<div style="display: flex; border: 1px solid var(--ctrl); border-radius: 2px; background: var(--surface)">
+<button class="btn btn-i" style="border: none; border-radius: 0; min-width: 52px" aria-label="Decrease Focus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+<div style="flex: 1 1 auto; text-align: center; padding: 4px 0; border-left: 1px solid var(--hair); border-right: 1px solid var(--hair)"><span class="num" style="display: block; font-size: 30px; line-height: 1">2</span><span class="lbl" style="font-size: 12px; color: var(--muted)">Focus</span></div>
+<button class="btn btn-i" style="border: none; border-radius: 0; min-width: 52px" aria-label="Increase Focus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+</div>
+</div>
+</div>
+<div role="tablist" aria-label="Hero sections" style="display: flex; overflow-x: auto; border-bottom: 1px solid var(--hair); margin-top: 28px">
+<button class="tab on" role="tab" aria-selected="true">Abilities</button><button class="tab" role="tab" aria-selected="false">Features</button><button class="tab" role="tab" aria-selected="false">Skills</button><button class="tab" role="tab" aria-selected="false">Inventory</button><button class="tab" role="tab" aria-selected="false">Projects</button><button class="tab" role="tab" aria-selected="false">Story</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-top: 20px">
+<article style="border: 1px solid var(--hair); background: var(--raised); display: flex; flex-direction: column">
+<div style="background: var(--chrome); color: var(--chrome-on); padding: 8px 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; border-bottom: 3px solid var(--a-main)">
+<a href="HeroesAbilitySheet.html" style="font-family: 'Barlow Condensed', sans-serif; font-size: 19px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--chrome-on); text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 3px">Driving Strike</a>
+<span class="lbl" style="color: var(--gold-soft); white-space: nowrap">Signature</span>
+</div>
+<div style="padding: 12px; font-size: 16px; line-height: 1.45">
+<span class="lbl" style="color: var(--a-main)">Main action</span>
+<div style="display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0"><span class="tag">Melee</span><span class="tag">Strike</span><span class="tag">Weapon</span></div>
+<div style="display: grid; grid-template-columns: auto 1fr; gap: 2px 12px"><span class="lbl" style="color: var(--muted); padding-top: 3px">Distance</span><span>Melee 1</span><span class="lbl" style="color: var(--muted); padding-top: 3px">Target</span><span>One creature or object</span></div>
+<a class="rollbtn" href="DeskRollPower.html" aria-label="Roll Driving Strike: 2d10 + 2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 7-3.5 11h-11L3 9z"/><path d="M12 2v8l9-1M12 10l-5.5 10M12 10l5.5 10M3 9l9 1"/></svg>Roll 2d10 + 2</a><ul style="list-style: none; margin: 6px 0 0; padding: 0"><li style="display: grid; grid-template-columns: 56px 1fr; gap: 8px; padding: 8px 0; border-top: 1px solid var(--hair)"><span class="num" style="font-weight: 700; font-size: 15px; color: var(--ink-mid)">≤ 11</span><span>3 damage</span></li><li style="display: grid; grid-template-columns: 56px 1fr; gap: 8px; padding: 8px 0; border-top: 1px solid var(--hair)"><span class="num" style="font-weight: 700; font-size: 15px; color: var(--ink-mid)">12–16</span><span>5 damage; push 1</span></li><li style="display: grid; grid-template-columns: 56px 1fr; gap: 8px; padding: 8px 0; border-top: 1px solid var(--hair)"><span class="num" style="font-weight: 700; font-size: 15px; color: var(--ink-mid)">17+</span><span>8 damage; push 2</span></li></ul>
+</div>
+</article>
+<article style="border: 1px solid var(--hair); background: var(--raised); display: flex; flex-direction: column">
+<div style="background: var(--chrome); color: var(--chrome-on); padding: 8px 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; border-bottom: 3px solid var(--a-man)">
+<span style="font-family: 'Barlow Condensed', sans-serif; font-size: 19px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase">Mark Target</span>
+<span class="lbl" style="color: var(--gold-soft); white-space: nowrap">—</span>
+</div>
+<div style="padding: 12px; font-size: 16px; line-height: 1.45">
+<span class="lbl" style="color: var(--a-man)">Maneuver</span>
+<div style="display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0"><span class="tag">Ranged</span></div>
+<div style="display: grid; grid-template-columns: auto 1fr; gap: 2px 12px"><span class="lbl" style="color: var(--muted); padding-top: 3px">Distance</span><span>Ranged 10</span><span class="lbl" style="color: var(--muted); padding-top: 3px">Target</span><span>One creature</span></div>
+
+</div>
+</article>
+<article style="border: 1px solid var(--hair); background: var(--raised); display: flex; flex-direction: column">
+<div style="background: var(--chrome); color: var(--chrome-on); padding: 8px 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; border-bottom: 3px solid var(--a-trig)">
+<span style="font-family: 'Barlow Condensed', sans-serif; font-size: 19px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase">Parry</span>
+<span class="lbl" style="color: var(--gold-soft); white-space: nowrap">1 Focus</span>
+</div>
+<div style="padding: 12px; font-size: 16px; line-height: 1.45">
+<span class="lbl" style="color: var(--a-trig)">Triggered action</span>
+<div style="display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0"><span class="tag">Melee</span></div>
+<div style="display: grid; grid-template-columns: auto 1fr; gap: 2px 12px"><span class="lbl" style="color: var(--muted); padding-top: 3px">Trigger</span><span>An ally is targeted by a strike</span><span class="lbl" style="color: var(--muted); padding-top: 3px">Effect</span><span>Halve the damage</span></div>
+
+</div>
+</article>
+</div>
+</section></div>
+</main>
+</div>
+
+
+</body>
+</html>

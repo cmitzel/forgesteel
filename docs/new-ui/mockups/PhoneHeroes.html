@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Heroes (phone) — Forge Steel</title>
+
+</head>
+<body>
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@900&amp;family=Crimson+Pro:ital,wght@0,400;0,600;1,400&amp;family=Barlow+Condensed:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.app{font-family:'Crimson Pro',Georgia,serif;font-size:17px;line-height:1.5;color:var(--ink);background:var(--canvas)}
+.t-vellum{--canvas:#e4dfd0;--surface:#f2eee3;--raised:#f7f4ec;--chrome:#1a1714;--chrome-text:#a09888;--chrome-on:#f2eee3;--ink:#1a1714;--ink-mid:#3a3530;--muted:#655c52;--hair:#c8c0b0;--ctrl:#7e7566;--gold:#b8960c;--gold-text:#7a6107;--gold-soft:#e8d98b;--rust:#8b3a1e;--rust-fill:#8b3a1e;--on-rust:#f2eee3;--sel:rgba(139,58,30,.10);--hover:rgba(26,23,20,.06);--danger:#9e2b25;--success:#4a6b35;--a-main:#9e2b25;--a-man:#2f5f8a;--a-trig:#4a6b35;--a-move:#9a5414;--a-vil:#6a3d6b;--focus:#8a6e08}
+.t-ink{--canvas:#141210;--surface:#1f1c18;--raised:#28241f;--chrome:#0e0c0a;--chrome-text:#a09888;--chrome-on:#f2eee3;--ink:#f2eee3;--ink-mid:#d6cfc1;--muted:#a89f8f;--hair:#3a342c;--ctrl:#7a7064;--gold:#d4b23a;--gold-text:#d4b23a;--gold-soft:#e8d98b;--rust:#d9825a;--rust-fill:#a8482a;--on-rust:#f2eee3;--sel:rgba(217,130,90,.16);--hover:rgba(242,238,227,.07);--danger:#e0705f;--success:#9cbf7a;--a-main:#e0705f;--a-man:#7fa8d6;--a-trig:#9cbf7a;--a-move:#e39a52;--a-vil:#c08bc1;--focus:#d4b23a}
+.lbl{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;padding:0 16px;border:1px solid var(--ctrl);border-radius:2px;background:var(--surface);color:var(--ink);font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;box-sizing:border-box;text-decoration:none}
+.btn:hover{background:var(--hover)}
+.btn:focus-visible,.nav a:focus-visible,.row:focus-visible,.tab:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.btn-p{background:var(--rust-fill);border-color:var(--rust-fill);color:var(--on-rust)}
+.btn-p:hover{background:var(--rust-fill);filter:brightness(1.08)}
+.btn-i{padding:0}
+.btn svg,.nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.tag{display:inline-block;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;line-height:1;padding:5px 8px;background:var(--chrome);color:var(--gold-soft)}
+.nav{flex:0 0 232px;width:232px;overflow:hidden;transition:flex-basis .18s ease,width .18s ease}
+.nav.col{flex-basis:64px;width:64px}
+.nav.col .tx,.nav.col .sub,.nav.col .brandtx,.nav.col .dia{display:none !important}
+.nav.col a,.nav.col .navtoggle{justify-content:center !important;padding:0 !important;gap:0 !important}
+.nav.col .brand{justify-content:center !important;padding:0 !important;gap:0 !important}
+.nav.col .chev{transform:rotate(180deg)}
+.navtoggle{appearance:none;background:none;border:none;width:100%;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 20px;color:var(--chrome-text);cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.navtoggle:hover{color:var(--chrome-on);background:rgba(242,238,227,.06)}
+.navtoggle:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.chev{transition:transform .18s ease}
+.nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 20px;color:var(--chrome-text);text-decoration:none;font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.nav a:hover{color:var(--chrome-on);background:rgba(242,238,227,.06)}
+.nav a.on{color:var(--chrome-on);background:rgba(242,238,227,.08)}
+.nav a.on .dia{color:var(--gold)}
+.nav a.sub{min-height:36px;padding-left:52px;font-size:14px;letter-spacing:.1em}
+.nav a.sub.on{color:var(--gold-soft);background:transparent}
+.dia{font-size:9px;width:20px;text-align:center;color:transparent}
+.row{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 16px;border-bottom:1px solid var(--hair);color:var(--ink);text-decoration:none;box-sizing:border-box}
+.row:hover{background:var(--hover)}
+.row.on{background:var(--sel)}
+.row.on .rn{color:var(--rust)}
+.disc{width:40px;height:40px;border-radius:50%;background:var(--chrome);color:var(--gold);display:grid;place-items:center;font-family:Cinzel,serif;font-weight:900;font-size:16px;flex:0 0 auto}
+.row.on .disc{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--rust)}
+.rn{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;line-height:1.1}
+.rm{font-size:15px;color:var(--muted);line-height:1.3}
+.num{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-variant-numeric:tabular-nums}
+.tab{appearance:none;background:none;border:none;min-height:44px;padding:0 16px;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;cursor:pointer}
+.tab.on{color:var(--ink);border-bottom-color:var(--gold)}
+.rollbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:8px 0 2px;border:1px solid var(--ctrl);border-radius:2px;background:var(--surface);color:var(--rust);font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;box-shadow:0 2px 0 var(--hair);box-sizing:border-box}
+.rollbtn:hover{background:var(--hover)}
+.rollbtn:active{transform:translateY(2px);box-shadow:none;background:var(--sel)}
+.rollbtn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.rollbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.field{min-height:44px;box-sizing:border-box;border:1px solid var(--ctrl);border-radius:2px;background:var(--surface);color:var(--ink);font-family:'Crimson Pro',serif;font-size:16px;padding:0 12px;width:100%}
+.field::placeholder{color:var(--muted)}
+
+.rolltile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:76px;padding:6px 2px;border:1px solid var(--ctrl);border-radius:2px;background:var(--raised);color:var(--ink);text-decoration:none;box-shadow:0 2px 0 var(--hair)}
+.rolltile:hover{background:var(--hover)}
+.rolltile:active{transform:translateY(2px);box-shadow:none;background:var(--sel)}
+.rolltile:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.bnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));min-height:60px;background:var(--chrome);border-top:2px solid var(--gold);flex:0 0 auto}
+.bnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;color:var(--chrome-text);position:relative;font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.bnav a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.bnav a.on{color:var(--chrome-on)}
+.bnav a.on::before{content:'';position:absolute;top:-2px;left:25%;right:25%;height:3px;background:var(--gold)}
+.bnav a:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.hbar{display:flex;align-items:center;gap:4px;height:52px;padding:0 4px 0 12px;background:var(--chrome);border-bottom:2px solid var(--gold);flex:0 0 auto}
+.hbar .btn{background:transparent;border-color:transparent;color:var(--gold)}
+.htitle{flex:1 1 auto;min-width:0;font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--chrome-on);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+
+<div class="app t-vellum" style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; position: relative">
+<header class="hbar"><img src="../assets/forgesteel-shield-gold.png" alt="" style="width: 26px; height: 26px; margin-right: 6px"><span class="htitle">Heroes</span><button class="btn btn-i" aria-label="Search heroes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></button><button class="btn btn-i" aria-label="More actions"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button></header><div style="flex: 1 1 auto; overflow-y: auto; min-height: 0"><div style="background: var(--surface)"><div style="display: flex; justify-content: space-between; padding: 8px 16px; border-bottom: 1px solid var(--hair); background: var(--canvas)"><span class="lbl" style="color: var(--gold-text)">◆ Pregens</span><span class="lbl" style="color: var(--muted)">9 heroes</span></div><a class="row" href="#"><span class="disc" aria-hidden="true">K</span><span style="flex: 1 1 auto; min-width: 0"><span class="rn" style="display: block">Keth</span><span class="rm">Level 1 · Fury</span></span><span aria-hidden="true" style="color: var(--muted); display: inline-flex"><svg viewBox="0 0 24 24" style="width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; transform: rotate(180deg)"><path d="M15 6l-6 6 6 6"/></svg></span></a><a class="row" href="PhoneHeroSheet.html"><span class="disc" aria-hidden="true">T</span><span style="flex: 1 1 auto; min-width: 0"><span class="rn" style="display: block">The Earth Cries The Skies Divide</span><span class="rm">Level 1 · Tactician</span></span><span aria-hidden="true" style="color: var(--muted); display: inline-flex"><svg viewBox="0 0 24 24" style="width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; transform: rotate(180deg)"><path d="M15 6l-6 6 6 6"/></svg></span></a><a class="row" href="#"><span class="disc" aria-hidden="true">J</span><span style="flex: 1 1 auto; min-width: 0"><span class="rn" style="display: block">Jennet</span><span class="rm">Level 1 · Censor</span></span><span aria-hidden="true" style="color: var(--muted); display: inline-flex"><svg viewBox="0 0 24 24" style="width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; transform: rotate(180deg)"><path d="M15 6l-6 6 6 6"/></svg></span></a><a class="row" href="#"><span class="disc" aria-hidden="true">A</span><span style="flex: 1 1 auto; min-width: 0"><span class="rn" style="display: block">Ashley</span><span class="rm">Level 1 · Null</span></span><span aria-hidden="true" style="color: var(--muted); display: inline-flex"><svg viewBox="0 0 24 24" style="width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; transform: rotate(180deg)"><path d="M15 6l-6 6 6 6"/></svg></span></a><a class="row" href="#"><span class="disc" aria-hidden="true">G</span><span style="flex: 1 1 auto; min-width: 0"><span class="rn" style="display: block">Garrick</span><span class="rm">Level 1 · Talent</span></span><span aria-hidden="true" style="color: var(--muted); display: inline-flex"><svg viewBox="0 0 24 24" style="width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; transform: rotate(180deg)"><path d="M15 6l-6 6 6 6"/></svg></span></a><a class="row" href="#"><span class="disc" aria-hidden="true">K</span><span style="flex: 1 1 auto; min-width: 0"><span class="rn" style="display: block">Khettovek</span><span class="rm">Level 1 · Conduit</span></span><span aria-hidden="true" style="color: var(--muted); display: inline-flex"><svg viewBox="0 0 24 24" style="width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; transform: rotate(180deg)"><path d="M15 6l-6 6 6 6"/></svg></span></a><a class="row" href="#"><span class="disc" aria-hidden="true">B</span><span style="flex: 1 1 auto; min-width: 0"><span class="rn" style="display: block">Bethell</span><span class="rm">Level 1 · Elementalist</span></span><span aria-hidden="true" style="color: var(--muted); display: inline-flex"><svg viewBox="0 0 24 24" style="width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; transform: rotate(180deg)"><path d="M15 6l-6 6 6 6"/></svg></span></a><a class="row" href="#"><span class="disc" aria-hidden="true">B</span><span style="flex: 1 1 auto; min-width: 0"><span class="rn" style="display: block">Bellamy</span><span class="rm">Level 1 · Shadow</span></span><span aria-hidden="true" style="color: var(--muted); display: inline-flex"><svg viewBox="0 0 24 24" style="width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; transform: rotate(180deg)"><path d="M15 6l-6 6 6 6"/></svg></span></a><a class="row" href="#"><span class="disc" aria-hidden="true">L</span><span style="flex: 1 1 auto; min-width: 0"><span class="rn" style="display: block">Lliarion</span><span class="rm">Level 1 · Troubadour</span></span><span aria-hidden="true" style="color: var(--muted); display: inline-flex"><svg viewBox="0 0 24 24" style="width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; transform: rotate(180deg)"><path d="M15 6l-6 6 6 6"/></svg></span></a><div style="display: flex; justify-content: space-between; padding: 8px 16px; border-bottom: 1px solid var(--hair); background: var(--canvas)"><span class="lbl" style="color: var(--gold-text)">◆ Unfiled</span><span class="lbl" style="color: var(--muted)">0</span></div></div><div style="height: 96px"></div></div>
+<nav class="bnav" aria-label="Main"><a href="PhoneHeroes.html" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg><span>Heroes</span></a><a href="PhoneLibrary.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg><span>Library</span></a><a href="PhoneSession.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 9-8 9-8-9z"/><path d="M12 8v8M8 12h8"/></svg><span>Session</span></a><a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span>More</span></a></nav>
+<a class="btn btn-p" href="#" style="position: absolute; right: 16px; bottom: 76px; min-height: 56px; padding: 0 20px; box-shadow: 0 2px 8px rgba(26,23,20,.28); border-radius: 2px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New Hero</a>
+</div>
+
+
+</body>
+</html>

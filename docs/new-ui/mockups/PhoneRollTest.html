@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dice roll · test (phone) — Forge Steel</title>
+
+</head>
+<body>
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@900&amp;family=Crimson+Pro:ital,wght@0,400;0,600;1,400&amp;family=Barlow+Condensed:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.app{font-family:'Crimson Pro',Georgia,serif;font-size:17px;line-height:1.5;color:var(--ink);background:var(--canvas)}
+.t-vellum{--canvas:#e4dfd0;--surface:#f2eee3;--raised:#f7f4ec;--chrome:#1a1714;--chrome-text:#a09888;--chrome-on:#f2eee3;--ink:#1a1714;--ink-mid:#3a3530;--muted:#655c52;--hair:#c8c0b0;--ctrl:#7e7566;--gold:#b8960c;--gold-text:#7a6107;--gold-soft:#e8d98b;--rust:#8b3a1e;--rust-fill:#8b3a1e;--on-rust:#f2eee3;--sel:rgba(139,58,30,.10);--hover:rgba(26,23,20,.06);--danger:#9e2b25;--success:#4a6b35;--a-main:#9e2b25;--a-man:#2f5f8a;--a-trig:#4a6b35;--a-move:#9a5414;--a-vil:#6a3d6b;--focus:#8a6e08}
+.t-ink{--canvas:#141210;--surface:#1f1c18;--raised:#28241f;--chrome:#0e0c0a;--chrome-text:#a09888;--chrome-on:#f2eee3;--ink:#f2eee3;--ink-mid:#d6cfc1;--muted:#a89f8f;--hair:#3a342c;--ctrl:#7a7064;--gold:#d4b23a;--gold-text:#d4b23a;--gold-soft:#e8d98b;--rust:#d9825a;--rust-fill:#a8482a;--on-rust:#f2eee3;--sel:rgba(217,130,90,.16);--hover:rgba(242,238,227,.07);--danger:#e0705f;--success:#9cbf7a;--a-main:#e0705f;--a-man:#7fa8d6;--a-trig:#9cbf7a;--a-move:#e39a52;--a-vil:#c08bc1;--focus:#d4b23a}
+.lbl{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;padding:0 16px;border:1px solid var(--ctrl);border-radius:2px;background:var(--surface);color:var(--ink);font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;box-sizing:border-box;text-decoration:none}
+.btn:hover{background:var(--hover)}
+.btn:focus-visible,.nav a:focus-visible,.row:focus-visible,.tab:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.btn-p{background:var(--rust-fill);border-color:var(--rust-fill);color:var(--on-rust)}
+.btn-p:hover{background:var(--rust-fill);filter:brightness(1.08)}
+.btn-i{padding:0}
+.btn svg,.nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.tag{display:inline-block;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;line-height:1;padding:5px 8px;background:var(--chrome);color:var(--gold-soft)}
+.nav{flex:0 0 232px;width:232px;overflow:hidden;transition:flex-basis .18s ease,width .18s ease}
+.nav.col{flex-basis:64px;width:64px}
+.nav.col .tx,.nav.col .sub,.nav.col .brandtx,.nav.col .dia{display:none !important}
+.nav.col a,.nav.col .navtoggle{justify-content:center !important;padding:0 !important;gap:0 !important}
+.nav.col .brand{justify-content:center !important;padding:0 !important;gap:0 !important}
+.nav.col .chev{transform:rotate(180deg)}
+.navtoggle{appearance:none;background:none;border:none;width:100%;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 20px;color:var(--chrome-text);cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.navtoggle:hover{color:var(--chrome-on);background:rgba(242,238,227,.06)}
+.navtoggle:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.chev{transition:transform .18s ease}
+.nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 20px;color:var(--chrome-text);text-decoration:none;font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.nav a:hover{color:var(--chrome-on);background:rgba(242,238,227,.06)}
+.nav a.on{color:var(--chrome-on);background:rgba(242,238,227,.08)}
+.nav a.on .dia{color:var(--gold)}
+.nav a.sub{min-height:36px;padding-left:52px;font-size:14px;letter-spacing:.1em}
+.nav a.sub.on{color:var(--gold-soft);background:transparent}
+.dia{font-size:9px;width:20px;text-align:center;color:transparent}
+.row{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 16px;border-bottom:1px solid var(--hair);color:var(--ink);text-decoration:none;box-sizing:border-box}
+.row:hover{background:var(--hover)}
+.row.on{background:var(--sel)}
+.row.on .rn{color:var(--rust)}
+.disc{width:40px;height:40px;border-radius:50%;background:var(--chrome);color:var(--gold);display:grid;place-items:center;font-family:Cinzel,serif;font-weight:900;font-size:16px;flex:0 0 auto}
+.row.on .disc{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--rust)}
+.rn{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;line-height:1.1}
+.rm{font-size:15px;color:var(--muted);line-height:1.3}
+.num{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-variant-numeric:tabular-nums}
+.tab{appearance:none;background:none;border:none;min-height:44px;padding:0 16px;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;cursor:pointer}
+.tab.on{color:var(--ink);border-bottom-color:var(--gold)}
+.rollbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:8px 0 2px;border:1px solid var(--ctrl);border-radius:2px;background:var(--surface);color:var(--rust);font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;box-shadow:0 2px 0 var(--hair);box-sizing:border-box}
+.rollbtn:hover{background:var(--hover)}
+.rollbtn:active{transform:translateY(2px);box-shadow:none;background:var(--sel)}
+.rollbtn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.rollbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.field{min-height:44px;box-sizing:border-box;border:1px solid var(--ctrl);border-radius:2px;background:var(--surface);color:var(--ink);font-family:'Crimson Pro',serif;font-size:16px;padding:0 12px;width:100%}
+.field::placeholder{color:var(--muted)}
+
+.rolltile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:76px;padding:6px 2px;border:1px solid var(--ctrl);border-radius:2px;background:var(--raised);color:var(--ink);text-decoration:none;box-shadow:0 2px 0 var(--hair)}
+.rolltile:hover{background:var(--hover)}
+.rolltile:active{transform:translateY(2px);box-shadow:none;background:var(--sel)}
+.rolltile:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.bnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));min-height:60px;background:var(--chrome);border-top:2px solid var(--gold);flex:0 0 auto}
+.bnav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-decoration:none;color:var(--chrome-text);position:relative;font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.bnav a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.bnav a.on{color:var(--chrome-on)}
+.bnav a.on::before{content:'';position:absolute;top:-2px;left:25%;right:25%;height:3px;background:var(--gold)}
+.bnav a:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.hbar{display:flex;align-items:center;gap:4px;height:52px;padding:0 4px 0 12px;background:var(--chrome);border-bottom:2px solid var(--gold);flex:0 0 auto}
+.hbar .btn{background:transparent;border-color:transparent;color:var(--gold)}
+.htitle{flex:1 1 auto;min-width:0;font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--chrome-on);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.rm-card{appearance:none;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:2px;min-height:68px;padding:8px 10px;border:1px solid rgba(232,217,139,.28);border-radius:2px;background:rgba(242,238,227,.04);color:#d6cfc1;text-align:left;cursor:pointer;font-family:'Crimson Pro',serif;font-size:14px;line-height:1.2;text-decoration:none;box-sizing:border-box}
+.rm-card .k{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#a09888}
+.rm-card .v{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:20px;letter-spacing:.02em;color:#f2eee3}
+.rm-card.on{border-color:#d4b23a;background:rgba(212,178,58,.14);box-shadow:inset 0 0 0 1px #d4b23a}
+.rm-card.on .k{color:#e8d98b}
+.rm-card.later{border-style:dashed}
+.rm-card:focus-visible{outline:2px solid #d4b23a;outline-offset:2px}
+.die{appearance:none;background:none;border:none;padding:0;cursor:pointer}
+.die:focus-visible{outline:2px solid #d4b23a;outline-offset:4px}
+</style>
+
+<div class="app t-vellum" style="width: 390px; height: 844px; display: flex; flex-direction: column; overflow: hidden; position: relative">
+<header class="hbar"><a class="btn btn-i" href="PhoneHeroes.html" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a><span class="htitle">The Earth Cries The Skies Divide</span><button class="btn btn-i" aria-label="Edit hero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><button class="btn btn-i" aria-label="More hero actions"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button></header><div style="flex: 1 1 auto; overflow-y: auto; min-height: 0"><div style="padding: 16px 16px 0">
+<span class="lbl" style="display: block; font-size: 12px; letter-spacing: .22em; color: var(--gold-text)">High Elf · Tactician · Level 1</span>
+<h1 style="margin: 4px 0 12px; font-family: 'Barlow Condensed', sans-serif; font-size: 34px; line-height: 1; font-weight: 700; letter-spacing: .03em; text-transform: uppercase">The Earth Cries The Skies Divide</h1>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px"><a class="rolltile" href="#" aria-label="Roll Might test, +2"><span class="lbl" style="font-size: 11px; letter-spacing: .06em; color: var(--muted)">Might</span><span class="num" style="font-size: 26px; line-height: 1.05">+2</span><span style="color: var(--rust); display: inline-flex"><svg viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round"><path d="M12 2l9 7-3.5 11h-11L3 9z"/><path d="M12 2v8l9-1M12 10l-5.5 10M12 10l5.5 10M3 9l9 1"/></svg></span></a><a class="rolltile" href="#" aria-label="Roll Agility test, +1"><span class="lbl" style="font-size: 11px; letter-spacing: .06em; color: var(--muted)">Agility</span><span class="num" style="font-size: 26px; line-height: 1.05">+1</span><span style="color: var(--rust); display: inline-flex"><svg viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round"><path d="M12 2l9 7-3.5 11h-11L3 9z"/><path d="M12 2v8l9-1M12 10l-5.5 10M12 10l5.5 10M3 9l9 1"/></svg></span></a><a class="rolltile" href="PhoneRollTest.html" aria-label="Roll Reason test, +2"><span class="lbl" style="font-size: 11px; letter-spacing: .06em; color: var(--muted)">Reason</span><span class="num" style="font-size: 26px; line-height: 1.05">+2</span><span style="color: var(--rust); display: inline-flex"><svg viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round"><path d="M12 2l9 7-3.5 11h-11L3 9z"/><path d="M12 2v8l9-1M12 10l-5.5 10M12 10l5.5 10M3 9l9 1"/></svg></span></a><a class="rolltile" href="#" aria-label="Roll Intuition test, −1"><span class="lbl" style="font-size: 11px; letter-spacing: .06em; color: var(--muted)">Intuit.</span><span class="num" style="font-size: 26px; line-height: 1.05">−1</span><span style="color: var(--rust); display: inline-flex"><svg viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round"><path d="M12 2l9 7-3.5 11h-11L3 9z"/><path d="M12 2v8l9-1M12 10l-5.5 10M12 10l5.5 10M3 9l9 1"/></svg></span></a><a class="rolltile" href="#" aria-label="Roll Presence test, +1"><span class="lbl" style="font-size: 11px; letter-spacing: .06em; color: var(--muted)">Presen.</span><span class="num" style="font-size: 26px; line-height: 1.05">+1</span><span style="color: var(--rust); display: inline-flex"><svg viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round"><path d="M12 2l9 7-3.5 11h-11L3 9z"/><path d="M12 2v8l9-1M12 10l-5.5 10M12 10l5.5 10M3 9l9 1"/></svg></span></a></div>
+<p class="rm" style="margin: 6px 0 0; display: flex; align-items: center; gap: 6px"><span style="color: var(--rust); display: inline-flex"><svg viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round"><path d="M12 2l9 7-3.5 11h-11L3 9z"/><path d="M12 2v8l9-1M12 10l-5.5 10M12 10l5.5 10M3 9l9 1"/></svg></span>Tap a characteristic to roll a test</p>
+<div style="margin-top: 12px"><div><div style="display: flex; border: 1px solid var(--ctrl); border-radius: 2px; background: var(--surface)">
+<button class="btn btn-i" style="border: none; border-radius: 0; min-width: 60px" aria-label="Decrease Stamina"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+<button class="btn" style="flex: 1 1 auto; flex-direction: column; gap: 0; border: none; border-radius: 0; border-left: 1px solid var(--hair); border-right: 1px solid var(--hair); min-height: 60px; padding: 4px 0" aria-label="Set Stamina"><span class="num" style="font-size: 32px; line-height: 1; letter-spacing: 0">18 / 21</span><span style="font-size: 12px; color: var(--muted)">Stamina</span></button>
+<button class="btn btn-i" style="border: none; border-radius: 0; min-width: 60px" aria-label="Increase Stamina"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+</div><div style="height: 6px; background: var(--hair); margin-top: 8px"><span style="display: block; height: 100%; width: 85%; background: var(--success)"></span></div></div></div>
+<div style="display: flex; gap: 8px; margin-top: 12px"><div style="flex: 1 1 0; border: 1px solid var(--hair); background: var(--surface); text-align: center; padding: 6px 0"><span class="num" style="display: block; font-size: 24px; line-height: 1.1">8 / 8</span><span class="lbl" style="font-size: 11px; color: var(--muted)">Recoveries</span></div><div style="flex: 1 1 0; border: 1px solid var(--hair); background: var(--surface); text-align: center; padding: 6px 0"><span class="num" style="display: block; font-size: 24px; line-height: 1.1">2</span><span class="lbl" style="font-size: 11px; color: var(--muted)">Focus</span></div><div style="flex: 1 1 0; border: 1px solid var(--hair); background: var(--surface); text-align: center; padding: 6px 0"><span class="num" style="display: block; font-size: 24px; line-height: 1.1">0</span><span class="lbl" style="font-size: 11px; color: var(--muted)">Surges</span></div></div>
+</div>
+<div role="tablist" aria-label="Hero sections" style="display: flex; overflow-x: auto; border-bottom: 1px solid var(--hair); margin-top: 16px; background: var(--surface)"><button class="tab on" role="tab" aria-selected="true">Abilities</button><button class="tab" role="tab" aria-selected="false">Features</button><button class="tab" role="tab" aria-selected="false">Skills</button><button class="tab" role="tab" aria-selected="false">Inventory</button></div>
+<div style="padding: 16px"><article style="border: 1px solid var(--hair); background: var(--raised)">
+<div style="background: var(--chrome); color: var(--chrome-on); padding: 8px 12px; display: flex; justify-content: space-between; align-items: baseline; border-bottom: 3px solid var(--a-main)"><a href="PhoneAbilitySheet.html" style="font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--chrome-on); text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 3px">Driving Strike</a><span class="lbl" style="color: var(--gold-soft)">Signature</span></div>
+<div style="padding: 10px 12px; font-size: 16px"><span class="lbl" style="color: var(--a-main)">Main action</span> <span class="rm">· Melee 1 · One creature</span>
+<a class="rollbtn" href="PhoneRollPower.html" aria-label="Roll Driving Strike: 2d10 + 2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 7-3.5 11h-11L3 9z"/><path d="M12 2v8l9-1M12 10l-5.5 10M12 10l5.5 10M3 9l9 1"/></svg>Roll 2d10 + 2</a>
+<ul style="list-style: none; margin: 8px 0 0; padding: 0">
+<li style="display: grid; grid-template-columns: 52px 1fr; padding: 6px 0; border-top: 1px solid var(--hair)"><span class="num" style="font-weight: 700; color: var(--ink-mid)">≤ 11</span><span>3 damage</span></li>
+<li style="display: grid; grid-template-columns: 52px 1fr; padding: 6px 0; border-top: 1px solid var(--hair)"><span class="num" style="font-weight: 700; color: var(--ink-mid)">12–16</span><span>5 damage; push 1</span></li>
+<li style="display: grid; grid-template-columns: 52px 1fr; padding: 6px 0; border-top: 1px solid var(--hair)"><span class="num" style="font-weight: 700; color: var(--ink-mid)">17+</span><span>8 damage; push 2</span></li>
+</ul>
+</div></article></div></div>
+<nav class="bnav" aria-label="Main"><a href="PhoneHeroes.html" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg><span>Heroes</span></a><a href="PhoneLibrary.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h6z"/></svg><span>Library</span></a><a href="PhoneSession.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 9-8 9-8-9z"/><path d="M12 8v8M8 12h8"/></svg><span>Session</span></a><a href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span>More</span></a></nav>
+
+<div aria-hidden="true" style="position: absolute; inset: 0 0 60px 0; background: rgba(8,7,6,.72)"></div>
+<section role="dialog" aria-modal="true" aria-label="Reason test" style="position: absolute; left: 12px; right: 12px; top: 40px; bottom: 76px; background: #141210; border: 1px solid #b8960c; box-shadow: 0 12px 40px rgba(0,0,0,.6); color: #f2eee3; display: flex; flex-direction: column">
+<div aria-hidden="true" style="position: absolute; inset: 6px; border: 1px solid rgba(212,178,58,.35); pointer-events: none"></div>
+<span aria-hidden="true" style="position: absolute; top: 0; left: 0; transform: translate(-50%, -50%); color: #d4b23a; font-size: 12px; line-height: 1">◆</span><span aria-hidden="true" style="position: absolute; top: 0; right: 0; transform: translate(50%, -50%); color: #d4b23a; font-size: 12px; line-height: 1">◆</span><span aria-hidden="true" style="position: absolute; bottom: 0; left: 0; transform: translate(-50%, 50%); color: #d4b23a; font-size: 12px; line-height: 1">◆</span><span aria-hidden="true" style="position: absolute; bottom: 0; right: 0; transform: translate(50%, 50%); color: #d4b23a; font-size: 12px; line-height: 1">◆</span>
+<div style="position: relative; text-align: center; padding: 22px 48px 12px">
+<a class="btn btn-i" href="PhoneHeroSheet.html" aria-label="Cancel roll" style="position: absolute; top: 10px; right: 10px; background: transparent; border-color: transparent; color: #a09888"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+<span class="lbl" style="display: block; font-size: 12px; letter-spacing: .24em; color: #d4b23a">Medium test</span>
+<span style="display: block; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 30px; letter-spacing: .05em; text-transform: uppercase; line-height: 1.05; margin-top: 4px">Reason</span>
+<span style="display: block; font-size: 15px; color: #a09888; margin-top: 2px">2d10 + Reason</span>
+</div>
+<div aria-hidden="true" style="display: flex; align-items: center; gap: 10px; padding: 0 28px"><span style="flex: 1 1 auto; height: 1px; background: rgba(212,178,58,.45)"></span><span style="color: #d4b23a; font-size: 9px">◆</span><span style="flex: 1 1 auto; height: 1px; background: rgba(212,178,58,.45)"></span></div><div style="display: flex; justify-content: center; gap: 18px; padding: 14px 0 4px"><button class="die" aria-label="Roll 2d10"><svg viewBox="0 0 100 100" style="width: 104px; height: 104px; display: block" aria-hidden="true">
+<path d="M50 4 L94 42 L92 60 L50 96 L8 60 L6 42 Z" style="fill: #d6cfc1; stroke: #b8960c; stroke-width: 2.5; stroke-linejoin: round"></path>
+<path d="M6 42 L24 46 L8 60 Z" style="fill: #c8c0b0"></path>
+<path d="M94 42 L76 46 L92 60 Z" style="fill: #c8c0b0"></path>
+<path d="M24 46 L50 64 L50 96 L8 60 Z" style="fill: #e4dfd0"></path>
+<path d="M76 46 L50 64 L50 96 L92 60 Z" style="fill: #ddd7c6"></path>
+<path d="M50 4 L76 46 L50 64 L24 46 Z" style="fill: #f7f4ec"></path>
+<path d="M50 4 L76 46 L50 64 L24 46 Z M24 46 L6 42 M76 46 L94 42 M50 64 L50 96 M24 46 L8 60 M76 46 L92 60" style="fill: none; stroke: #8a6e08; stroke-width: 1.5; stroke-linejoin: round"></path>
+<text x="50" y="50" text-anchor="middle" style="font-family: Cinzel, serif; font-weight: 900; font-size: 22px; fill: rgba(26,23,20,.45)">?</text>
+<text x="31" y="74" text-anchor="middle" transform="rotate(28 31 74)" style="font-family: Cinzel, serif; font-weight: 900; font-size: 11px; fill: rgba(26,23,20,.35)"></text>
+<text x="69" y="74" text-anchor="middle" transform="rotate(-28 69 74)" style="font-family: Cinzel, serif; font-weight: 900; font-size: 11px; fill: rgba(26,23,20,.35)"></text>
+</svg></button><button class="die" aria-label="Roll 2d10"><svg viewBox="0 0 100 100" style="width: 104px; height: 104px; display: block" aria-hidden="true">
+<path d="M50 4 L94 42 L92 60 L50 96 L8 60 L6 42 Z" style="fill: #d6cfc1; stroke: #b8960c; stroke-width: 2.5; stroke-linejoin: round"></path>
+<path d="M6 42 L24 46 L8 60 Z" style="fill: #c8c0b0"></path>
+<path d="M94 42 L76 46 L92 60 Z" style="fill: #c8c0b0"></path>
+<path d="M24 46 L50 64 L50 96 L8 60 Z" style="fill: #e4dfd0"></path>
+<path d="M76 46 L50 64 L50 96 L92 60 Z" style="fill: #ddd7c6"></path>
+<path d="M50 4 L76 46 L50 64 L24 46 Z" style="fill: #f7f4ec"></path>
+<path d="M50 4 L76 46 L50 64 L24 46 Z M24 46 L6 42 M76 46 L94 42 M50 64 L50 96 M24 46 L8 60 M76 46 L92 60" style="fill: none; stroke: #8a6e08; stroke-width: 1.5; stroke-linejoin: round"></path>
+<text x="50" y="50" text-anchor="middle" style="font-family: Cinzel, serif; font-weight: 900; font-size: 22px; fill: rgba(26,23,20,.45)">?</text>
+<text x="31" y="74" text-anchor="middle" transform="rotate(28 31 74)" style="font-family: Cinzel, serif; font-weight: 900; font-size: 11px; fill: rgba(26,23,20,.35)"></text>
+<text x="69" y="74" text-anchor="middle" transform="rotate(-28 69 74)" style="font-family: Cinzel, serif; font-weight: 900; font-size: 11px; fill: rgba(26,23,20,.35)"></text>
+</svg></button></div><div style="text-align: center; padding: 6px 0 10px"><span style="display: inline-block; padding: 8px 22px; border: 1px solid #b8960c; border-radius: 2px; background: rgba(184,150,12,.1); font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 16px; letter-spacing: .12em; text-transform: uppercase; color: #f2eee3">Tap dice to roll</span></div><div class="num" style="text-align: center; font-size: 16px; color: #d6cfc1; padding: 8px 16px"><span>2d10</span> <span style="color: #6b6258">+</span> <span>2 Reason</span> <span style="color: #6b6258">+</span> <span>2 Strategy</span> <span style="color: #6b6258">+</span> <span>2 Edge</span></div><div style="display: flex; flex-direction: column; gap: 12px; padding: 4px 0 16px; overflow-y: auto"><div style="padding: 0 18px"><span class="lbl" style="display: block; font-size: 11px; color: #a09888; margin-bottom: 6px">Edges &amp; banes</span><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px"><button class="rm-card on" type="button" aria-pressed="true"><span class="k">Edge</span><span class="v">+2</span><span>Tap again for double</span></button><button class="rm-card" type="button" aria-pressed="false"><span class="k">Bane</span><span class="v">−2</span><span>None applied</span></button><button class="rm-card" type="button" aria-pressed="false"><span class="k">Assist</span><span class="v">Edge</span><span>Ask an ally</span></button></div></div><div style="padding: 0 18px"><span class="lbl" style="display: block; font-size: 11px; color: #a09888; margin-bottom: 6px">From your sheet</span><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px"><button class="rm-card on" type="button" aria-pressed="true"><span class="k">Skill</span><span class="v">+2</span><span>Strategy</span></button><button class="rm-card later" type="button" aria-pressed="false"><span class="k">Hero token</span><span class="v">2 left</span><span>Reroll after</span></button><button class="rm-card" type="button" aria-pressed="false"><span class="k">Bonus</span><span class="v">+0</span><span>Kit, item, title</span></button></div></div></div>
+</section>
+</div>
+
+
+</body>
+</html>

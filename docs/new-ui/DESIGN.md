@@ -1,0 +1,289 @@
+# Vellum & Ink — the new UI design system
+
+Forge Steel's new look: vellum, ink and gold, condensed uppercase headings over a book serif, tuned for phones held one-handed at the table. Each token replaces a `--fs-*` variable or an Ant Design default one-for-one (see "Mapping to Forge Steel").
+
+## Principles
+
+**It should feel like a book you play from.** Cream pages, an ink header with a gold rule, uppercase Barlow Condensed headings and square corners.
+
+**Thumb first.** Everything tappable is at least 44px (`touch-min`). Primary actions sit at the bottom of the screen in the Sheet's foot or the BottomNav, never only in a top toolbar. Values that change every round get Steppers, not text inputs.
+
+**Rules, not shadows.** Cards are separated by `hairline` borders and the ◆ divider, the way a printed book separates them. Shadow is reserved for things that float: popovers (`shadow-pop`) and the Sheet (`shadow-sheet`).
+
+**Gold is the brand, rust is the action.** `gold` marks identity and structure: the rule under the header, the active tab, the ◆. `rust` marks what you can do: links and the primary button. Ant's blue appears nowhere.
+
+**Colour never works alone.** Ability types, stamina states and selection each pair their colour with a word or a second visual cue.
+
+## Visual foundations
+
+### Colour
+
+Two themes: **Vellum** (light) and **Ink** (dark, for the dim room at night). The `chrome` bar is near-black in both, so the header and nav look the same whichever theme a player picked.
+
+| Role | Vellum | Ink | Where |
+| --- | --- | --- | --- |
+| `canvas` | #E4DFD0 | #141210 | behind everything |
+| `surface` | #F2EEE3 | #1F1C18 | cards, rows, sheets |
+| `surface-raised` | #F7F4EC | #28241F | stat-block bodies, open sheet |
+| `chrome` | #1A1714 | #0E0C0A | header, nav, stat-block heads |
+| `ink-text` | #1A1714 | #F2EEE3 | text |
+| `gold` | #B8960C | #D4B23A | brand rules, active marks |
+| `rust` | #8B3A1E | #D9825A | links, primary action |
+
+Text pairs are 4.5:1 or better in both themes; control edges, focus rings and icons are 3:1 or better. Muted text is `#655C52` and readable gold is `gold-text` (`#7A6107`); plain `gold` is for rules and marks, never for text on Vellum.
+
+Section colours (`section-heroes`, `-library`, `-session`, `-monsters`) say what area something belongs to, on tags. Ability colours are new, retuned from Draw Steel's red/blue/green/orange/purple into the palette's earthier register.
+
+### Type
+
+| Face | Role | Notes |
+| --- | --- | --- |
+| **Barlow Condensed** 500–700 | headings, labels, buttons, tabs, **numbers** | always uppercase except numbers; letter-spaced 0.1–0.22em at small sizes |
+| **Crimson Pro** 400/600 | prose, ability text, descriptions | 17px body; 16px minimum anywhere you type |
+| **Cinzel** 900 | the wordmark only | never for UI text |
+
+All three are OFL-licensed Google Fonts; self-host them as woff2. Numbers use `tabular-nums` so stamina doesn't jitter as it changes. Forge Steel's `* { font-family: 'PT Sans' !important }` has to go for any of this to show.
+
+### Space, shape, size
+
+A 4px base: `space-1` 4 → `space-12` 48. Compact pages use a 16px gutter; medium 24px; wide 48px. Corners are square (`radius-0`) except buttons and inputs (`radius-sm`, 2px) and portrait discs (`radius-round`).
+
+Three layouts, by width: **compact** under 600px (phones: BottomNav, bottom sheets, single column), **medium** 600–1023px (tablets in portrait, phones in landscape: BottomNav, list beside detail, side sheets), **wide** 1024px and up (tablets in landscape and desktop: the collapsible sidebar, list beside detail).
+
+## Iconography
+
+Line icons, 1.75px stroke, 22px on 24px, drawn in `currentColor`: `chrome-text` on the bars, `ink-mid` in content. Ant's `@ant-design/icons` outlined set matches that closely enough to keep. The ◆ is the system's one ornament — use it for the divider and as a bullet, not as an icon.
+
+## Logo
+
+The app keeps its own mark, Forge Steel's shield (`src/assets/shield.png`).
+
+- `shield.png`: the original, black with a white half. For light grounds (`canvas`, `surface`).
+- `docs/new-ui/assets/forgesteel-shield-gold.png`: the same shape with the black in `gold` and the white half transparent, so `chrome` shows through. Use it in the sidebar, the header bar (26px) and on dark icon tiles. The original's black outline disappears on `chrome`.
+
+## Voice in the UI
+
+Labels are short and uppercase: **START ENCOUNTER**, **LEVEL UP**, **ROLL 2D10**. Use Draw Steel's own terms exactly (Main Action, Maneuver, Winded, Power Roll) — the UI is a rules tool and shouldn't paraphrase the book. Empty states and confirmations can carry a grand, slightly grim line, but never at the cost of saying plainly what happens.
+
+## Page or sheet
+
+Sheets are for a closer look at one thing without leaving the page you're on. Pages are for somewhere you stay, work in, or come back to.
+
+| Becomes a **page** (own route, back button works) | Stays a **sheet** (glance, act, close) |
+| --- | --- |
+| Hero view and hero editor | Ability, feature or item details |
+| Library entry (ancestry, class, monster group…) | Monster stat block opened from the turn order or the Library summary |
+| Encounter / session runner | Power roll, test, saving throw (the dice dialog) |
+| Settings, sourcebooks, warehouse connection | Condition and keyword rules |
+| About, reference | Confirmations, "⋯" action menus, pickers, the More menu |
+
+On medium and wide screens the Library and Heroes are a list beside a detail pane, so browsing doesn't open and close anything. A sheet never opens another sheet; if it needs to link to more, it goes to a page.
+
+## Mapping to Forge Steel
+
+`src/style/tokens.scss` already names colours by role with a light/dark pair. Under `html[data-ui='new']`, point those roles at these tokens:
+
+| Forge Steel | This system |
+| --- | --- |
+| `--fs-canvas` | `canvas` |
+| `--fs-chrome` | `chrome` |
+| `--fs-surface` | `surface` |
+| `--fs-surface-raised` | `surface-raised` (flat, no gradient) |
+| `--fs-hover-fill` | `hover-wash` |
+| `--fs-accent-wash` | `selected-wash` |
+| `--fs-text` | `ink-text` |
+| `--fs-border` | `hairline` |
+| `--fs-control-surface` | `surface` with `control-border` |
+| `--fs-accent` / `--fs-accent-light` | `rust` / `focus` |
+| `--fs-shadow-raised` | none — use `hairline` |
+| `--fs-shadow-ambient` | `shadow-pop` |
+| `$ability-*` in `colors.scss` | `ability-*` |
+
+Dark mode keeps using `html[data-theme='dark']`; under the new UI that block takes the Ink values. New tokens with no `--fs-*` equivalent get an `--nu-` prefix.
+
+### ConfigProvider
+
+When the new UI is on, `src/components/main/app-theme.tsx` passes:
+
+```tsx
+const vellum = {
+  colorPrimary: '#8b3a1e',        // rust-fill
+  colorLink: '#8b3a1e',           // rust
+  colorText: '#1a1714',           // ink-text
+  colorTextSecondary: '#3a3530',  // ink-mid
+  colorTextTertiary: '#655c52',   // ink-muted
+  colorBgBase: '#f2eee3',         // surface
+  colorBgLayout: '#e4dfd0',       // canvas
+  colorBgContainer: '#f2eee3',    // surface
+  colorBgElevated: '#f7f4ec',     // surface-raised
+  colorBorder: '#7e7566',         // control-border
+  colorBorderSecondary: '#c8c0b0',// hairline
+  colorError: '#9e2b25',          // danger
+  colorSuccess: '#4a6b35',        // success
+  colorWarning: '#9a5414',        // ability-move
+};
+const ink = {
+  ...vellum,
+  colorPrimary: '#a8482a', colorLink: '#d9825a',
+  colorText: '#f2eee3', colorTextSecondary: '#d6cfc1', colorTextTertiary: '#a89f8f',
+  colorBgBase: '#1f1c18', colorBgLayout: '#141210', colorBgContainer: '#1f1c18', colorBgElevated: '#28241f',
+  colorBorder: '#7a7064', colorBorderSecondary: '#3a342c',
+  colorError: '#e0705f', colorSuccess: '#9cbf7a', colorWarning: '#e39a52',
+};
+
+<ConfigProvider theme={{
+  algorithm: isDark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
+  token: {
+    ...(isDark ? ink : vellum),
+    fontFamily: '"Crimson Pro", Georgia, serif',
+    fontSize: isCompact ? 16 : 15,
+    controlHeight: isCompact ? 44 : 36,
+    borderRadius: 2,
+    boxShadow: 'none',
+    boxShadowSecondary: isDark ? '0 2px 10px rgba(0,0,0,0.55)' : '0 2px 8px rgba(26,23,20,0.18)',
+  },
+  components: {
+    Button: { fontFamily: '"Barlow Condensed", sans-serif', fontWeight: 700, primaryShadow: 'none', defaultShadow: 'none' },
+    Tabs:   { inkBarColor: isDark ? '#d4b23a' : '#b8960c', itemSelectedColor: isDark ? '#f2eee3' : '#1a1714', titleFontSize: 14 },
+    Tag:    { defaultBg: '#1a1714', defaultColor: '#e8d98b', borderRadiusSM: 0 },
+    Drawer: { colorBgElevated: isDark ? '#28241f' : '#f7f4ec' },
+  },
+}}>
+```
+
+Ant runs its own colour algorithm on top of these seeds, so hover and active shades are derived; check them in both themes before trusting them.
+
+## Components
+
+Reference CSS for all of these is in `docs/new-ui/components.css` (class names `dd-*`; rename to the app's conventions).
+
+### Button
+
+Square-shouldered buttons in the chapter face, at least `touch-min` (44px) tall — the single biggest fix for tapping at the table.
+
+**Variants**
+- `dd-btn--primary` — `rust-fill` with `on-rust` text. One per screen: Start Encounter, Save, Roll.
+- default — `surface` with a `control-border` edge. Everything secondary.
+- `dd-btn--ghost` — `rust` text, no edge. Inline and toolbar actions.
+- `dd-btn--danger` — `danger` outline. Destructive actions; always behind a confirm sheet on compact.
+- `dd-btn--icon` — 44×44, needs an `aria-label`.
+
+**Ant Design mapping.** `Button` with `type="primary"` picks up `colorPrimary: rust-fill`; set `controlHeight: 44` and `borderRadius: 2` in the ConfigProvider (see "Mapping to Forge Steel"). `ButtonGroup` toolbars with more than three actions collapse into a single "⋯" button that opens a Sheet on compact.
+
+**Don't** use the blue Ant default anywhere, or set a button below 44px on touch devices "to fit" — wrap or overflow instead.
+
+### Tag
+
+A flat `chrome` chip with `gold-soft` uppercase text, square corners.
+
+- Default — ability keywords, conditions.
+- `dd-tag--outline` — low-emphasis meta (level, source book) in `ink-mid` on a `hairline` edge.
+- `dd-tag--section` — set `--tag-color` to a `section-*` token; white text. Marks what kind of thing an item is in mixed lists (search results, the library).
+
+Replaces Ant `Tag`, whose rounded pastel chips are the most "dashboard" thing in the current UI. Tags are display-only; if it's tappable, it's a Button.
+
+### ChapterHeader
+
+The chapter band: a gold-text `eyebrow`, an uppercase `title` in the chapter face, and a 2px `ink-text` rule beneath. Use it once per page — hero sheet, encounter, library item.
+
+The `dd-rule` divider with its centred gold ◆ separates major parts of a long page. Use it sparingly: between, say, a hero's stats and their story, not between every section.
+
+Replaces Forge Steel's `HeaderText level={1}` and its 5px border. Page actions that sit in `HeaderText extra` move to the AppHeader on compact.
+
+### StatBlock
+
+The ability card: a `chrome` header band with the name, a `surface-raised` body, and a 3px rule under the header in the ability's type colour.
+
+Set `--type-color` to one of `ability-main`, `ability-maneuver`, `ability-triggered`, `ability-move`, `ability-villain`, `ability-perform`. The type is **always also written** in the body (`dd-stat-type`) — the six colours are similar in lightness, so colour alone never carries the type.
+
+Power-roll tiers are a three-row list with tabular tier labels, so the eye can drop straight to the result after a roll. Full width on compact; a two-column grid of cards from `bp-medium`.
+
+Replaces the ability panel's coloured header and the `$ability-*` SCSS colours (`rgb(220,0,0)` and friends), which clash with the palette and fail contrast in dark mode.
+
+### Stepper
+
+For values that change every round — stamina, recoveries, heroic resource, surges. Two 56px-wide buttons either side of a big tabular number, with a meter below.
+
+- The number is a button too: tapping it opens a Sheet with a numeric keypad for "take 14 damage" in one go.
+- The meter is `success` → `ability-move` when winded → `danger` when dying, and the state is always also written in the label.
+- Long-press on ± repeats.
+
+Replaces `InputNumber` and the small `+`/`−` icon buttons in the hero and encounter panels, which are 32px and sit next to each other — the main cause of mis-taps at the table.
+
+### TabStrip
+
+A single row of uppercase tabs that scrolls sideways instead of wrapping or squashing, with a 3px `gold` underline on the selected one.
+
+Use it for any switch between more than three views. Forge Steel uses Ant `Segmented` 86 times; on a phone a five-option Segmented either overflows the screen or shrinks its labels past reading. Keep `Segmented` only for two- or three-way toggles (Hero / Monster, Light / Dark).
+
+Ant `Tabs` can be themed to match (`inkBarColor: gold`, `itemSelectedColor: ink-text`) rather than replaced.
+
+### AppHeader
+
+The compact header bar: `chrome` bar, 2px `gold` rule, the gold Forge Steel shield (`forgesteel-shield-gold.png`), the current page's title, and at most two icon actions. Anything more goes in the "⋯" Sheet.
+
+On compact the header carries the page title, so the page doesn't spend a third of the screen on it. From `bp-wide` the Sidebar takes its place.
+
+Replaces Forge Steel's grey `app-header` (which hides its logo below 1000px and keeps all its buttons).
+
+### ListRow
+
+A tappable row: 60px minimum, portrait disc, name in the chapter face, meta in `ink-muted`, one number at the end (stamina, level, count).
+
+Selected (the acting combatant, the open hero) is `selected-wash` **plus** the name in `rust` and a ringed portrait — never the wash alone.
+
+Replaces hero cards and combatant panels on compact, where Forge Steel's cards stack at full desktop height and you scroll past three screens to reach the fourth hero. Swipe-to-act (mark turn taken, remove) can come later; every swipe action must also exist in the row's Sheet.
+
+### StatTiles
+
+The five characteristics in one bordered row of equal tiles: `label` style name over a `stat` number. Fits a 360px phone without wrapping, so the row stays put as the hero sheet scrolls.
+
+Use real minus signs (−) so negative values align with positive ones under `tabular-nums`.
+
+**Tap to roll.** Each tile is a roll button that opens the dice dialog for a test. Anything rollable must look rollable:
+
+- Its own box per tile with a 6px gap, `control-border` edge, `surface-raised` fill and a 2px `hairline` drop edge; it sinks and fills with `selected-wash` while pressed.
+- A small rust d10 glyph under the number — the same glyph marks every rollable value, and nothing else uses it.
+- At least 76px tall; the whole tile is the target; accessible name "Roll Reason test, +2".
+- A one-line hint under the row on touch devices ("Tap a characteristic to roll a test"), not a tooltip.
+
+Non-rollable numbers (stamina, recoveries, level) never get the glyph or the button styling.
+
+### Sheet
+
+A closer look at one thing without leaving the page: a bottom sheet on compact, a right-hand side sheet (440px) from `bp-medium`. Follow the page-or-sheet rule above; never stack a sheet on a sheet.
+
+- `surface-raised`, `gold` top rule, `shadow-sheet`, a grip to drag it down.
+- Title and a 44px close in the head; actions in the foot, full-width and **in thumb reach** — never at the top.
+- Max 92% of the viewport height, body scrolls, foot stays.
+- Back gesture / Escape closes it.
+
+Today `use-modals.tsx` sends 52 views through one 500px `Drawer` slot in `main-layout.tsx`; in the new UI, sort them by the rule and size the sheet by layout.
+
+### BottomNav
+
+Compact-only primary navigation in reach of a thumb: four destinations on `chrome`, 60px plus the safe-area inset, a `gold` bar over the active one.
+
+Heroes, Library and Session are Forge Steel's main areas; More holds settings, sync (the warehouse), and about. Used below `bp-wide` (phones and tablets in portrait). From `bp-wide` the collapsible Sidebar takes over.
+
+Today Heroes / Library / Session are buttons in `app-footer.tsx`.
+
+### Sidebar
+
+Wide layouts only (1024px and up). `chrome` background, 2px `gold` right edge. Top: gold shield + "Forge Steel" in the chapter face. Items: Heroes, Library (its kinds nested beneath while Library is active), Session; the active item gets a gold ◆ and a light wash. Bottom group: Reference, Settings, Warehouse (with its sync state), and a **Collapse** toggle. Collapsed it is a 64px icon rail: labels, sub-items and the wordmark hide (use `!important` or remove conflicting inline styles so they really hide), icons centre, each link keeps `title` and `aria-label`. State persists in `options.sidebarCollapsed`.
+
+### PageToolbar
+
+Same three slots on every page: eyebrow + title on the left; secondary buttons, exactly one primary (`rust-fill`) button, and a "⋯" menu on the right. 2px `ink-text` rule beneath. On compact the title and icon actions move into the header bar.
+
+### Roll button
+
+Every ability with a power roll gets a full-width "Roll 2d10 + N" button directly above its tier rows: 44px, `surface` fill, `control-border` edge, rust text in the chapter face, the d10 glyph, a 2px `hairline` drop edge that collapses when pressed. Not shown in the Library (reading only) or on abilities without a roll.
+
+### Dice dialog
+
+A dark, gold-framed dialog in both themes (`#141210` ground, `gold` 1px frame with an inset hairline frame and ◆ corners). Header: eyebrow (test difficulty or "Power roll · action type"), title, formula. Two d10s (cream faces, gold edges, number on the top face). The running formula, the tier strip with the result highlighted, then modifier cards (68px, 3 per row on phones; two groups side by side on desktop): before the roll, Edge (tap again for double), Bane, Assist, Skill, Bonus; after the roll, Hero token reroll and Surges (power rolls only). On for a card = gold border + gold wash + `gold-soft` label. The footer's primary button states the outcome ("Apply 5 damage"). The RNG decides the result before any animation; offer "Enter physical dice"; honour `prefers-reduced-motion`.
+
+### Monster summary (Library)
+
+Name, level/organisation/role/EV header, keyword tags, the five-stat strip, a one-line description, then every ability as a row (name, type in its colour, a one-line summary). "View stat block" opens the full block in a sheet; "Add to Encounter" is the primary action. No roll buttons.
