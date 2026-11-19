@@ -19,3 +19,22 @@ export interface NavPicker {
 
 // A top-level area (Heroes, Library, Session)
 export type NavSection = NavAction;
+
+// An action in a page's toolbar (see PageToolbar). Either onClick, or children (choices), or popover / control (primary only).
+export interface ToolbarAction {
+	key: string;
+	label: string;
+	icon?: ReactNode;
+	disabled?: boolean;
+	// Asks before running, as the classic DangerButton does
+	danger?: boolean;
+	// The question asked for a danger action; defaults to the classic wording
+	confirm?: string;
+	onClick?: () => void;
+	// Choices: the button opens a menu of these, or they appear as a submenu under the "..." menu
+	children?: ToolbarAction[];
+	// Primary only: a panel the button opens, instead of running onClick
+	popover?: ReactNode;
+	// Primary only: replaces the button entirely, for a control that has its own dropdown
+	control?: ReactNode;
+}

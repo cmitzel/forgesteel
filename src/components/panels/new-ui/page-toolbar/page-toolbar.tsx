@@ -1,0 +1,166 @@
+import { Button, Dropdown, Popover } from 'antd';
+import { DownOutlined, EllipsisOutlined } from '@ant-design/icons';
+import { ReactNode, useEffect, useSyncExternalStore } from 'react';
+import { ToolbarAction } from '@/components/panels/new-ui/nav-types';
+import { createPortal } from 'react-dom';
+import { useLayout } from '@/hooks/use-layout';
+import { usePageChrome } from '@/components/main/new-ui/page-chrome-context';
+import { useToolbarActions } from '@/components/panels/new-ui/page-toolbar/use-toolbar-actions';
+
+import './page-toolbar.scss';
+
+interface Props {
+	// Section and context, e.g. "Heroes · Party"
+	eyebrow: string;
+	title: string;
+	// Shown as buttons on wide; on compact and medium they move to the header bar's icons and "..." menu
+	secondary?: ToolbarAction[];
+	// Exactly one. On compact and medium it becomes a full-width foot button under the content
+	primary?: ToolbarAction;
+	// Shown under "..."; on compact and medium they join the header bar's menu
+	menu?: ToolbarAction[];
+	// Anything else the page has up here, such as a search box. Always inline under the title row
+	extra?: ReactNode;
+}
+
+export const PageToolbar = (props: Props) => {
+	const layout = useLayout();
+	const chrome = usePageChrome();
+	const headerNode = useSyncExternalStore(chrome.subscribe, chrome.getHeader);
+	const footNode = useSyncExternalStore(chrome.subscribe, chrome.getFoot);
+	const actions = useToolbarActions();
+	const stacked = layout !== 'wide';
+	const secondary = props.secondary ?? [];
+	const menu = props.menu ?? [];
+
+	// Compact and medium: this page's header slot and foot are used, so the shell shows the page's title
+	useEffect(() => {
+		chrome.addPage();
+		return () => chrome.removePage();
+	}, [ chrome ]);
+
+	const renderButton = (action: ToolbarAction) => {
+		const button = (
+			<Button
+				key={action.key}
+				icon={action.icon}
+				disabled={action.disabled}
+				danger={action.danger}
+				onClick={() => actions.run(action)}
+			>
+				{action.label}
+				{action.children ? <DownOutlined /> : null}
+			</Button>
+		);
+
+		if (action.children) {
+			return (
+				<Dropdown key={action.key} trigger={[ 'click' ]} menu={{ items: actions.toMenuItems(action.children) }}>
+					{button}
+				</Dropdown>
+			);
+		}
+
+		return button;
+	};
+
+	const renderPrimary = () => {
+		const primary = props.primary;
+		if (!primary) {
+			return null;
+		}
+		if (primary.control) {
+			return primary.control;
+		}
+
+		const button = (
+			<Button
+				type='primary'
+				icon={primary.icon}
+				disabled={primary.disabled}
+				onClick={primary.popover ? undefined : () => actions.run(primary)}
+			>
+				{primary.label}
+				{primary.popover ? <DownOutlined /> : null}
+			</Button>
+		);
+
+		if (primary.popover) {
+			return (
+				<Popover trigger='click' content={primary.popover}>
+					{button}
+				</Popover>
+			);
+		}
+
+		return button;
+	};
+
+	const renderMenu = () => (
+		<Dropdown trigger={[ 'click' ]} placement='bottomRight' menu={{ items: actions.toMenuItems(menu) }}>
+			<Button aria-label='More actions' title='More actions' icon={<EllipsisOutlined aria-hidden='true' />} />
+		</Dropdown>
+	);
+
+	// Compact and medium: the title and icon actions go in the header bar. Icons are the first two secondary actions
+	// that have one; everything else goes under the "..." menu.
+	const iconActions = secondary.filter(a => a.icon && !a.children).slice(0, 2);
+	const menuActions = [ ...secondary.filter(a => !iconActions.includes(a)), ...menu ];
+
+	const headerContent = (
+		<>
+			<h1 className='nu-header-title'>{props.title}</h1>
+			<div className='nu-header-actions'>
+				{
+					iconActions.map(action => (
+						<button key={action.key} type='button' className='nu-header-action' aria-label={action.label} title={action.label} disabled={action.disabled} onClick={() => actions.run(action)}>
+							{action.icon}
+						</button>
+					))
+				}
+				{
+					menuActions.length > 0 ?
+						<Dropdown trigger={[ 'click' ]} placement='bottomRight' menu={{ items: actions.toMenuItems(menuActions) }}>
+							<button type='button' className='nu-header-action' aria-label='More actions' title='More actions'>
+								<EllipsisOutlined aria-hidden='true' />
+							</button>
+						</Dropdown>
+						: null
+				}
+			</div>
+		</>
+	);
+
+	if (stacked) {
+		return (
+			<>
+				{headerNode ? createPortal(headerContent, headerNode) : null}
+				{props.extra ? <div className='nu-page-toolbar-extra'>{props.extra}</div> : null}
+				{
+					footNode && props.primary ?
+						createPortal(<div className='nu-page-toolbar-foot'>{renderPrimary()}</div>, footNode)
+						: null
+				}
+				{actions.confirmDialog}
+			</>
+		);
+	}
+
+	return (
+		<div className='nu-page-toolbar'>
+			<div className='nu-page-toolbar-row'>
+				<div className='nu-page-toolbar-heading'>
+					<span className='nu-page-toolbar-eyebrow'>{props.eyebrow}</span>
+					<h1 className='nu-page-toolbar-title'>{props.title}</h1>
+				</div>
+				<div className='nu-page-toolbar-actions'>
+					{secondary.map(renderButton)}
+					{renderPrimary()}
+					{menu.length > 0 ? renderMenu() : null}
+				</div>
+			</div>
+			{props.extra ? <div className='nu-page-toolbar-extra'>{props.extra}</div> : null}
+			{actions.confirmDialog}
+		</div>
+	);
+};

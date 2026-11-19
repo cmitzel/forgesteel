@@ -1,0 +1,88 @@
+// The page toolbar. Wide: a row at the top of the page. Compact and medium: only the extra row and the foot button;
+// the title and icon actions render into the header bar (see header-bar.scss).
+// Reference: docs/new-ui/DESIGN.md → PageToolbar; docs/new-ui/mockups/Heroes.html.
+html[data-ui='new'] {
+	.nu-page-toolbar {
+		flex: 0 0 auto;
+		box-sizing: border-box;
+		padding: var(--nu-space-3) var(--nu-space-6);
+		background: var(--fs-surface);
+		border-bottom: 2px solid var(--nu-ink-text);
+	}
+
+	.nu-page-toolbar-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 12px 16px;
+		min-height: 48px;
+	}
+
+	.nu-page-toolbar-heading {
+		flex: 1 1 240px;
+		min-width: 0;
+	}
+
+	.nu-page-toolbar-eyebrow {
+		display: block;
+		color: var(--nu-gold-text);
+		font-family: var(--nu-font-chapter);
+		font-size: 12px;
+		font-weight: 700;
+		letter-spacing: 0.22em;
+		line-height: 1.2;
+		text-transform: uppercase;
+	}
+
+	.nu-page-toolbar-title {
+		margin: 2px 0 0;
+		// The global classic h1 rule draws a 5px rule underneath
+		padding: 0;
+		border: 0;
+		color: var(--fs-text);
+		font-family: var(--nu-font-chapter);
+		font-size: 30px;
+		font-weight: 700;
+		letter-spacing: 0.03em;
+		line-height: 1;
+		text-transform: uppercase;
+	}
+
+	.nu-page-toolbar-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--nu-space-2);
+	}
+
+	// Compact and medium: the extra row (e.g. search) sits at the top of the content, with the page's gutter
+	.nu-page-toolbar-extra {
+		box-sizing: border-box;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--nu-space-2);
+		padding: var(--nu-space-3) var(--nu-space-4) 0;
+	}
+
+	.nu-page-toolbar .nu-page-toolbar-extra {
+		padding: var(--nu-space-3) 0 0;
+	}
+
+	// Compact and medium: the extra row sits at the top of the content, the foot at the bottom
+	.nu-page-toolbar-foot {
+		box-sizing: border-box;
+		padding: var(--nu-space-2) var(--nu-space-4);
+		background: var(--fs-surface);
+		border-top: 2px solid var(--nu-gold);
+
+		> * {
+			width: 100%;
+		}
+
+		.ant-btn {
+			width: 100%;
+			min-height: var(--nu-touch-min);
+		}
+	}
+}

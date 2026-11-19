@@ -1,6 +1,7 @@
 import { Alert, Button, Divider } from 'antd';
 import { AppFooter, FooterParams } from '@/components/panels/app-footer/app-footer';
-import { CloseOutlined, CopyOutlined, DeleteOutlined, EditOutlined, UploadOutlined } from '@ant-design/icons';
+import { ArrowUpOutlined, CloseOutlined, CopyOutlined, DeleteOutlined, EditOutlined, UploadOutlined } from '@ant-design/icons';
+import { useHeroes, useOptions } from '@/contexts/data-context';
 import { useMemo, useState } from 'react';
 import { Ability } from '@/models/ability';
 import { Ancestry } from '@/models/ancestry';
@@ -18,21 +19,24 @@ import { Fixture } from '@/models/fixture';
 import { Follower } from '@/models/follower';
 import { Hero } from '@/models/hero';
 import { HeroClass } from '@/models/class';
+import { HeroLogic } from '@/logic/hero-logic';
 import { HeroModalType } from '@/enums/hero-modal-type';
 import { HeroPanel } from '@/components/panels/hero/hero-panel';
 import { HeroSheetPage } from '@/components/pages/heroes/hero-sheet/hero-sheet-page';
 import { Kit } from '@/models/kit';
 import { Monster } from '@/models/monster';
 import { NamePanel } from '@/components/panels/hero/name/name-panel';
+import { PageToolbar } from '@/components/panels/new-ui/page-toolbar/page-toolbar';
 import { RulesPage } from '@/enums/rules-page';
 import { Sourcebook } from '@/models/sourcebook';
 import { StandardAbilitiesPage } from '@/components/pages/heroes/hero-sheet/standard-abilities-page';
 import { SummoningInfo } from '@/models/summon';
 import { Title } from '@/models/title';
+import { ToolbarAction } from '@/components/panels/new-ui/nav-types';
 import { ViewSelector } from '@/components/panels/view-selector/view-selector';
-import { useHeroes } from '@/contexts/data-context';
 import { useIsSmall } from '@/hooks/use-is-small';
 import { useNavigation } from '@/hooks/use-navigation';
+import { useNewUI } from '@/hooks/use-new-ui';
 import { useParams } from 'react-router';
 import { useTitle } from '@/hooks/use-title';
 
@@ -79,6 +83,8 @@ export const HeroViewPage = (props: Props) => {
 	const navigation = useNavigation();
 	const { heroID } = useParams<{ heroID: string }>();
 	const [ view, setView ] = useState<string>('modern');
+	const newUI = useNewUI();
+	const options = useOptions();
 	const heroes = useHeroes();
 	const hero = useMemo(
 		() => heroes.find(h => h.id === heroID),
@@ -89,7 +95,7 @@ export const HeroViewPage = (props: Props) => {
 	if (!hero) {
 		return (
 			<div className='hero-view-page'>
-				<AppHeader subheader='Hero' />
+				{newUI ? <PageToolbar eyebrow='Heroes' title='Hero' /> : <AppHeader subheader='Hero' />}
 				<ErrorBoundary>
 					<div className={isSmall ? 'hero-view-page-content compact' : 'hero-view-page-content'}>
 						<Alert
@@ -107,6 +113,24 @@ export const HeroViewPage = (props: Props) => {
 			</div>
 		);
 	}
+
+	// New UI: Export offers what the Export popover offers, for the current view
+	const exportActions: ToolbarAction[] = [
+		...(![ 'classic', 'abilities' ].includes(view) ? [ { key: 'classic-view', label: 'Switch to Classic view for PDF', onClick: () => setView('classic') } ] : []),
+		...(view === 'classic'
+			? [
+				{ key: 'pdf', label: 'Export as PDF', onClick: () => props.exportHeroPdf(hero, 'standard') },
+				{ key: 'pdf-high', label: 'Export as PDF (high res)', onClick: () => props.exportHeroPdf(hero, 'high') }
+			]
+			: []),
+		...(view === 'abilities' ? [ { key: 'abilities-pdf', label: 'Export as PDF', onClick: () => props.exportStandardAbilities() } ] : []),
+		{ key: 'data', label: 'Export as Data', onClick: () => props.exportHeroData(hero) }
+	];
+
+	// Level Up lives in the resources modal, which the stats panel's arrow also opens
+	const levelUp: ToolbarAction | undefined = HeroLogic.canLevelUp(hero, options) ?
+		{ key: 'level-up', label: 'Level Up', icon: <ArrowUpOutlined />, onClick: () => props.showHeroState(hero, HeroModalType.Resources) }
+		: undefined;
 
 	const getContent = () => {
 		switch (view) {
@@ -163,51 +187,70 @@ export const HeroViewPage = (props: Props) => {
 	return (
 		<ErrorBoundary>
 			<div className='hero-view-page'>
-				<AppHeader subheader='Hero'>
-					<ButtonGroup
-						buttons={[
-							{ type: 'button', label: isSmall ? undefined : 'Edit', icon: <EditOutlined />, onClick: () => navigation.goToHeroEdit(heroID!, 'details') },
-							{ type: 'button', label: isSmall ? undefined : 'Copy', icon: <CopyOutlined />, onClick: () => props.copyHero(hero) },
-							{
-								type: 'dropdown',
-								label: isSmall ? undefined : 'Export',
-								icon: <UploadOutlined />,
-								popover: (
-									<div style={{ width: '325px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-										{
-											![ 'classic', 'abilities' ].includes(view) ?
-												<Alert
-													type='info'
-													showIcon={true}
-													title='If you want to export your hero as a PDF, switch to Classic view.'
-													action={<Button onClick={() => setView('classic')}>Classic</Button>}
-												/>
-												: null
-										}
-										{
-											view === 'classic' ?
-												<>
-													<Button onClick={() => props.exportHeroPdf(hero, 'standard')}>Export as PDF</Button>
-													<Button onClick={() => props.exportHeroPdf(hero, 'high')}>Export as PDF (high res)</Button>
-												</>
-												: null
-										}
-										{
-											view === 'abilities' ?
-												<Button onClick={() => props.exportStandardAbilities()}>Export as PDF</Button>
-												: null
-										}
-										<Divider />
-										<Button onClick={() => props.exportHeroData(hero)}>Export as Data</Button>
-									</div>
-								)
-							},
-							{ type: 'danger', label: isSmall ? undefined : 'Delete', icon: <DeleteOutlined />, onClick: () => props.deleteHero(hero) },
-							{ type: 'control', control: <ViewSelector value={view} mode='hero' onChange={setView} /> },
-							{ type: 'button', label: isSmall ? undefined : 'Close', icon: <CloseOutlined />, onClick: () => navigation.goToHeroList(hero.folder) }
-						]}
-					/>
-				</AppHeader>
+				{
+					newUI ?
+						<PageToolbar
+							eyebrow={hero.folder ? `Heroes · ${hero.folder}` : 'Heroes'}
+							title={hero.name || 'Unnamed Hero'}
+							secondary={[
+								{ key: 'edit', label: 'Edit', icon: <EditOutlined />, onClick: () => navigation.goToHeroEdit(heroID!, 'details') },
+								{ key: 'export', label: 'Export', icon: <UploadOutlined />, children: exportActions }
+							]}
+							primary={levelUp}
+							menu={[
+								{ key: 'copy', label: 'Copy', icon: <CopyOutlined />, onClick: () => props.copyHero(hero) },
+								{ key: 'close', label: 'Close', icon: <CloseOutlined />, onClick: () => navigation.goToHeroList(hero.folder) },
+								{ key: 'delete', label: 'Delete', icon: <DeleteOutlined />, danger: true, onClick: () => props.deleteHero(hero) }
+							]}
+							extra={<ViewSelector value={view} mode='hero' onChange={setView} />}
+						/>
+						:
+						<AppHeader subheader='Hero'>
+							<ButtonGroup
+								buttons={[
+									{ type: 'button', label: isSmall ? undefined : 'Edit', icon: <EditOutlined />, onClick: () => navigation.goToHeroEdit(heroID!, 'details') },
+									{ type: 'button', label: isSmall ? undefined : 'Copy', icon: <CopyOutlined />, onClick: () => props.copyHero(hero) },
+									{
+										type: 'dropdown',
+										label: isSmall ? undefined : 'Export',
+										icon: <UploadOutlined />,
+										popover: (
+											<div style={{ width: '325px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+												{
+													![ 'classic', 'abilities' ].includes(view) ?
+														<Alert
+															type='info'
+															showIcon={true}
+															title='If you want to export your hero as a PDF, switch to Classic view.'
+															action={<Button onClick={() => setView('classic')}>Classic</Button>}
+														/>
+														: null
+												}
+												{
+													view === 'classic' ?
+														<>
+															<Button onClick={() => props.exportHeroPdf(hero, 'standard')}>Export as PDF</Button>
+															<Button onClick={() => props.exportHeroPdf(hero, 'high')}>Export as PDF (high res)</Button>
+														</>
+														: null
+												}
+												{
+													view === 'abilities' ?
+														<Button onClick={() => props.exportStandardAbilities()}>Export as PDF</Button>
+														: null
+												}
+												<Divider />
+												<Button onClick={() => props.exportHeroData(hero)}>Export as Data</Button>
+											</div>
+										)
+									},
+									{ type: 'danger', label: isSmall ? undefined : 'Delete', icon: <DeleteOutlined />, onClick: () => props.deleteHero(hero) },
+									{ type: 'control', control: <ViewSelector value={view} mode='hero' onChange={setView} /> },
+									{ type: 'button', label: isSmall ? undefined : 'Close', icon: <CloseOutlined />, onClick: () => navigation.goToHeroList(hero.folder) }
+								]}
+							/>
+						</AppHeader>
+				}
 				<ErrorBoundary>
 					<div className={isSmall ? 'hero-view-page-content compact' : 'hero-view-page-content'}>
 						{getContent()}

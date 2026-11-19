@@ -74,12 +74,19 @@ html[data-ui='new'] {
 	.nu-more-picker {
 		display: flex;
 		align-items: center;
-		gap: var(--nu-space-3);
+		gap: var(--nu-space-4);
 		min-height: var(--nu-touch-min);
 		padding: var(--nu-space-2) var(--nu-space-4);
 	}
 
+	// Same type as the other More rows
 	.nu-more-picker-label {
 		flex: 1 1 auto;
+		color: var(--nu-ink-text);
+		font-family: var(--nu-font-chapter);
+		font-size: 16px;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
 	}
 }
