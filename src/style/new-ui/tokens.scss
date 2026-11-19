@@ -1,0 +1,140 @@
+////
+/// Vellum & Ink tokens for the new UI.
+///
+/// Generated from docs/new-ui/tokens.json and the mapping in
+/// docs/new-ui/DESIGN.md ("Mapping to Forge Steel").
+///
+/// Everything here is scoped to html[data-ui='new'], so with the setting off
+/// none of these values reach the page. The dark (Ink) values sit under
+/// html[data-ui='new'][data-theme='dark'], which has higher specificity than
+/// the classic html[data-theme='dark'] block in tokens.scss.
+///
+/// Tokens with no --fs-* equivalent are --nu-* variables. Breakpoints are not
+/// variables: CSS cannot use them in media queries, so they are written out
+/// where they are needed (600px and 1024px).
+////
+
+html[data-ui='new'] {
+	// ---------------------------------------------------------------
+	// Roles that re-point an existing --fs-* variable (Vellum values).
+	// ---------------------------------------------------------------
+
+	--fs-canvas: #e4dfd0;
+	--fs-chrome: #1a1714;
+	--fs-surface: #f2eee3;
+	--fs-surface-raised: #f7f4ec;
+	--fs-hover-fill: rgba(26, 23, 20, 0.06);
+	--fs-accent-wash: rgba(139, 58, 30, 0.1);
+	--fs-text: #1a1714;
+	--fs-border: #c8c0b0;
+	--fs-control-surface: #f2eee3;
+	--fs-accent: #8b3a1e;
+	--fs-accent-light: #8a6e08;
+	--fs-shadow-raised: none;
+	--fs-shadow-ambient: 0 2px 8px rgba(26, 23, 20, 0.18);
+
+	// ---------------------------------------------------------------
+	// New tokens (Vellum values).
+	// ---------------------------------------------------------------
+
+	--nu-chrome-text: #a09888;
+	--nu-chrome-text-active: #f2eee3;
+	--nu-ink-text: #1a1714;
+	--nu-ink-mid: #3a3530;
+	--nu-ink-muted: #655c52;
+	--nu-hairline: #c8c0b0;
+	--nu-control-border: #7e7566;
+	--nu-gold: #b8960c;
+	--nu-gold-text: #7a6107;
+	--nu-gold-soft: #e8d98b;
+	--nu-rust: #8b3a1e;
+	--nu-rust-fill: #8b3a1e;
+	--nu-on-rust: #f2eee3;
+	--nu-focus: #8a6e08;
+	--nu-selected-wash: rgba(139, 58, 30, 0.1);
+	--nu-danger: #9e2b25;
+	--nu-success: #4a6b35;
+
+	--nu-section-heroes: #6b7a5a;
+	--nu-section-library: #4a6b7a;
+	--nu-section-session: #5a7a8a;
+	--nu-section-monsters: #7a5a6b;
+
+	--nu-ability-main: #9e2b25;
+	--nu-ability-maneuver: #2f5f8a;
+	--nu-ability-triggered: #4a6b35;
+	--nu-ability-move: #9a5414;
+	--nu-ability-villain: #6a3d6b;
+	--nu-ability-perform: #7a6107;
+	// Text on an ability-type fill (the sash). Cream on the dark Vellum
+	// fills, near-black on the light Ink fills.
+	--nu-ability-text: #f2eee3;
+
+	--nu-shadow-pop: 0 2px 8px rgba(26, 23, 20, 0.18);
+	--nu-shadow-sheet: 0 -6px 24px rgba(26, 23, 20, 0.22);
+
+	--nu-font-display: 'Cinzel', Georgia, serif;
+	--nu-font-chapter: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+	--nu-font-body: 'Crimson Pro', Georgia, serif;
+
+	--nu-space-1: 4px;
+	--nu-space-2: 8px;
+	--nu-space-3: 12px;
+	--nu-space-4: 16px;
+	--nu-space-6: 24px;
+	--nu-space-8: 32px;
+	--nu-space-12: 48px;
+
+	--nu-radius-0: 0;
+	--nu-radius-sm: 2px;
+	--nu-radius-round: 50%;
+
+	--nu-touch-min: 44px;
+	--nu-header-bar: 52px;
+	--nu-nav-bar: 60px;
+	--nu-measure: 72ch;
+}
+
+html[data-ui='new'][data-theme='dark'] {
+	--fs-canvas: #141210;
+	--fs-chrome: #0e0c0a;
+	--fs-surface: #1f1c18;
+	--fs-surface-raised: #28241f;
+	--fs-hover-fill: rgba(242, 238, 227, 0.07);
+	--fs-accent-wash: rgba(217, 130, 90, 0.16);
+	--fs-text: #f2eee3;
+	--fs-border: #3a342c;
+	--fs-control-surface: #1f1c18;
+	--fs-accent: #d9825a;
+	--fs-accent-light: #d4b23a;
+	--fs-shadow-ambient: 0 2px 10px rgba(0, 0, 0, 0.55);
+
+	--nu-chrome-text: #a09888;
+	--nu-chrome-text-active: #f2eee3;
+	--nu-ink-text: #f2eee3;
+	--nu-ink-mid: #d6cfc1;
+	--nu-ink-muted: #a89f8f;
+	--nu-hairline: #3a342c;
+	--nu-control-border: #7a7064;
+	--nu-gold: #d4b23a;
+	--nu-gold-text: #d4b23a;
+	--nu-gold-soft: #e8d98b;
+	--nu-rust: #d9825a;
+	--nu-rust-fill: #a8482a;
+	--nu-on-rust: #f2eee3;
+	--nu-focus: #d4b23a;
+	--nu-selected-wash: rgba(217, 130, 90, 0.16);
+	--nu-danger: #e0705f;
+	--nu-success: #9cbf7a;
+
+	--nu-ability-main: #e0705f;
+	--nu-ability-maneuver: #7fa8d6;
+	--nu-ability-triggered: #9cbf7a;
+	--nu-ability-move: #e39a52;
+	--nu-ability-villain: #c08bc1;
+	--nu-ability-perform: #d4b23a;
+	--nu-ability-text: #0e0c0a;
+
+	--nu-shadow-pop: 0 2px 10px rgba(0, 0, 0, 0.55);
+	--nu-shadow-sheet: 0 -6px 24px rgba(0, 0, 0, 0.6);
+}

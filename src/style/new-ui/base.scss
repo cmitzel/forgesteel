@@ -1,0 +1,50 @@
+////
+/// Base element styles for the new UI (Vellum & Ink).
+///
+/// Every rule is under html[data-ui='new'], so the classic UI is untouched.
+/// Dark rules repeat the attribute selector to beat the classic
+/// html[data-theme='dark'] rules in index.scss, which share the same
+/// specificity as the Vellum rules here.
+////
+
+html[data-ui='new'] {
+	font-family: var(--nu-font-body);
+	font-size: 16px;
+	color: var(--fs-text);
+	background-color: var(--fs-canvas);
+}
+
+html[data-ui='new'][data-theme='dark'] {
+	color: var(--fs-text);
+	background-color: var(--fs-canvas);
+}
+
+html[data-ui='new'] :is(h1, h2, h3) {
+	font-family: var(--nu-font-chapter);
+	color: var(--nu-ink-text);
+}
+
+html[data-ui='new'][data-theme='dark'] :is(h1, h2, h3, h4, h5) {
+	color: var(--nu-ink-text);
+}
+
+html[data-ui='new'] a {
+	color: var(--nu-rust);
+}
+
+html[data-ui='new'] :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+	outline: 2px solid var(--nu-focus);
+	outline-offset: 2px;
+}
+
+html[data-ui='new'] .ant-spin-dot {
+	color: var(--nu-rust);
+}
+
+// iOS zooms the page when a field under 16px is focused, so on phones no
+// input, select or textarea goes below 16px. The compact breakpoint is 600px.
+@media (max-width: 599.98px) {
+	html[data-ui='new'] :is(input, select, textarea) {
+		font-size: 16px;
+	}
+}

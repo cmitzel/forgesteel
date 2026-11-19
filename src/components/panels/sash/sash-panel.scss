@@ -43,3 +43,35 @@
 		color: rgba(0, 0, 0, 0.82);
 	}
 }
+
+// The new UI draws the sash from the Vellum & Ink ability tokens. The text
+// colour comes with them, because the Ink fills are light enough to need it.
+html[data-ui='new'] .sash-panel {
+	background-color: var(--fs-chrome);
+	color: var(--nu-chrome-text-active);
+
+	&.type-main {
+		background-color: var(--nu-ability-main);
+	}
+
+	&.type-maneuver {
+		background-color: var(--nu-ability-maneuver);
+	}
+
+	&.type-trigger {
+		background-color: var(--nu-ability-triggered);
+	}
+
+	&.type-move {
+		background-color: var(--nu-ability-move);
+	}
+
+	&.type-villain {
+		background-color: var(--nu-ability-villain);
+	}
+
+	&.type-perform {
+		background-color: var(--nu-ability-perform);
+		color: var(--nu-ability-text);
+	}
+}
