@@ -112,7 +112,7 @@ export const AppRoutes = (props: Props) => {
 			<Routes>
 				<Route
 					path='/'
-					element={<MainLayout drawer={drawer} setDrawer={setDrawer} />}
+					element={<MainLayout drawer={drawer} setDrawer={setDrawer} footerParams={footerParams} />}
 				>
 					<Route
 						index={true}

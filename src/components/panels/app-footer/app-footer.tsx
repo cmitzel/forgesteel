@@ -1,19 +1,23 @@
 import { BookOutlined, DatabaseFilled, InfoCircleOutlined, PlayCircleOutlined, ReadOutlined, SettingOutlined, TeamOutlined, WarningFilled } from '@ant-design/icons';
-import { Button, Divider, Drawer, Flex, Space, Tag } from 'antd';
+import { Button, Divider, Flex, Space, Tag } from 'antd';
 import { ButtonConfig, ButtonGroup } from '@/components/controls/button-group/button-group';
-import { useDataManager, useOptions } from '@/contexts/data-context';
 import { ConnectionSettings } from '@/models/connection-settings';
+import { CookieConsent } from '@/components/panels/cookie-consent/cookie-consent';
 import { Hero } from '@/models/hero';
-import { Modal } from '@/components/modals/modal/modal';
-import { Options } from '@/models/options';
 import shield from '@/assets/shield.png';
 import { useIsSmall } from '@/hooks/use-is-small';
 import { useNavigation } from '@/hooks/use-navigation';
-import { useState } from 'react';
+import { useNewUI } from '@/hooks/use-new-ui';
+import { useOptions } from '@/contexts/data-context';
 
 import './app-footer.scss';
 
 import patreon from '@/assets/icons/patreon.svg';
+
+// Shared with the new UI shell, which offers the same link
+export const openPatreon = () => {
+	window.open('https://www.patreon.com/cw/andyaiken', '_blank');
+};
 
 export interface FooterParams {
 	errorsExist: boolean;
@@ -32,32 +36,20 @@ interface Props {
 
 export const AppFooter = (props: Props) => {
 	const isSmall = useIsSmall();
+	const newUI = useNewUI();
 	const navigation = useNavigation();
-	const [ showSidebar, setShowSidebar ] = useState<boolean>(false);
 	const options = useOptions();
-	const dataManager = useDataManager();
-	const saveOptions = (options: Options) => {
-		dataManager.saveOptions(options);
-	};
 
-	const onOK = () => {
-		saveOptions({ ...options, cookieConsent: true });
-		setShowSidebar(false);
-	};
-
-	const onCancel = () => {
-		window.location.assign('https://www.google.com');
-	};
-
-	const onPatreon = () => {
-		window.open('https://www.patreon.com/cw/andyaiken', '_blank');
-	};
+	// The new UI shell replaces the footer on every page
+	if (newUI) {
+		return null;
+	}
 
 	const actions: ButtonConfig[] = [
 		{ type: 'button', label: isSmall ? undefined : 'Reference', icon: <ReadOutlined />, tooltip: 'Reference', onClick: () => props.params.showReference(props.hero) },
 		{ type: 'button', label: isSmall ? undefined : 'Settings', icon: <SettingOutlined />, tooltip: 'Settings', onClick: props.params.showSettings },
 		{ type: 'button', label: isSmall ? undefined : 'About', icon: <InfoCircleOutlined />, tooltip: 'About', onClick: props.params.showAbout },
-		{ type: 'button', label: isSmall ? undefined : 'Patreon', icon: <img className='patreon-logo' src={patreon} style={{ width: '14px', height: '14px' }} />, tooltip: 'Patreon', onClick: onPatreon }
+		{ type: 'button', label: isSmall ? undefined : 'Patreon', icon: <img className='patreon-logo' src={patreon} style={{ width: '14px', height: '14px' }} />, tooltip: 'Patreon', onClick: openPatreon }
 	];
 	if (props.params.errorsExist) {
 		actions.push({ type: 'button', icon: <WarningFilled className='danger' />, tooltip: 'Errors', onClick: props.params.showErrors });
@@ -86,15 +78,7 @@ export const AppFooter = (props: Props) => {
 							</Button>
 						</Flex>
 				}
-				{
-					!options.cookieConsent ?
-						<ButtonGroup
-							buttons={[
-								{ type: 'button', label: 'Cookies', onClick: () => setShowSidebar(true) }
-							]}
-						/>
-						: null
-				}
+				<CookieConsent variant='footer' />
 				<Space>
 					{
 						options.showDataSource && props.params.connectionSettings.dataSource && !isSmall ?
@@ -110,26 +94,6 @@ export const AppFooter = (props: Props) => {
 					<ButtonGroup buttons={actions} />
 				</Space>
 			</div>
-			<Drawer open={showSidebar} onClose={() => setShowSidebar(false)} closeIcon={null} size={500}>
-				<Modal
-					content={
-						showSidebar ?
-							<Space orientation='vertical' style={{ width: '100%', padding: '20px' }}>
-								<div className='ds-text'>
-									Just so you know, <b>FORGE STEEL</b> uses cookies. We good?
-								</div>
-								<Button type='primary' block={true} onClick={onOK}>
-									Yes, obviously that's completely fine
-								</Button>
-								<Button block={true} onClick={onCancel}>
-									I'm not OK with that, I had a bad experience with cookies as a child
-								</Button>
-							</Space>
-							: null
-					}
-					onClose={() => setShowSidebar(false)}
-				/>
-			</Drawer>
 		</>
 	);
 };
