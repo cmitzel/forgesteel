@@ -99,7 +99,7 @@ The hero view is **one scrolling page that reads like the printed Forge Steel ch
   - **Surges**: count. Sheet: stepper, "1 surge = +damage, 2 surges = +1 potency", the hero's potency values as a reference, how surges are gained.
   - Phone layout: 3 × 2 grid (Stamina, Recoveries, Victories / Focus, Conditions, Surges), contents centred. Desktop: one row of six, Stamina wider.
 - **Characteristics**: five roll tiles (tap or click to roll a test via the dice dialog), plus Size, Speed, Disengage and Stability. Desktop: in the pinned block, beside the tiles. Phone: at the top of the first section, the Size/Speed/Disengage/Stability row above the tiles, three tiles then two centred (no filler cell).
-- **Sections, in the printed sheet's order**: Equipment & kit → Class features → Culture → Career (and complication) → Skills (toggle on the page) → Ancestry traits & perks → Abilities (cards; roll button above the tiers on every ability with a power roll) → Titles & treasures → Projects → Notes (+ roll modifiers).
+- **Sections, in the printed sheet's order**: Equipment & kit → Class features → Culture → Career (and complication) → Skills → Ancestry traits & perks → Abilities (cards; roll button above the tiers on every ability with a power roll) → Titles & treasures → Projects → Notes (+ roll modifiers).
 - **Nothing appears twice.** Conditions, surges, victories/respite and the heroic resource live in the vitals and their sheets only, never also as page sections. Potency is not a section: abilities already show it resolved (M<0, M<1…), and it appears only as a reference on the Surges sheet.
 - **Getting around:**
   - Desktop: a sticky **section rail** to the left of the content, with the current section highlighted (scroll-spy) and Customize / Hero options below. Use the browser's own Ctrl/Cmd+F for find. Don't build an in-app find on desktop.
@@ -108,7 +108,7 @@ The hero view is **one scrolling page that reads like the printed Forge Steel ch
 - Wire everything to the existing hero model and logic (`HeroLogic`, hero state). Respite should reuse whatever the current "Take a Respite" action does, plus the victories → XP conversion.
 - **Clarifications (decided after the mockups):**
   - In the identity line, ancestry, class (with subclass) and career are links that open their description sheets.
-  - Skills "tap to toggle" really adds or removes the skill. Adding one records it as a hero customization (a skill-choice feature on `hero.features`). Removing a builder-chosen skill records a skill cancel there, so the builder's choices stay intact.
+  - Skills are read-only on the sheet: every skill listed, the hero's marked ◆ (lost ones struck through). Change them in the builder. (Tap-to-toggle was built, then dropped on 2026-11-20.)
   - Sections not in the mockup appear only when the hero has them, each with a rail/menu entry: **Retinue** (followers, companions, summons) after Abilities, and **Other features** for anything that fits no other section.
   - The Conditions sheet also offers **Until removed** as an end type, and a **+ Custom condition** row.
 

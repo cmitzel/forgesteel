@@ -23,7 +23,6 @@ import { FormatLogic } from '@/logic/format-logic';
 import { HeroClass } from '@/models/class';
 import { HeroLogic } from '@/logic/hero-logic';
 import { HeroModalType } from '@/enums/hero-modal-type';
-import { HeroSheetUILogic } from '@/logic/hero-sheet-ui-logic';
 import { Kit } from '@/models/kit';
 import { Markdown } from '@/components/controls/markdown/markdown';
 import { Monster } from '@/models/monster';
@@ -36,7 +35,6 @@ import { Sourcebook } from '@/models/sourcebook';
 import { SourcebookLogic } from '@/logic/sourcebook-logic';
 import { SummoningInfo } from '@/models/summon';
 import { Title } from '@/models/title';
-import { Utils } from '@/utils/utils';
 import { useOptions } from '@/contexts/data-context';
 
 export interface HeroSheetContext {
@@ -398,12 +396,6 @@ const SkillsSection = (props: { ctx: HeroSheetContext }) => {
 		lists.set(SkillList.Custom, custom);
 	}
 
-	const toggle = (skill: string) => {
-		const copy = Utils.copy(hero);
-		HeroSheetUILogic.toggleSkill(copy, skill, props.ctx.sourcebooks);
-		props.ctx.onChangeHero(copy);
-	};
-
 	return (
 		<div className='nu-skills'>
 			{
@@ -416,18 +408,16 @@ const SkillsSection = (props: { ctx: HeroSheetContext }) => {
 								const lost = cancelled.includes(skill);
 								const modifiers = has ? HeroLogic.getRollModifiersForSkill(hero, heroSkills.find(s => s.name === skill)!).map(f => f.data.modifier) : [];
 								return (
-									<button
+									<div
 										key={skill}
-										type='button'
 										className={has ? 'nu-skill nu-skill--on' : (lost ? 'nu-skill nu-skill--lost' : 'nu-skill')}
-										aria-pressed={has}
 										title={lost ? `${skill} (lost)` : undefined}
-										onClick={() => toggle(skill)}
 									>
+										<span className='nu-sr-only'>{has ? 'Known: ' : (lost ? 'Lost: ' : '')}</span>
 										<span className='nu-skill-mark' aria-hidden='true'>{has ? '◆' : '◇'}</span>
 										<span>{skill}</span>
 										{modifiers.length > 0 ? <RollModifierMarker modifier={modifiers[0]} multiple={modifiers.length > 1} /> : null}
-									</button>
+									</div>
 								);
 							})
 						}

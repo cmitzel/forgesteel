@@ -1,50 +1,7 @@
 import { ConditionEndType, ConditionType } from '@/enums/condition-type';
-import { HeroSheetUILogic, SHEET_LOST_SKILLS_ID, SHEET_SKILLS_ID } from '@/logic/hero-sheet-ui-logic';
 import { describe, expect, it } from 'vitest';
 import { FactoryLogic } from '@/logic/factory-logic';
-import { HeroLogic } from '@/logic/hero-logic';
-
-const skills = (hero: ReturnType<typeof FactoryLogic.createHero>) => HeroLogic.getSkills(hero, []).map(s => s.name);
-// Ignores the features a new hero starts with
-const sheetIDs = (hero: ReturnType<typeof FactoryLogic.createHero>) => hero.features.map(f => f.id).filter(id => id !== 'default-language');
-
-describe('HeroSheetUILogic.toggleSkill', () => {
-	it('adds a skill the hero does not have, as a customization', () => {
-		const hero = FactoryLogic.createHero();
-
-		HeroSheetUILogic.toggleSkill(hero, 'Alchemy', []);
-
-		expect(skills(hero)).toEqual([ 'Alchemy' ]);
-		expect(sheetIDs(hero)).toEqual([ SHEET_SKILLS_ID ]);
-	});
-
-	it('removes a skill it added, leaving no empty customization behind', () => {
-		const hero = FactoryLogic.createHero();
-
-		HeroSheetUILogic.toggleSkill(hero, 'Alchemy', []);
-		HeroSheetUILogic.toggleSkill(hero, 'Alchemy', []);
-
-		expect(skills(hero)).toEqual([]);
-		expect(sheetIDs(hero)).toEqual([]);
-	});
-
-	it('records a builder-given skill as lost rather than editing the builder choice, and can give it back', () => {
-		const hero = FactoryLogic.createHero();
-		const builderChoice = FactoryLogic.feature.createSkillChoice({ id: 'builder', selected: [ 'Climb' ] });
-		hero.features.push(builderChoice);
-
-		HeroSheetUILogic.toggleSkill(hero, 'Climb', []);
-
-		expect(skills(hero)).toEqual([]);
-		expect(builderChoice.data.selected).toEqual([ 'Climb' ]);
-		expect(sheetIDs(hero)).toEqual([ 'builder', SHEET_LOST_SKILLS_ID ]);
-
-		HeroSheetUILogic.toggleSkill(hero, 'Climb', []);
-
-		expect(skills(hero)).toEqual([ 'Climb' ]);
-		expect(sheetIDs(hero)).toEqual([ 'builder' ]);
-	});
-});
+import { HeroSheetUILogic } from '@/logic/hero-sheet-ui-logic';
 
 describe('HeroSheetUILogic.toggleCondition', () => {
 	it('adds, moves and removes a condition', () => {

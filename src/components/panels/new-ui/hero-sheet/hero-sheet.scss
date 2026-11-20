@@ -840,11 +840,6 @@ html[data-ui='new'] {
 		color: var(--nu-ink-muted);
 		font: inherit;
 		text-align: left;
-		cursor: pointer;
-
-		&:hover {
-			background: var(--fs-hover-fill);
-		}
 
 		&:focus-visible {
 			outline: 2px solid var(--nu-focus);
@@ -1773,4 +1768,17 @@ html[data-ui='new'] .nu-hero-chip-stat {
 		font-variant-numeric: tabular-nums;
 		letter-spacing: 0;
 	}
+}
+
+// Read by screen readers, not shown
+html[data-ui='new'] .nu-sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
 }

@@ -1,15 +1,8 @@
 import { ConditionEndType, ConditionType } from '@/enums/condition-type';
-import { FeatureSkillCancelChoice, FeatureSkillChoice } from '@/models/feature';
-import { FactoryLogic } from '@/logic/factory-logic';
 import { FeatureType } from '@/enums/feature-type';
 import { Hero } from '@/models/hero';
 import { HeroLogic } from '@/logic/hero-logic';
-import { Sourcebook } from '@/models/sourcebook';
 import { Utils } from '@/utils/utils';
-
-// The hero customizations the new UI's hero sheet keeps its skill changes in, so the builder's own choices are never edited
-export const SHEET_SKILLS_ID = 'nu-sheet-skills';
-export const SHEET_LOST_SKILLS_ID = 'nu-sheet-lost-skills';
 
 export type StaminaState = 'full' | 'healthy' | 'winded' | 'dying' | 'dead';
 
@@ -104,75 +97,5 @@ export class HeroSheetUILogic {
 
 	static removeCondition = (hero: Hero, conditionID: string) => {
 		hero.state.conditions = hero.state.conditions.filter(c => c.id !== conditionID);
-	};
-
-	static hasSkill = (hero: Hero, skill: string, sourcebooks: Sourcebook[]) => {
-		return HeroLogic.getSkills(hero, sourcebooks).some(s => s.name === skill);
-	};
-
-	/**
-	 * Gives the hero a skill they don't have, or takes away one they do.
-	 * Kept as two customizations (skills added, skills lost), so the builder's choices stay as they were:
-	 * taking away a skill the builder gave records it as lost, and giving it back removes that record.
-	 */
-	static toggleSkill = (hero: Hero, skill: string, sourcebooks: Sourcebook[]) => {
-		const added = HeroSheetUILogic.getSheetFeature(hero, SHEET_SKILLS_ID) as FeatureSkillChoice | undefined;
-		const lost = HeroSheetUILogic.getSheetFeature(hero, SHEET_LOST_SKILLS_ID) as FeatureSkillCancelChoice | undefined;
-
-		if (HeroSheetUILogic.hasSkill(hero, skill, sourcebooks)) {
-			if (added && added.data.selected.includes(skill)) {
-				added.data.selected = added.data.selected.filter(s => s !== skill);
-			}
-			if (HeroSheetUILogic.hasSkill(hero, skill, sourcebooks)) {
-				// The builder gave it, so it's recorded as lost
-				HeroSheetUILogic.ensureLostSkills(hero).data.selected.push(skill);
-			}
-		} else {
-			if (lost && lost.data.selected.includes(skill)) {
-				lost.data.selected = lost.data.selected.filter(s => s !== skill);
-			}
-			if (!HeroSheetUILogic.hasSkill(hero, skill, sourcebooks)) {
-				HeroSheetUILogic.ensureAddedSkills(hero).data.selected.push(skill);
-			}
-		}
-
-		HeroSheetUILogic.tidySkillFeatures(hero);
-	};
-
-	private static getSheetFeature = (hero: Hero, id: string) => {
-		return hero.features.find(f => f.id === id);
-	};
-
-	private static ensureAddedSkills = (hero: Hero) => {
-		let feature = HeroSheetUILogic.getSheetFeature(hero, SHEET_SKILLS_ID) as FeatureSkillChoice | undefined;
-		if (!feature) {
-			feature = FactoryLogic.feature.createSkillChoice({ id: SHEET_SKILLS_ID, name: 'Skills Added', description: 'Skills added on the hero sheet.', selectAt: 'play' });
-			hero.features.push(feature);
-		}
-		return feature;
-	};
-
-	private static ensureLostSkills = (hero: Hero) => {
-		let feature = HeroSheetUILogic.getSheetFeature(hero, SHEET_LOST_SKILLS_ID) as FeatureSkillCancelChoice | undefined;
-		if (!feature) {
-			feature = FactoryLogic.feature.createSkillCancelChoice({ id: SHEET_LOST_SKILLS_ID, name: 'Skills Removed', description: 'Skills removed on the hero sheet.', knownSkillsOnly: false });
-			hero.features.push(feature);
-		}
-		return feature;
-	};
-
-	// Counts follow the selections, and an empty customization is removed
-	private static tidySkillFeatures = (hero: Hero) => {
-		hero.features.forEach(f => {
-			if ((f.id === SHEET_SKILLS_ID && f.type === FeatureType.SkillChoice) || (f.id === SHEET_LOST_SKILLS_ID && f.type === FeatureType.SkillCancelChoice)) {
-				f.data.count = Math.max(1, f.data.selected.length);
-			}
-		});
-		hero.features = hero.features.filter(f => {
-			if ((f.id === SHEET_SKILLS_ID) || (f.id === SHEET_LOST_SKILLS_ID)) {
-				return (f.type === FeatureType.SkillChoice || f.type === FeatureType.SkillCancelChoice) && f.data.selected.length > 0;
-			}
-			return true;
-		});
 	};
 }
