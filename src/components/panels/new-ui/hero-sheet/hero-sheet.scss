@@ -488,6 +488,11 @@ html[data-ui='new'] {
 	// #region Rail and sections
 
 	.nu-hero-body {
+		// Own stacking context, under the pinned block: shared panels inside set their own z-index
+		// (ability-info-panel puts its action type at z-index 10), which would otherwise paint over the pinned vitals
+		position: relative;
+		z-index: 0;
+		isolation: isolate;
 		display: flex;
 		align-items: flex-start;
 		gap: var(--nu-space-6);
