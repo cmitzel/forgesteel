@@ -24,7 +24,4 @@ html[data-ui='new'] .hero-view-page .hero-view-page-content.nu-hero-scroll {
 	overflow-x: hidden;
 	overflow-y: auto;
 	overscroll-behavior: contain;
-	// The hero sheet's top bar shrinks once you scroll; with scroll anchoring on, Chrome would move the scroll
-	// position back by the height it lost, the bar would expand again, and the two would fight
-	overflow-anchor: none;
 }

@@ -1115,7 +1115,7 @@ html[data-ui='new'] {
 }
 
 // Ledger top bar, book touches, book-style ability cards.
-// Reference: docs/new-ui/DESIGN.md → Hero sheet top bar, Book touches; docs/new-ui/mockups/HeroSheet.html, TopBarAnim.html.
+// Reference: docs/new-ui/DESIGN.md → Hero sheet top bar (kept full height; the shrink-on-scroll was dropped), Book touches; docs/new-ui/mockups/HeroSheet.html, TopBarAnim.html.
 html[data-ui='new'] {
 	// #region Glyphs
 
@@ -1139,19 +1139,11 @@ html[data-ui='new'] {
 	// #region Desktop top bar
 
 	.nu-hero-sheet--wide {
-		// How the top bar shrinks and grows. DESIGN.md says about 0.25s; slowed down so the change is easier to follow
-		--nu-bar-speed: 0.5s;
-		--nu-bar-ease: cubic-bezier(0.4, 0, 0.2, 1);
 
 		.nu-hero-pinned {
 			gap: 0;
 			padding: 0;
 			background: var(--fs-canvas);
-			transition: box-shadow var(--nu-bar-speed) var(--nu-bar-ease);
-		}
-
-		&.nu-hero-sheet--compact .nu-hero-pinned {
-			box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
 		}
 
 		// The page header, restyled as the bar's first row
@@ -1160,7 +1152,6 @@ html[data-ui='new'] {
 				padding: 20px var(--nu-space-8, 32px) 14px;
 				background: transparent;
 				border-bottom: 0;
-				transition: padding var(--nu-bar-speed) var(--nu-bar-ease);
 			}
 
 			.nu-page-toolbar-row {
@@ -1175,7 +1166,6 @@ html[data-ui='new'] {
 			.nu-page-toolbar-title {
 				margin: 0;
 				font-size: 32px;
-				transition: font-size var(--nu-bar-speed) var(--nu-bar-ease);
 			}
 
 			.nu-page-toolbar-details {
@@ -1183,7 +1173,6 @@ html[data-ui='new'] {
 				margin-top: 6px;
 				overflow: hidden;
 				opacity: 1;
-				transition: max-height var(--nu-bar-speed) var(--nu-bar-ease), opacity var(--nu-bar-speed) var(--nu-bar-ease), margin var(--nu-bar-speed) var(--nu-bar-ease);
 			}
 
 			.nu-identity-line {
@@ -1197,32 +1186,6 @@ html[data-ui='new'] {
 			}
 
 			.nu-page-toolbar-actions .ant-btn {
-				transition: min-height var(--nu-bar-speed) var(--nu-bar-ease), height var(--nu-bar-speed) var(--nu-bar-ease);
-			}
-		}
-
-		&.nu-hero-sheet--compact .nu-hero-bar-header {
-			.nu-page-toolbar {
-				padding: 8px var(--nu-space-8, 32px) 6px;
-			}
-
-			.nu-page-toolbar-leading {
-				zoom: 0.6;
-			}
-
-			.nu-page-toolbar-title {
-				font-size: 20px;
-			}
-
-			.nu-page-toolbar-details {
-				max-height: 0;
-				margin-top: 0;
-				opacity: 0;
-			}
-
-			.nu-page-toolbar-actions .ant-btn {
-				height: 34px;
-				min-height: 34px;
 			}
 		}
 
@@ -1233,7 +1196,6 @@ html[data-ui='new'] {
 			align-items: center;
 			padding: 12px 20px 16px;
 			border-top: 1px solid var(--nu-hairline);
-			transition: padding var(--nu-bar-speed) var(--nu-bar-ease);
 		}
 
 		.nu-vitals {
@@ -1257,7 +1219,6 @@ html[data-ui='new'] {
 			border-radius: 0;
 			background: transparent;
 			text-align: left;
-			transition: padding var(--nu-bar-speed) var(--nu-bar-ease);
 
 			&:first-child {
 				border-left: 0;
@@ -1305,7 +1266,6 @@ html[data-ui='new'] {
 			width: 100%;
 			font-size: 30px;
 			line-height: 1;
-			transition: font-size var(--nu-bar-speed) var(--nu-bar-ease);
 		}
 
 		.nu-vbox-line {
@@ -1338,75 +1298,8 @@ html[data-ui='new'] {
 			flex: 1 1 100%;
 			gap: var(--nu-space-2);
 			margin: 14px 12px 0;
-			transition: margin var(--nu-bar-speed) var(--nu-bar-ease);
 		}
 
-		&.nu-hero-sheet--compact {
-			.nu-hero-ledger {
-				flex-wrap: nowrap;
-				padding: 6px 20px 8px;
-			}
-
-			.nu-vitals {
-				order: 2;
-				flex: 1 1 auto;
-				justify-content: flex-end;
-				overflow: hidden;
-			}
-
-			.nu-vbox {
-				flex: 0 0 auto;
-				flex-direction: row;
-				align-items: baseline;
-				gap: 5px;
-				padding: 2px 10px;
-			}
-
-			.nu-vbox-value {
-				width: auto;
-				font-size: 20px;
-			}
-
-			.nu-vbox-max {
-				font-size: 13px;
-			}
-
-			.nu-vbox-line,
-			.nu-vbox-caption-long {
-				display: none;
-			}
-
-			.nu-vbox-caption-short {
-				display: inline;
-			}
-
-			.nu-vbox .nu-stamina-bar {
-				flex: 0 0 56px;
-				min-width: 56px;
-				margin-left: 8px;
-			}
-
-			.nu-hero-chips {
-				order: 1;
-				flex: 0 0 auto;
-				gap: 6px;
-				margin: 0 8px 0 12px;
-			}
-
-			.nu-hero-chip {
-				min-height: 36px;
-				padding: 0 9px;
-				gap: 5px;
-			}
-
-			.nu-hero-chip-label {
-				display: none;
-			}
-		}
-	}
-
-	.nu-vbox-caption-short {
-		display: none;
 	}
 
 	.nu-hero-chip {
@@ -1425,7 +1318,6 @@ html[data-ui='new'] {
 		color: var(--fs-text);
 		font: inherit;
 		cursor: pointer;
-		transition: min-height var(--nu-bar-speed) var(--nu-bar-ease), padding var(--nu-bar-speed) var(--nu-bar-ease);
 
 		&:hover {
 			background: var(--fs-hover-fill);
@@ -1468,13 +1360,6 @@ html[data-ui='new'] {
 		position: absolute;
 		top: -6px;
 		right: -6px;
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.nu-hero-sheet--wide,
-		.nu-hero-sheet--wide * {
-			transition: none !important;
-		}
 	}
 
 	// #endregion

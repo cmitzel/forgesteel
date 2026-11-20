@@ -29,12 +29,10 @@ interface Props extends HeroSheetContext {
 
 // The section a scroll position is in: the last one whose top has reached the bottom of the pinned block
 const SPY_OFFSET = 24;
-// Desktop: past this much scrolling, the top bar shrinks to one line
-const COMPACT_AFTER = 48;
 
 /**
  * The hero view as one scrolling page that reads like the printed character sheet (docs/new-ui/DESIGN.md → Hero sheet).
- * Desktop: a pinned top bar (header, vitals, characteristic chips) that shrinks to one line on scroll, and a sticky section rail.
+ * Desktop: a pinned top bar (header, vitals, characteristic chips) and a sticky section rail.
  * Phone and tablet: the vitals scroll away with the header; a current-section bar stays, with a Jump button and Find on page.
  */
 export const HeroSheet = (props: Props) => {
@@ -45,7 +43,6 @@ export const HeroSheet = (props: Props) => {
 	const contentRef = useRef<HTMLDivElement>(null);
 	const [ currentID, setCurrentID ] = useState<string>('');
 	const [ menuOpen, setMenuOpen ] = useState<boolean>(false);
-	const [ compact, setCompact ] = useState<boolean>(false);
 
 	const sections = getHeroSheetSections(props, !wide);
 	const current = sections.find(s => s.id === currentID) ?? sections[0];
@@ -62,7 +59,7 @@ export const HeroSheet = (props: Props) => {
 		return () => observer.disconnect();
 	}, []);
 
-	// Scroll-spy (which section is under the pinned block) and, on desktop, whether the top bar is shrunk
+	// Scroll-spy: which section is under the pinned block
 	useEffect(() => {
 		const root = rootRef.current;
 		const scroller = root?.closest('.nu-hero-scroll');
@@ -86,7 +83,6 @@ export const HeroSheet = (props: Props) => {
 				id = elements[elements.length - 1]?.dataset.section ?? id;
 			}
 			setCurrentID(id);
-			setCompact(wide && (scroller.scrollTop > COMPACT_AFTER));
 		};
 		const onScroll = () => {
 			if (!frame) {
@@ -125,11 +121,7 @@ export const HeroSheet = (props: Props) => {
 		/>
 	);
 
-	const rootClassName = [
-		'nu-hero-sheet',
-		wide ? 'nu-hero-sheet--wide' : 'nu-hero-sheet--stacked',
-		compact ? 'nu-hero-sheet--compact' : ''
-	].filter(c => c).join(' ');
+	const rootClassName = wide ? 'nu-hero-sheet nu-hero-sheet--wide' : 'nu-hero-sheet nu-hero-sheet--stacked';
 
 	const getRail = () => (
 		<nav className='nu-hero-rail' aria-label='Sections'>

@@ -114,7 +114,7 @@ The hero view is **one scrolling page that reads like the printed Forge Steel ch
 
 - **Top bar and book touches (second mockup round; DESIGN.md → "Hero sheet top bar", "Book touches"):**
   - [x] Desktop: the header joins the pinned bar as a two-row ledger (portrait, name, identity line with Size · Speed · Disengage · Stability, Edit / Export / ⋯; then the six vitals as divided cells, Surges before Conditions; then five characteristic chips with glyph letters).
-  - [x] Desktop: past 48px of scrolling the bar shrinks to one line (chips left without labels, vitals right with short labels, small stamina bar, shadow), about 0.25s; no transition under `prefers-reduced-motion`.
+  - Dropped: the shrink-to-one-line on scroll. Built and tried, but it felt jarring in use, so the bar stays full height (decided 2026-11-20).
   - [x] Phone and tablet: the vitals scroll away with the header; only the current-section bar is pinned. Sections in the table's order (characteristics, skills, abilities, then the rest). The first section has no heading of its own (the bar names it).
   - [x] Glyph letters on characteristic tiles and chips; tier glyphs on kit damage bonuses.
   - [x] ◇ dividers between sections; fading gold rule under ability group headings; notched "On this sheet" rail.

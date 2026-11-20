@@ -304,6 +304,8 @@ The hero view is a single scrolling page modelled on the printed Forge Steel cha
 
 ### Hero sheet top bar (shrinks on scroll)
 
+> **Not built (2026-11-20):** the app keeps the top bar at full height. The shrink was built and tried, but it felt jarring in use. The two-row layout below still applies; the compact state and animation don't.
+
 The hero sheet's top bar is a two-row "ledger": portrait, name, identity line and actions on the first row; the six vitals and the five characteristic chips below. Once the page scrolls past about 48px it animates (about 0.25s, `ease`) into a single line:
 
 - portrait 56 → 34px, name 32 → 20px, the identity line collapses;
