@@ -1139,11 +1139,15 @@ html[data-ui='new'] {
 	// #region Desktop top bar
 
 	.nu-hero-sheet--wide {
+		// How the top bar shrinks and grows. DESIGN.md says about 0.25s; slowed down so the change is easier to follow
+		--nu-bar-speed: 0.5s;
+		--nu-bar-ease: cubic-bezier(0.4, 0, 0.2, 1);
+
 		.nu-hero-pinned {
 			gap: 0;
 			padding: 0;
 			background: var(--fs-canvas);
-			transition: box-shadow 0.25s ease;
+			transition: box-shadow var(--nu-bar-speed) var(--nu-bar-ease);
 		}
 
 		&.nu-hero-sheet--compact .nu-hero-pinned {
@@ -1156,7 +1160,7 @@ html[data-ui='new'] {
 				padding: 20px var(--nu-space-8, 32px) 14px;
 				background: transparent;
 				border-bottom: 0;
-				transition: padding 0.25s ease;
+				transition: padding var(--nu-bar-speed) var(--nu-bar-ease);
 			}
 
 			.nu-page-toolbar-row {
@@ -1171,7 +1175,7 @@ html[data-ui='new'] {
 			.nu-page-toolbar-title {
 				margin: 0;
 				font-size: 32px;
-				transition: font-size 0.25s ease;
+				transition: font-size var(--nu-bar-speed) var(--nu-bar-ease);
 			}
 
 			.nu-page-toolbar-details {
@@ -1179,7 +1183,7 @@ html[data-ui='new'] {
 				margin-top: 6px;
 				overflow: hidden;
 				opacity: 1;
-				transition: max-height 0.25s ease, opacity 0.2s ease, margin 0.25s ease;
+				transition: max-height var(--nu-bar-speed) var(--nu-bar-ease), opacity var(--nu-bar-speed) var(--nu-bar-ease), margin var(--nu-bar-speed) var(--nu-bar-ease);
 			}
 
 			.nu-identity-line {
@@ -1193,7 +1197,7 @@ html[data-ui='new'] {
 			}
 
 			.nu-page-toolbar-actions .ant-btn {
-				transition: min-height 0.25s ease, height 0.25s ease;
+				transition: min-height var(--nu-bar-speed) var(--nu-bar-ease), height var(--nu-bar-speed) var(--nu-bar-ease);
 			}
 		}
 
@@ -1229,7 +1233,7 @@ html[data-ui='new'] {
 			align-items: center;
 			padding: 12px 20px 16px;
 			border-top: 1px solid var(--nu-hairline);
-			transition: padding 0.25s ease;
+			transition: padding var(--nu-bar-speed) var(--nu-bar-ease);
 		}
 
 		.nu-vitals {
@@ -1253,7 +1257,7 @@ html[data-ui='new'] {
 			border-radius: 0;
 			background: transparent;
 			text-align: left;
-			transition: padding 0.25s ease;
+			transition: padding var(--nu-bar-speed) var(--nu-bar-ease);
 
 			&:first-child {
 				border-left: 0;
@@ -1301,7 +1305,7 @@ html[data-ui='new'] {
 			width: 100%;
 			font-size: 30px;
 			line-height: 1;
-			transition: font-size 0.25s ease;
+			transition: font-size var(--nu-bar-speed) var(--nu-bar-ease);
 		}
 
 		.nu-vbox-line {
@@ -1334,7 +1338,7 @@ html[data-ui='new'] {
 			flex: 1 1 100%;
 			gap: var(--nu-space-2);
 			margin: 14px 12px 0;
-			transition: margin 0.25s ease;
+			transition: margin var(--nu-bar-speed) var(--nu-bar-ease);
 		}
 
 		&.nu-hero-sheet--compact {
@@ -1421,7 +1425,7 @@ html[data-ui='new'] {
 		color: var(--fs-text);
 		font: inherit;
 		cursor: pointer;
-		transition: min-height 0.25s ease, padding 0.25s ease;
+		transition: min-height var(--nu-bar-speed) var(--nu-bar-ease), padding var(--nu-bar-speed) var(--nu-bar-ease);
 
 		&:hover {
 			background: var(--fs-hover-fill);
