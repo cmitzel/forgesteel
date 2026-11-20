@@ -13,7 +13,7 @@ interface Props {
 	onSelectAncestry: (ancestry: Ancestry) => void;
 	onSelectClass: (heroClass: HeroClass) => void;
 	onSelectCareer: (career: Career) => void;
-	// Desktop hero sheet: Size, Speed, Disengage and Stability follow, muted
+	// Desktop hero sheet: Size and Disengage follow, muted
 	showStats?: boolean;
 }
 
@@ -43,12 +43,10 @@ export const HeroIdentityLine = (props: Props) => {
 	parts.push(<span key='level'>Level {hero.class?.level ?? 1}</span>);
 
 	if (props.showStats) {
-		const speed = HeroLogic.getSpeed(hero);
+		// Speed and Stability sit with the characteristic chips
 		[
 			FormatLogic.getSize(HeroLogic.getSize(hero)),
-			`Speed ${FormatLogic.getSpeed(speed)}`,
-			`Disengage ${HeroLogic.getDisengage(hero)}`,
-			`Stability ${HeroLogic.getStability(hero)}`
+			`Disengage ${HeroLogic.getDisengage(hero)}`
 		].forEach(stat => parts.push(<span key={stat} className='nu-identity-stat'>{stat}</span>));
 	}
 
