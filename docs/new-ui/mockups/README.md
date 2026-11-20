@@ -1,10 +1,11 @@
 # Mockups
 
-Static HTML exports of the new-UI design canvas. Open any file in a browser; links between them work. They show the target layout and values. Copy the structure and tokens, not the markup (it's inline-styled design output, not app code). They render in the Vellum theme; the Ink values are in `../tokens.json`. Numbers like current stamina, Malice and dice results are illustrative. Hero and monster stats come from Forge Steel's own data (pregens, Goblin Ambush, Undead).
+Static HTML exports of the new-UI design canvas. Open any file in a browser; links between them work. They show the target layout and values. Copy the structure and tokens, not the markup (it's inline-styled design output, not app code). Most render in the Vellum theme, the hero-sheet pages in Ink; both themes' values are in `../tokens.json`. Glyphs load from `src/assets/fonts/ds-glyphs`, so open the files from inside the repo. Numbers like current stamina, Malice and dice results are illustrative. Hero and monster stats come from Forge Steel's own data (pregens, Goblin Ambush, Undead).
 
 | File | Screen | Plan phase |
 | --- | --- | --- |
-| `HeroSheet.html` | **Hero sheet, desktop (current design)**: header, pinned vitals + characteristics, section rail, sections in sheet order | 6 |
+| `HeroSheet.html` | **Hero sheet, desktop (current design)**: ledger top bar that shrinks on scroll (scroll the page), notched section rail, ◇ dividers, book-style ability cards with Draw Steel glyphs | 6 |
+| `TopBarAnim.html` / `TopBarAnimCompact.html` | The hero top bar on its own: expanded (scroll it) and already compact | 6 |
 | `DeskSheetStamina.html` / `DeskSheetConditions.html` | Desktop side sheets opened from the vitals boxes | 5, 6 |
 | `PhoneHeroSheet.html` | **Hero sheet, phone (current design)**: header with 3×2 vitals, current-section bar, Jump button | 6 |
 | `PhoneHeroMenu.html` | Phone section menu (opened by Jump or the section bar) | 6 |

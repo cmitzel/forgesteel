@@ -58,6 +58,29 @@ body{margin:0}
 .rollbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 .field{min-height:44px;box-sizing:border-box;border:1px solid var(--ctrl);border-radius:2px;background:var(--surface);color:var(--ink);font-family:'Crimson Pro',serif;font-size:16px;padding:0 12px;width:100%}
 .field::placeholder{color:var(--muted)}
+
+@font-face{font-family:'Draw Steel Glyphs';src:url('../../../src/assets/fonts/ds-glyphs/DrawSteelGlyphs-Regular.otf') format('opentype');font-display:block}
+.g{font-family:'Draw Steel Glyphs';font-weight:400;letter-spacing:0;text-transform:none}
+.abl{border:1px solid var(--hair);background:var(--raised)}
+.abl h3{margin:0;font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+.tier{display:grid;grid-template-columns:48px 1fr;align-items:center;gap:8px;padding:5px 0}
+.pot{font-family:'Draw Steel Glyphs';font-size:20px;line-height:1;vertical-align:-3px;color:var(--ink)}
+.tglyph{font-family:'Draw Steel Glyphs';font-size:26px;line-height:1;color:var(--ink)}
+.kw{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);padding:6px 0;font-weight:600}
+.dt{display:flex;justify-content:space-between;gap:10px;padding:6px 0}
+.dt .g{font-size:18px}
+.divider{display:flex;align-items:center;gap:14px;margin:32px 0 0;color:var(--gold)}
+.divider::before,.divider::after{content:"";flex:1 1 0;height:1px}
+.divider::before{background:linear-gradient(to right,transparent,color-mix(in srgb,var(--gold) 70%,transparent) 15%)}
+.divider::after{background:linear-gradient(to left,transparent,color-mix(in srgb,var(--gold) 70%,transparent) 15%)}
+.divider span{font-size:13px;line-height:1}
+.notch{--n:12px;clip-path:polygon(var(--n) 0,calc(100% - var(--n)) 0,100% var(--n),100% calc(100% - var(--n)),calc(100% - var(--n)) 100%,var(--n) 100%,0 calc(100% - var(--n)),0 var(--n))}
+.nbox{position:relative;background:var(--gold);padding:1px}
+.nbox>.in{background:var(--surface);--n:11px}
+.orn{position:absolute;left:50%;transform:translate(-50%,-50%);color:var(--gold);font-size:12px;line-height:1;background:var(--canvas);padding:0 6px;z-index:1}
+.orn.t{top:0}.orn.b{top:100%}
+
+.grph{border-bottom:none !important;background-image:linear-gradient(to right,transparent,color-mix(in srgb,var(--gold) 65%,transparent) 10%,color-mix(in srgb,var(--gold) 65%,transparent) 90%,transparent) !important;background-size:100% 1px !important;background-repeat:no-repeat !important;background-position:bottom !important}
 </style>
 
 <div class="app t-vellum" style="display: flex; flex-wrap: wrap; min-height: 960px; width: 100%">
@@ -97,7 +120,7 @@ body{margin:0}
 <button class="btn" style="min-height: 36px; padding: 0 10px; font-size: 13px">Core + homebrew</button>
 </div>
 </div>
-<div style="display: flex; justify-content: space-between; padding: 8px 16px; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair)"><span class="lbl" style="color: var(--gold-text)">◆ Groups</span><span class="lbl" style="color: var(--muted)">Monsters</span></div>
+<div class="grph" style="display: flex; justify-content: space-between; padding: 8px 16px; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair)"><span class="lbl" style="color: var(--gold-text)">◆ Groups</span><span class="lbl" style="color: var(--muted)">Monsters</span></div>
 <a class="row" href="#" style="min-height: 52px"><span class="rn" style="flex: 1 1 auto">Goblins</span></a><a class="row" href="#" style="min-height: 52px"><span class="rn" style="flex: 1 1 auto">Gnolls</span></a><a class="row" href="#" style="min-height: 52px"><span class="rn" style="flex: 1 1 auto">Hobgoblins</span></a><a class="row" href="#" style="min-height: 52px"><span class="rn" style="flex: 1 1 auto">Humans</span></a><a class="row" href="#" style="min-height: 52px"><span class="rn" style="flex: 1 1 auto">Kobolds</span></a><a class="row" href="#" style="min-height: 52px"><span class="rn" style="flex: 1 1 auto">Lizardfolk</span></a><a class="row" href="#" style="min-height: 52px"><span class="rn" style="flex: 1 1 auto">Orcs</span></a><a class="row on" href="#" style="min-height: 52px" aria-current="true"><span class="rn" style="flex: 1 1 auto">Undead</span></a><a class="row" href="#" style="min-height: 52px"><span class="rn" style="flex: 1 1 auto">War Dogs</span></a>
 </section><section aria-label="Undead" style="flex: 999 1 520px; min-width: 0; padding: 0 32px 48px; box-sizing: border-box">
 <div style="padding: 28px 0 16px; border-bottom: 1px solid var(--hair)">

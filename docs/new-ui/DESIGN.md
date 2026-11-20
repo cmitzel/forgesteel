@@ -292,7 +292,7 @@ Name, level/organisation/role/EV header, keyword tags, the five-stat strip, a on
 
 The hero view is a single scrolling page modelled on the printed Forge Steel character sheet, in the same section order, using this system's styling (not its boxed print grid). Decisions behind it:
 
-- **Read-outs up top, controls in sheets.** The pinned vitals are six equal boxes showing values only: Stamina, Recoveries, Victories, Heroic resource, Conditions, Surges. Tapping one opens its own sheet with the stepper and the rules help. One sheet per vital, never a shared "vitals" sheet.
+- **Read-outs up top, controls in sheets.** The pinned top bar shows the six vitals as values only: Stamina, Recoveries, Victories, Heroic resource, Conditions, Surges. Tapping one opens its own sheet with the stepper and the rules help. One sheet per vital, never a shared "vitals" sheet.
 - **Stamina by colour.** White = full, green = healthy, orange = winded, red = dying, faded = dead. Desktop adds the tick-mark bar (−winded, 0, winded, max). Phone shows the coloured number only, since there's no room for a bar.
 - **Victories, XP and respite belong together.** A respite turns victories into XP and resets them, so they share one box and one sheet.
 - **No duplicates.** Anything in the pinned vitals (conditions, surges, heroic resource, victories) never also appears as a page section.
@@ -301,3 +301,31 @@ The hero view is a single scrolling page modelled on the printed Forge Steel cha
 - **Navigation.** Desktop: a sticky section rail beside the content with scroll-spy, and the browser's own find. Phone: a slim current-section bar, a "Jump" floating button opening a full-screen section menu, and "Find on page" in the header's ⋯ menu.
 - **Layout details.** No filler cells to square off a grid: five characteristic tiles go three then two centred. Read-out boxes centre their contents. Speed and Stability don't get prime spots. They sit with Size and Disengage beside or above the characteristic tiles.
 - **Header actions.** Phone header: back, portrait, name, ⋯ (Edit hero, Find on page). Hero options (tutorial mode, sourcebooks) is rarely used and lives in the section menu or ⋯, never as a header button.
+
+### Hero sheet top bar (shrinks on scroll)
+
+The hero sheet's top bar is a two-row "ledger": portrait, name, identity line and actions on the first row; the six vitals and the five characteristic chips below. Once the page scrolls past about 48px it animates (about 0.25s, `ease`) into a single line:
+
+- portrait 56 → 34px, name 32 → 20px, the identity line collapses;
+- characteristic chips drop their word labels (the glyph letter identifies them) and move to the left of the same row;
+- vitals switch to short labels (Rec, Vic, Cond), drop their sub-lines, and sit right-aligned. Stamina keeps a small tick bar;
+- a soft shadow appears under the pinned bar. Scrolling back to the top expands it again.
+
+Cells in the compact bar must not shrink below their content (`flex: 0 0 auto`), and hidden sub-lines are `display: none` so they take no width. Respect `prefers-reduced-motion` (no transition, same end states). See `mockups/HeroSheet.html`, `TopBarAnim.html` and `TopBarAnimCompact.html`.
+
+## Book touches
+
+Small borrowings from the printed Draw Steel books that give the app its character. They use the **Draw Steel Glyphs** font that Forge Steel already ships (`src/assets/fonts/ds-glyphs`, © MCDM, CC BY-SA 4.0, keep the attribution).
+
+| Glyph | Meaning | Used for |
+| --- | --- | --- |
+| `m a r i p` | Might, Agility, Reason, Intuition, Presence block letters | Characteristic chips and tiles; "Power Roll + M" |
+| `! @ #` | Tier 1 (≤11), tier 2 (12–16), tier 3 (17+) badges | Power-roll tiers on ability cards, ability sheets, the dice dialog's tier cards, kit damage bonuses |
+| `w v s` with `<` | Weak, average, strong potency blocks, e.g. `m<w` | Potency checks inside tier text; the Surges sheet reference |
+| `o` / `x` | Distance ruler / target | The distance and target line of an ability |
+
+Glyphs are decorative: give the element `role="img"` with an `aria-label` ("Tier 1, 11 or lower", "Might less than average"), or `aria-hidden="true"` when the text beside it already says it. In HTML, write `<` as `&lt;`.
+
+- **Ability cards follow the book's order**: name bar (with cost), ability type, keywords with the action type on the right, distance and target with their glyphs, the roll button, "Power Roll + M:", the three tiers, then a bold **Effect:** line. An italic flavour line goes under the name when the data has one.
+- **Section divider**: a 1px gold line that fades out at both ends with a hollow ◇ in a gap at the centre (`.dd-divider`). Use it between sections of long pages (hero sheet, desktop and phone). List group headers get the same fading gold rule under them (`.dd-group-rule`).
+- **Notched box**: a thin gold frame with clipped corners and a ◆ on the top and bottom edges (`.dd-notched`), like the book's boxed sidebars. Use it sparingly, for navigation or reference panels: currently the hero sheet's "On this sheet" rail.

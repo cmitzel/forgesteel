@@ -82,6 +82,29 @@ body{margin:0}
 .rm-card:focus-visible{outline:2px solid #d4b23a;outline-offset:2px}
 .die{appearance:none;background:none;border:none;padding:0;cursor:pointer}
 .die:focus-visible{outline:2px solid #d4b23a;outline-offset:4px}
+
+@font-face{font-family:'Draw Steel Glyphs';src:url('../../../src/assets/fonts/ds-glyphs/DrawSteelGlyphs-Regular.otf') format('opentype');font-display:block}
+.g{font-family:'Draw Steel Glyphs';font-weight:400;letter-spacing:0;text-transform:none}
+.abl{border:1px solid var(--hair);background:var(--raised)}
+.abl h3{margin:0;font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+.tier{display:grid;grid-template-columns:48px 1fr;align-items:center;gap:8px;padding:5px 0}
+.pot{font-family:'Draw Steel Glyphs';font-size:20px;line-height:1;vertical-align:-3px;color:var(--ink)}
+.tglyph{font-family:'Draw Steel Glyphs';font-size:26px;line-height:1;color:var(--ink)}
+.kw{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);padding:6px 0;font-weight:600}
+.dt{display:flex;justify-content:space-between;gap:10px;padding:6px 0}
+.dt .g{font-size:18px}
+.divider{display:flex;align-items:center;gap:14px;margin:32px 0 0;color:var(--gold)}
+.divider::before,.divider::after{content:"";flex:1 1 0;height:1px}
+.divider::before{background:linear-gradient(to right,transparent,color-mix(in srgb,var(--gold) 70%,transparent) 15%)}
+.divider::after{background:linear-gradient(to left,transparent,color-mix(in srgb,var(--gold) 70%,transparent) 15%)}
+.divider span{font-size:13px;line-height:1}
+.notch{--n:12px;clip-path:polygon(var(--n) 0,calc(100% - var(--n)) 0,100% var(--n),100% calc(100% - var(--n)),calc(100% - var(--n)) 100%,var(--n) 100%,0 calc(100% - var(--n)),0 var(--n))}
+.nbox{position:relative;background:var(--gold);padding:1px}
+.nbox>.in{background:var(--surface);--n:11px}
+.orn{position:absolute;left:50%;transform:translate(-50%,-50%);color:var(--gold);font-size:12px;line-height:1;background:var(--canvas);padding:0 6px;z-index:1}
+.orn.t{top:0}.orn.b{top:100%}
+
+.grph{border-bottom:none !important;background-image:linear-gradient(to right,transparent,color-mix(in srgb,var(--gold) 65%,transparent) 10%,color-mix(in srgb,var(--gold) 65%,transparent) 90%,transparent) !important;background-size:100% 1px !important;background-repeat:no-repeat !important;background-position:bottom !important}
 </style>
 
 <div class="app t-vellum" style="width: 834px; height: 1194px; display: flex; flex-direction: column; overflow: hidden; position: relative">
@@ -213,9 +236,9 @@ body{margin:0}
 <text x="31" y="74" text-anchor="middle" transform="rotate(28 31 74)" style="font-family: Cinzel, serif; font-weight: 900; font-size: 11px; fill: rgba(26,23,20,.35)">6</text>
 <text x="69" y="74" text-anchor="middle" transform="rotate(-28 69 74)" style="font-family: Cinzel, serif; font-weight: 900; font-size: 11px; fill: rgba(26,23,20,.35)">0</text>
 </svg></span></div><div class="num" style="text-align: center; font-size: 16px; color: #d6cfc1; padding: 8px 16px"><span>6</span> <span style="color: #6b6258">+</span> <span>3</span> <span style="color: #6b6258">+</span> <span>2 Might</span> <span style="color: #6b6258">=</span> <span style="color: #e8d98b; font-size: 22px">11</span></div><div style="margin: 4px 18px 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid rgba(212,178,58,.35)">
-<div style="padding: 6px 4px; text-align: center; background: rgba(212,178,58,.16); box-shadow: inset 0 0 0 1px #d4b23a"><span class="lbl" style="display: block; font-size: 11px; color: #e8d98b">Tier 1 · ≤ 11</span><span style="font-size: 15px">3 damage</span></div>
-<div style="padding: 6px 4px; text-align: center; border-left: 1px solid rgba(212,178,58,.35); color: #a09888"><span class="lbl" style="display: block; font-size: 11px">Tier 2</span><span style="font-size: 15px">5 dmg; push 1</span></div>
-<div style="padding: 6px 4px; text-align: center; border-left: 1px solid rgba(212,178,58,.35); color: #a09888"><span class="lbl" style="display: block; font-size: 11px">Tier 3</span><span style="font-size: 15px">8 dmg; push 2</span></div>
+<div style="padding: 6px 4px; text-align: center; background: rgba(212,178,58,.16); box-shadow: inset 0 0 0 1px #d4b23a"><span class="tglyph" role="img" aria-label="Tier 1, 11 or lower" style="display: block; font-size: 24px; color: #e8d98b">!</span><span style="font-size: 15px">3 damage</span></div>
+<div style="padding: 6px 4px; text-align: center; border-left: 1px solid rgba(212,178,58,.35); color: #a09888"><span class="tglyph" role="img" aria-label="Tier 2, 12 to 16" style="display: block; font-size: 24px; color: #a09888">@</span><span style="font-size: 15px">5 dmg; push 1</span></div>
+<div style="padding: 6px 4px; text-align: center; border-left: 1px solid rgba(212,178,58,.35); color: #a09888"><span class="tglyph" role="img" aria-label="Tier 3, 17 or higher" style="display: block; font-size: 24px; color: #a09888">#</span><span style="font-size: 15px">8 dmg; push 2</span></div>
 </div><div style="padding: 12px 0 0"><div style="padding: 0 18px"><span class="lbl" style="display: block; font-size: 11px; color: #a09888; margin-bottom: 6px">Spend after the roll</span><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px"><a class="rm-card" href="DeskRollTest.html"><span class="k">Hero token</span><span class="v">Reroll</span><span>2 left · party</span></a><button class="rm-card on" type="button" aria-pressed="true"><span class="k">Surge</span><span class="v">+2 dmg</span><span>1 of 2 spent</span></button><button class="rm-card" type="button" aria-pressed="false"><span class="k">Surge</span><span class="v">+2 dmg</span><span>Tap to spend</span></button></div></div></div><div class="num" style="text-align: center; font-size: 15px; color: #d6cfc1; padding: 10px 16px 0">3 damage <span style="color: #6b6258">+</span> 2 surge <span style="color: #6b6258">=</span> <span style="color: #e8d98b; font-size: 20px">5 damage</span></div><div style="display: flex; gap: 8px; padding: 12px 18px 16px; margin-top: 16px; border-top: 1px solid rgba(212,178,58,.25)">
 <a class="btn" href="TabletHeroes.html" style="flex: 1 1 0; background: transparent; color: #f2eee3; border-color: #7a7064">Cancel</a>
 <a class="btn btn-p" href="TabletHeroes.html" style="flex: 2 1 0; background: #a8482a; border-color: #a8482a">Apply 5 damage</a>
