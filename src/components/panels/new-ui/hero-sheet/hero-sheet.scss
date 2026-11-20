@@ -1113,3 +1113,751 @@ html[data-ui='new'] {
 
 	// #endregion
 }
+
+// Ledger top bar, book touches, book-style ability cards.
+// Reference: docs/new-ui/DESIGN.md → Hero sheet top bar, Book touches; docs/new-ui/mockups/HeroSheet.html, TopBarAnim.html.
+html[data-ui='new'] {
+	// #region Glyphs
+
+	.nu-glyph {
+		font-family: 'Draw Steel Glyphs', sans-serif;
+		font-weight: 400;
+		letter-spacing: 0;
+		text-transform: none;
+	}
+
+	// A characteristic letter as a small block (m a r i p)
+	.nu-glyph--chip {
+		color: var(--fs-text);
+		font-size: 20px;
+		line-height: 1;
+		vertical-align: -3px;
+	}
+
+	// #endregion
+
+	// #region Desktop top bar
+
+	.nu-hero-sheet--wide {
+		.nu-hero-pinned {
+			gap: 0;
+			padding: 0;
+			background: var(--fs-canvas);
+			transition: box-shadow 0.25s ease;
+		}
+
+		&.nu-hero-sheet--compact .nu-hero-pinned {
+			box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+		}
+
+		// The page header, restyled as the bar's first row
+		.nu-hero-bar-header {
+			.nu-page-toolbar {
+				padding: 20px var(--nu-space-8, 32px) 14px;
+				background: transparent;
+				border-bottom: 0;
+				transition: padding 0.25s ease;
+			}
+
+			.nu-page-toolbar-row {
+				flex-wrap: nowrap;
+				min-height: 0;
+			}
+
+			.nu-page-toolbar-eyebrow {
+				display: none;
+			}
+
+			.nu-page-toolbar-title {
+				margin: 0;
+				font-size: 32px;
+				transition: font-size 0.25s ease;
+			}
+
+			.nu-page-toolbar-details {
+				max-height: 24px;
+				margin-top: 6px;
+				overflow: hidden;
+				opacity: 1;
+				transition: max-height 0.25s ease, opacity 0.2s ease, margin 0.25s ease;
+			}
+
+			.nu-identity-line {
+				flex-wrap: nowrap;
+				font-size: 12px;
+				letter-spacing: 0.16em;
+			}
+
+			.nu-page-toolbar-actions {
+				flex-wrap: nowrap;
+			}
+
+			.nu-page-toolbar-actions .ant-btn {
+				transition: min-height 0.25s ease, height 0.25s ease;
+			}
+		}
+
+		&.nu-hero-sheet--compact .nu-hero-bar-header {
+			.nu-page-toolbar {
+				padding: 8px var(--nu-space-8, 32px) 6px;
+			}
+
+			.nu-page-toolbar-leading {
+				zoom: 0.6;
+			}
+
+			.nu-page-toolbar-title {
+				font-size: 20px;
+			}
+
+			.nu-page-toolbar-details {
+				max-height: 0;
+				margin-top: 0;
+				opacity: 0;
+			}
+
+			.nu-page-toolbar-actions .ant-btn {
+				height: 34px;
+				min-height: 34px;
+			}
+		}
+
+		// Vitals and characteristic chips: two rows, then one line when shrunk
+		.nu-hero-ledger {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			padding: 12px 20px 16px;
+			border-top: 1px solid var(--nu-hairline);
+			transition: padding 0.25s ease;
+		}
+
+		.nu-vitals {
+			order: 1;
+			display: flex;
+			flex: 1 1 100%;
+			align-items: stretch;
+			gap: 0;
+			min-width: 0;
+		}
+
+		.nu-vbox {
+			flex: 1 1 0;
+			align-items: flex-start;
+			justify-content: flex-start;
+			gap: 4px;
+			min-width: 0;
+			padding: 4px 18px;
+			border: 0;
+			border-left: 1px solid var(--nu-hairline);
+			border-radius: 0;
+			background: transparent;
+			text-align: left;
+			transition: padding 0.25s ease;
+
+			&:first-child {
+				border-left: 0;
+			}
+
+			&:hover {
+				border-color: var(--nu-hairline);
+
+				.nu-vbox-value {
+					color: var(--nu-gold-text);
+				}
+			}
+
+			&:focus-visible {
+				outline-offset: -2px;
+			}
+		}
+
+		.nu-vbox--stamina {
+			flex-grow: 1.5;
+		}
+
+		// The book's order on desktop: surges before conditions
+		.nu-vbox--surges {
+			order: 1;
+		}
+
+		.nu-vbox--conditions {
+			order: 2;
+		}
+
+		.nu-vbox--conditions.nu-vbox--alert .nu-vbox-value {
+			color: var(--nu-rust);
+		}
+
+		.nu-vbox-caption {
+			font-size: 11px;
+			letter-spacing: 0.16em;
+		}
+
+		.nu-vbox-value {
+			display: flex;
+			align-items: baseline;
+			gap: 4px;
+			width: 100%;
+			font-size: 30px;
+			line-height: 1;
+			transition: font-size 0.25s ease;
+		}
+
+		.nu-vbox-line {
+			color: var(--nu-ink-muted);
+			font-family: var(--nu-font-body);
+			font-size: 13px;
+			font-weight: 400;
+			letter-spacing: 0;
+			text-transform: none;
+		}
+
+		.nu-vbox .nu-stamina-bar {
+			flex: 1 1 auto;
+			align-self: center;
+			min-width: 60px;
+			margin: 0 0 0 12px;
+		}
+
+		.nu-vbox .nu-stamina-bar-labels {
+			display: none;
+		}
+
+		.nu-vbox .nu-stamina-bar-track {
+			height: 4px;
+		}
+
+		.nu-hero-chips {
+			order: 2;
+			display: flex;
+			flex: 1 1 100%;
+			gap: var(--nu-space-2);
+			margin: 14px 12px 0;
+			transition: margin 0.25s ease;
+		}
+
+		&.nu-hero-sheet--compact {
+			.nu-hero-ledger {
+				flex-wrap: nowrap;
+				padding: 6px 20px 8px;
+			}
+
+			.nu-vitals {
+				order: 2;
+				flex: 1 1 auto;
+				justify-content: flex-end;
+				overflow: hidden;
+			}
+
+			.nu-vbox {
+				flex: 0 0 auto;
+				flex-direction: row;
+				align-items: baseline;
+				gap: 5px;
+				padding: 2px 10px;
+			}
+
+			.nu-vbox-value {
+				width: auto;
+				font-size: 20px;
+			}
+
+			.nu-vbox-max {
+				font-size: 13px;
+			}
+
+			.nu-vbox-line,
+			.nu-vbox-caption-long {
+				display: none;
+			}
+
+			.nu-vbox-caption-short {
+				display: inline;
+			}
+
+			.nu-vbox .nu-stamina-bar {
+				flex: 0 0 56px;
+				min-width: 56px;
+				margin-left: 8px;
+			}
+
+			.nu-hero-chips {
+				order: 1;
+				flex: 0 0 auto;
+				gap: 6px;
+				margin: 0 8px 0 12px;
+			}
+
+			.nu-hero-chip {
+				min-height: 36px;
+				padding: 0 9px;
+				gap: 5px;
+			}
+
+			.nu-hero-chip-label {
+				display: none;
+			}
+		}
+	}
+
+	.nu-vbox-caption-short {
+		display: none;
+	}
+
+	.nu-hero-chip {
+		appearance: none;
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		min-height: var(--nu-touch-min);
+		margin: 0;
+		padding: 0 14px;
+		border: 1px solid var(--nu-control-border);
+		border-radius: var(--nu-radius-sm);
+		background: var(--fs-surface-raised);
+		box-shadow: 0 2px 0 var(--nu-hairline);
+		color: var(--fs-text);
+		font: inherit;
+		cursor: pointer;
+		transition: min-height 0.25s ease, padding 0.25s ease;
+
+		&:hover {
+			background: var(--fs-hover-fill);
+		}
+
+		&:active {
+			transform: translateY(2px);
+			box-shadow: none;
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--nu-focus);
+			outline-offset: 2px;
+		}
+
+		.nu-d10 {
+			width: 13px;
+			height: 13px;
+			color: var(--nu-rust);
+		}
+	}
+
+	.nu-hero-chip-label {
+		color: var(--nu-ink-muted);
+		font-family: var(--nu-font-chapter);
+		font-size: 12px;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+	}
+
+	.nu-hero-chip-value {
+		font-family: var(--nu-font-chapter);
+		font-size: 20px;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.nu-hero-chip-mod {
+		position: absolute;
+		top: -6px;
+		right: -6px;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.nu-hero-sheet--wide,
+		.nu-hero-sheet--wide * {
+			transition: none !important;
+		}
+	}
+
+	// #endregion
+
+	// #region Phone and tablet top
+
+	// The vitals sit with the header and scroll away; the section bar is all that stays pinned
+	.nu-hero-top {
+		padding: var(--nu-space-2) var(--nu-space-4) var(--nu-space-3);
+		background: var(--fs-chrome);
+		border-bottom: 2px solid var(--nu-gold);
+
+		.nu-vitals {
+			display: grid;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 6px;
+		}
+
+		.nu-vbox {
+			padding: 6px 4px;
+			border-color: rgba(232, 217, 139, 0.25);
+			background: rgba(242, 238, 227, 0.04);
+			color: var(--nu-chrome-text-active);
+		}
+
+		.nu-vbox-caption,
+		.nu-vbox-line {
+			color: var(--nu-chrome-text);
+			font-size: 10px;
+			letter-spacing: 0.08em;
+		}
+
+		.nu-vbox-value {
+			font-size: 26px;
+		}
+
+		.nu-vbox-max {
+			font-size: 14px;
+		}
+
+		.nu-vbox-resource {
+			color: var(--nu-gold-soft);
+		}
+	}
+
+	.nu-hero-sheet--stacked .nu-hero-pinned {
+		padding: 0;
+		background: var(--fs-surface);
+	}
+
+	// #endregion
+
+	// #region Notched rail
+
+	.nu-hero-sheet--wide .nu-hero-rail {
+		flex-basis: 180px;
+		padding-top: 6px;
+		overflow: visible;
+	}
+
+	.nu-notched {
+		--nu-notch: 12px;
+		padding: 1px;
+		background: var(--nu-gold);
+	}
+
+	.nu-notched,
+	.nu-notched-in {
+		clip-path: polygon(var(--nu-notch) 0, calc(100% - var(--nu-notch)) 0, 100% var(--nu-notch), 100% calc(100% - var(--nu-notch)), calc(100% - var(--nu-notch)) 100%, var(--nu-notch) 100%, 0 calc(100% - var(--nu-notch)), 0 var(--nu-notch));
+	}
+
+	.nu-notched-in {
+		--nu-notch: 11px;
+		padding: 18px 6px 16px;
+		background: var(--fs-surface);
+	}
+
+	.nu-ornament {
+		position: relative;
+		z-index: 1;
+		align-self: center;
+		height: 0;
+		color: var(--nu-gold);
+		font-size: 12px;
+		line-height: 0;
+	}
+
+	.nu-hero-rail .nu-hero-rail-caption {
+		text-align: center;
+	}
+
+	.nu-hero-rail .nu-hero-rail-link {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding: 7px 8px;
+		font-size: 13px;
+		letter-spacing: 0.06em;
+		white-space: nowrap;
+
+		.nu-hero-diamond {
+			width: 10px;
+			color: transparent;
+			font-size: 8px;
+		}
+	}
+
+	.nu-hero-rail .nu-hero-rail-link--current .nu-hero-diamond {
+		color: var(--nu-gold);
+	}
+
+	.nu-hero-rail-actions {
+		margin-top: var(--nu-space-4);
+	}
+
+	// #endregion
+
+	// #region Dividers
+
+	.nu-divider {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		margin: var(--nu-space-6) 0 var(--nu-space-4);
+		color: var(--nu-gold);
+
+		&::before,
+		&::after {
+			content: '';
+			flex: 1 1 0;
+			height: 1px;
+		}
+
+		&::before {
+			background: linear-gradient(to right, transparent, color-mix(in srgb, var(--nu-gold) 70%, transparent) 15%);
+		}
+
+		&::after {
+			background: linear-gradient(to left, transparent, color-mix(in srgb, var(--nu-gold) 70%, transparent) 15%);
+		}
+
+		> span {
+			font-size: 13px;
+			line-height: 1;
+		}
+	}
+
+	.nu-group-rule {
+		padding-bottom: 4px;
+		background-image: linear-gradient(to right, transparent, color-mix(in srgb, var(--nu-gold) 65%, transparent) 10%, color-mix(in srgb, var(--nu-gold) 65%, transparent) 90%, transparent);
+		background-repeat: no-repeat;
+		background-position: bottom;
+		background-size: 100% 1px;
+	}
+
+	// #endregion
+
+	// #region Book-style ability cards
+
+	.nu-abl-grid {
+		grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+		align-items: start;
+	}
+
+	.nu-abl {
+		--nu-abl-colour: var(--nu-ink-muted);
+		min-width: 0;
+		border: 1px solid var(--nu-hairline);
+		background: var(--fs-surface-raised);
+		color: var(--fs-text);
+		cursor: pointer;
+
+		&:hover {
+			border-color: var(--nu-gold);
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--nu-focus);
+			outline-offset: 2px;
+		}
+	}
+
+	.nu-abl--main {
+		--nu-abl-colour: var(--nu-ability-main);
+	}
+
+	.nu-abl--maneuver {
+		--nu-abl-colour: var(--nu-ability-maneuver);
+	}
+
+	.nu-abl--triggered {
+		--nu-abl-colour: var(--nu-ability-triggered);
+	}
+
+	.nu-abl--move {
+		--nu-abl-colour: var(--nu-ability-move);
+	}
+
+	.nu-abl--perform {
+		--nu-abl-colour: var(--nu-ability-perform);
+	}
+
+	.nu-abl-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: var(--nu-space-2);
+		padding: 8px 12px;
+		background: var(--fs-chrome);
+		border-bottom: 3px solid var(--nu-abl-colour);
+		color: var(--nu-chrome-text-active);
+	}
+
+	.nu-abl-name {
+		margin: 0;
+		padding: 0;
+		border: 0;
+		color: inherit;
+		font-family: var(--nu-font-chapter);
+		font-size: 18px;
+		font-weight: 700;
+		letter-spacing: 0.03em;
+		text-transform: uppercase;
+	}
+
+	.nu-abl-cost {
+		color: var(--nu-gold-soft);
+		font-family: var(--nu-font-chapter);
+		font-size: 13px;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		white-space: nowrap;
+	}
+
+	.nu-abl-body {
+		padding: 8px 12px 12px;
+		font-size: 15px;
+		line-height: 1.4;
+
+		p {
+			margin: 0;
+		}
+	}
+
+	.nu-abl-kind {
+		margin: 0 0 6px;
+		color: var(--nu-abl-colour);
+		font-family: var(--nu-font-chapter);
+		font-size: 13px;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+
+	.nu-abl-flavour {
+		margin: 2px 0 8px;
+		color: var(--nu-ink-mid);
+		font-style: italic;
+	}
+
+	.nu-abl-warning {
+		margin: 0 0 6px;
+		padding: 4px 8px;
+		border-left: 3px solid var(--nu-rust);
+		background: var(--nu-selected-wash);
+		font-size: 14px;
+	}
+
+	.nu-abl-kw,
+	.nu-abl-dt {
+		display: flex;
+		justify-content: space-between;
+		gap: var(--nu-space-3);
+		padding: 6px 0;
+		border-top: 1px solid var(--nu-hairline);
+	}
+
+	.nu-abl-kw {
+		font-weight: 600;
+	}
+
+	.nu-abl-type,
+	.nu-abl-target {
+		text-align: right;
+	}
+
+	.nu-abl-type {
+		white-space: nowrap;
+	}
+
+	.nu-abl-dt .nu-glyph {
+		font-size: 18px;
+		line-height: 1;
+		vertical-align: -2px;
+	}
+
+	.nu-abl-text {
+		margin: 8px 0 0;
+	}
+
+	.nu-abl-roll .nu-ability-roll-btn {
+		margin: 8px 0 2px;
+	}
+
+	.nu-abl-roll-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--nu-space-2);
+		margin: 8px 0 2px;
+		font-weight: 600;
+	}
+
+	.nu-abl-modes {
+		display: inline-flex;
+		border: 1px solid var(--nu-control-border);
+		border-radius: var(--nu-radius-sm);
+	}
+
+	.nu-abl-mode {
+		appearance: none;
+		min-height: 32px;
+		padding: 0 10px;
+		border: 0;
+		background: transparent;
+		color: var(--nu-ink-muted);
+		font: inherit;
+		font-size: 14px;
+		font-weight: 400;
+		cursor: pointer;
+
+		&:focus-visible {
+			outline: 2px solid var(--nu-focus);
+			outline-offset: -2px;
+		}
+	}
+
+	.nu-abl-mode--on {
+		background: var(--nu-selected-wash);
+		color: var(--fs-text);
+		font-weight: 600;
+	}
+
+	.nu-abl-tier {
+		display: grid;
+		grid-template-columns: 54px 1fr;
+		align-items: center;
+		gap: 8px;
+		padding: 5px 0;
+	}
+
+	.nu-abl-tier-glyph {
+		color: var(--fs-text);
+		font-size: 28px;
+		line-height: 1;
+	}
+
+	// #endregion
+}
+
+html[data-ui='new'] .nu-stat-tile-label .nu-glyph--chip {
+	margin-right: 6px;
+	font-size: 18px;
+}
+
+html[data-ui='new'] {
+	.nu-kit-tier {
+		color: var(--fs-text);
+		font-size: 22px;
+		line-height: 1;
+		vertical-align: -4px;
+	}
+
+	// Distance and target: the glyph and its text on one line
+	.nu-abl-dt p,
+	.nu-abl-kw p {
+		display: inline;
+	}
+
+	// Phone and tablet: the portrait and identity line join the dark block with the vitals
+	.nu-hero-scroll > .nu-page-toolbar-identity {
+		background: var(--fs-chrome);
+		border-bottom: 0;
+	}
+
+	.nu-hero-scroll > .nu-page-toolbar-identity + .nu-hero-sheet .nu-hero-top {
+		padding-top: 0;
+	}
+}

@@ -45,3 +45,7 @@ html[data-ui='new'] {
 		}
 	}
 }
+
+html[data-ui='new'] .nu-identity-part:has(.nu-identity-stat) {
+	color: var(--nu-ink-muted);
+}

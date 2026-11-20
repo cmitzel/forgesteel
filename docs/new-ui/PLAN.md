@@ -112,6 +112,15 @@ The hero view is **one scrolling page that reads like the printed Forge Steel ch
   - Sections not in the mockup appear only when the hero has them, each with a rail/menu entry: **Retinue** (followers, companions, summons) after Abilities, and **Other features** for anything that fits no other section.
   - The Conditions sheet also offers **Until removed** as an end type, and a **+ Custom condition** row.
 
+- **Top bar and book touches (second mockup round; DESIGN.md → "Hero sheet top bar", "Book touches"):**
+  - [x] Desktop: the header joins the pinned bar as a two-row ledger (portrait, name, identity line with Size · Speed · Disengage · Stability, Edit / Export / ⋯; then the six vitals as divided cells, Surges before Conditions; then five characteristic chips with glyph letters).
+  - [x] Desktop: past 48px of scrolling the bar shrinks to one line (chips left without labels, vitals right with short labels, small stamina bar, shadow), about 0.25s; no transition under `prefers-reduced-motion`.
+  - [x] Phone and tablet: the vitals scroll away with the header; only the current-section bar is pinned. Sections in the table's order (characteristics, skills, abilities, then the rest). The first section has no heading of its own (the bar names it).
+  - [x] Glyph letters on characteristic tiles and chips; tier glyphs on kit damage bonuses.
+  - [x] ◇ dividers between sections; fading gold rule under ability group headings; notched "On this sheet" rail.
+  - [x] Book-style ability cards: name bar with cost and action-colour rule, signature / heroic, flavour, condition warnings, keywords with action type, distance and target glyphs, roll button, "Power Roll + M:", tier glyphs, **Effect:**.
+  - Kept from the first round: ability group headings (Main actions, Maneuvers…). The mockup's hero has too few abilities to need them.
+
 ## Phase 7 — Dice dialog
 
 A new roll dialog for the new UI that reuses `RollModal`'s logic (characteristics, `RollState` edges/banes, condition warnings). Extract the maths into a pure function in `src/logic/` and test it.

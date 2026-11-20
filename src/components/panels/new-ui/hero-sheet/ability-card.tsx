@@ -1,0 +1,245 @@
+import { Ability, AbilitySectionField, AbilitySectionPackage, AbilitySectionRoll, AbilitySectionText } from '@/models/ability';
+import { AbilityDistanceType } from '@/enums/ability-distance-type';
+import { AbilityKeyword } from '@/enums/ability-keyword';
+import { AbilityLogic } from '@/logic/ability-logic';
+import { AbilityUsage } from '@/enums/ability-usage';
+import { Characteristic } from '@/enums/characteristic';
+import { D10Glyph } from '@/components/controls/new-ui/stat-tiles/stat-tiles';
+import { FeatureType } from '@/enums/feature-type';
+import { FormatLogic } from '@/logic/format-logic';
+import { Hero } from '@/models/hero';
+import { HeroLogic } from '@/logic/hero-logic';
+import { Markdown } from '@/components/controls/markdown/markdown';
+import { getAbilityWarnings } from '@/components/panels/elements/ability-panel/ability-panel';
+import { useState } from 'react';
+
+interface Props {
+	ability: Ability;
+	hero: Hero;
+	// The card opens the ability's details; the roll button rolls it
+	onOpen: () => void;
+	onRoll: () => void;
+}
+
+// Draw Steel Glyphs letters (docs/new-ui/DESIGN.md → Book touches)
+export const characteristicGlyph = (ch: Characteristic) => ch.charAt(0).toLowerCase();
+
+const tiers = [
+	{ glyph: '!', label: 'Tier 1, 11 or lower' },
+	{ glyph: '@', label: 'Tier 2, 12 to 16' },
+	{ glyph: '#', label: 'Tier 3, 17 or higher' }
+];
+
+const getUsageClass = (ability: Ability) => {
+	if (AbilityLogic.getKeywords(ability).includes(AbilityKeyword.Performance)) {
+		return 'perform';
+	}
+	switch (ability.type.usage) {
+		case AbilityUsage.MainAction:
+			return 'main';
+		case AbilityUsage.Maneuver:
+			return 'maneuver';
+		case AbilityUsage.Trigger:
+			return 'triggered';
+		case AbilityUsage.Move:
+			return 'move';
+		default:
+			return 'other';
+	}
+};
+
+/**
+ * An ability on the hero sheet, laid out like the book (docs/new-ui/DESIGN.md → Book touches):
+ * name bar with cost, signature / heroic, keywords with the action type, distance and target,
+ * the roll button, "Power Roll + M:", the three tiers, then the effect.
+ */
+export const HeroAbilityCard = (props: Props) => {
+	const ability = props.ability;
+	const hero = props.hero;
+	const [ distance, setDistance ] = useState<AbilityDistanceType | undefined>(ability.distance.length > 1 ? ability.distance[0].type : undefined);
+
+	const keywords = AbilityLogic.getKeywords(ability, hero);
+	const isSignature = ability.cost === 'signature';
+	const resources = HeroLogic.getHeroicResources(hero);
+	const resourceName = (resources.find(r => r.type === 'heroic') ?? resources[0])?.name ?? '';
+
+	const getCost = () => {
+		if (isSignature) {
+			return 0;
+		}
+		const cost = ability.cost as number;
+		if (cost <= 0) {
+			return cost;
+		}
+		const modifier = HeroLogic.getFeatures(hero)
+			.map(f => f.feature)
+			.filter(f => f.type === FeatureType.AbilityCost)
+			.filter(f => f.data.keywords.every(k => keywords.includes(k)))
+			.reduce((sum, f) => sum + f.data.modifier, 0);
+		return Math.max(cost + modifier, 1);
+	};
+
+	const cost = getCost();
+	const kind = isSignature ? 'Signature ability' : (cost > 0 ? 'Heroic ability' : null);
+	const distanceText = ability.distance.map(d => AbilityLogic.getDistance(d, ability, hero)).join(' or ');
+	const warnings = getAbilityWarnings(ability, hero);
+	const parse = (text: string) => AbilityLogic.getTextEffect(text, hero);
+
+	// The book puts "Effect:" in front of the main effect
+	let effectLabelled = false;
+	const getText = (text: string) => {
+		const parsed = parse(text);
+		if (!effectLabelled && !/^\s*\*\*/.test(parsed)) {
+			effectLabelled = true;
+			return `**Effect:** ${parsed}`;
+		}
+		effectLabelled = true;
+		return parsed;
+	};
+
+	const getRoll = (section: AbilitySectionRoll, index: number) => {
+		const bonus = AbilityLogic.getPowerRollBonusValue(ability, hero);
+		const characteristics = AbilityLogic.getPowerRollCharacteristics(ability, hero);
+		const values = [ section.roll.tier1, section.roll.tier2, section.roll.tier3 ];
+
+		return (
+			<div key={index} className='nu-abl-roll'>
+				<button
+					type='button'
+					className='nu-ability-roll-btn'
+					aria-label={`Roll ${ability.name}: 2d10 ${bonus < 0 ? 'minus' : 'plus'} ${Math.abs(bonus)}`}
+					onClick={e => {
+						e.stopPropagation();
+						props.onRoll();
+					}}
+				>
+					<D10Glyph />
+					Roll 2d10 {bonus < 0 ? '−' : '+'} {Math.abs(bonus)}
+				</button>
+				<div className='nu-abl-roll-head'>
+					<span>
+						Power Roll
+						{
+							characteristics.length > 0 ?
+								<>
+									{' + '}
+									{
+										characteristics.length === 5 ?
+											'highest characteristic'
+											: characteristics.map((ch, n) => (
+												<span key={ch}>
+													{n > 0 ? ' or ' : null}
+													<span className='nu-glyph nu-glyph--chip' role='img' aria-label={ch}>{characteristicGlyph(ch)}</span>
+												</span>
+											))
+									}
+								</>
+								: null
+						}
+						:
+					</span>
+					{
+						ability.distance.length > 1 ?
+							<span className='nu-abl-modes' role='group' aria-label='Distance' onClick={e => e.stopPropagation()}>
+								{
+									ability.distance.map(d => (
+										<button
+											key={d.type}
+											type='button'
+											className={d.type === distance ? 'nu-abl-mode nu-abl-mode--on' : 'nu-abl-mode'}
+											aria-pressed={d.type === distance}
+											onClick={() => setDistance(d.type)}
+										>
+											{d.type}
+										</button>
+									))
+								}
+							</span>
+							: null
+					}
+				</div>
+				{
+					tiers.map((t, n) => (
+						<div key={t.glyph} className='nu-abl-tier'>
+							<span className='nu-glyph nu-abl-tier-glyph' role='img' aria-label={t.label}>{t.glyph}</span>
+							<Markdown useSpan={true} text={AbilityLogic.getTierEffectCreature(values[n], n + 1, ability, distance, hero)} />
+						</div>
+					))
+				}
+			</div>
+		);
+	};
+
+	const getField = (section: AbilitySectionField, index: number) => {
+		const extra = section.value ? ` ${section.value}${section.repeatable ? '+' : ''} ${resourceName}` : '';
+		return <Markdown key={index} className='nu-abl-text' text={`**${section.name}${extra}:** ${parse(section.effect)}`} />;
+	};
+
+	const getPackage = (section: AbilitySectionPackage, index: number) => (
+		<div key={index}>
+			{
+				HeroLogic.getFeatures(hero)
+					.map(f => f.feature)
+					.filter(f => f.type === FeatureType.PackageContent)
+					.filter(f => f.data.tag === section.tag)
+					.map(f => <Markdown key={f.id} className='nu-abl-text' text={`**${f.name}:** ${parse(f.description)}`} />)
+			}
+		</div>
+	);
+
+	const getSection = (section: AbilitySectionText | AbilitySectionField | AbilitySectionRoll | AbilitySectionPackage, index: number) => {
+		switch (section.type) {
+			case 'text':
+				return <Markdown key={index} className='nu-abl-text' text={getText(section.text)} />;
+			case 'field':
+				return getField(section, index);
+			case 'roll':
+				return getRoll(section, index);
+			case 'package':
+				return getPackage(section, index);
+		}
+	};
+
+	return (
+		<article
+			className={`nu-abl nu-abl--${getUsageClass(ability)}`}
+			role='button'
+			tabIndex={0}
+			aria-label={`${ability.name}: show details`}
+			onClick={props.onOpen}
+			onKeyDown={e => {
+				if ((e.key === 'Enter') && (e.target === e.currentTarget)) {
+					props.onOpen();
+				}
+			}}
+		>
+			<div className='nu-abl-head'>
+				<h3 className='nu-abl-name'>{ability.name || 'Unnamed ability'}</h3>
+				{cost > 0 ? <span className='nu-abl-cost'>{cost}{ability.repeatable ? '+' : ''} {resourceName}</span> : null}
+			</div>
+			<div className='nu-abl-body'>
+				{kind ? <div className='nu-abl-kind'>{kind}</div> : null}
+				{ability.description ? <Markdown className='nu-abl-flavour' text={ability.description} /> : null}
+				{
+					warnings.map((w, n) => (
+						<div key={n} className='nu-abl-warning'><b>{w.label}:</b> {w.text}</div>
+					))
+				}
+				<div className='nu-abl-kw'>
+					<span>{keywords.join(', ')}</span>
+					<span className='nu-abl-type'>{FormatLogic.getAbilityType(ability.type)}</span>
+				</div>
+				{
+					distanceText || ability.target ?
+						<div className='nu-abl-dt'>
+							{distanceText ? <span><span className='nu-glyph' aria-hidden='true'>o</span> <Markdown useSpan={true} text={distanceText} /></span> : <span />}
+							{ability.target ? <span className='nu-abl-target'><span className='nu-glyph' aria-hidden='true'>x</span> <Markdown useSpan={true} text={ability.target} /></span> : null}
+						</div>
+						: null
+				}
+				{ability.type.trigger ? <Markdown className='nu-abl-text' text={`**Trigger:** ${ability.type.trigger}`} /> : null}
+				{(ability.sections || []).map(getSection)}
+			</div>
+		</article>
+	);
+};

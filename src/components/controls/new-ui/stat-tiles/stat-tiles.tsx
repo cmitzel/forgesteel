@@ -5,6 +5,8 @@ import './stat-tiles.scss';
 export interface StatTile {
 	key: string;
 	label: string;
+	// A Draw Steel Glyphs letter shown before the label (m a r i p)
+	glyph?: string;
 	value: number;
 	// Small text after the number, such as a potency resistance ("+1")
 	suffix?: string;
@@ -19,6 +21,8 @@ interface Props {
 	tiles: StatTile[];
 	// The one-line hint shown under the row on touch devices
 	hint?: string;
+	// Show +2 rather than 2
+	signed?: boolean;
 }
 
 // Real minus signs, so negative values line up with positive ones under tabular-nums
@@ -51,9 +55,12 @@ export const StatTiles = (props: Props) => {
 							aria-label={`Roll ${tile.label} test, ${signed(tile.value)}${tile.extraLabel ? `. ${tile.extraLabel}` : ''}`}
 							onClick={tile.onRoll}
 						>
-							<span className='nu-stat-tile-label'>{tile.label}</span>
+							<span className='nu-stat-tile-label'>
+								{tile.glyph ? <span className='nu-glyph nu-glyph--chip' aria-hidden='true'>{tile.glyph}</span> : null}
+								{tile.label}
+							</span>
 							<span className='nu-stat-tile-value'>
-								{formatStat(tile.value)}
+								{props.signed ? signed(tile.value) : formatStat(tile.value)}
 								{tile.suffix ? <span className='nu-stat-tile-suffix'>{tile.suffix}</span> : null}
 							</span>
 							<D10Glyph />

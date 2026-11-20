@@ -1,5 +1,5 @@
-import { HeroCharacteristics, HeroSheetContext, getHeroSheetSections } from '@/components/panels/new-ui/hero-sheet/hero-sheet-sections';
-import { useEffect, useRef, useState } from 'react';
+import { HeroCharacteristicChips, HeroSheetContext, getHeroSheetSections } from '@/components/panels/new-ui/hero-sheet/hero-sheet-sections';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import { FindBar } from '@/components/panels/new-ui/hero-sheet/find-bar';
 import { HeroVitals } from '@/components/panels/new-ui/hero-sheet/hero-vitals';
 import { Modal } from '@/components/modals/modal/modal';
@@ -23,15 +23,19 @@ interface Props extends HeroSheetContext {
 	onCloseFind: () => void;
 	// At the foot of the section rail (desktop) and the section menu (phone): Export, Hero options...
 	actions: HeroSheetMenuAction[];
+	// Desktop: the page's header (portrait, name, identity line, actions), the first row of the top bar
+	header?: ReactNode;
 }
 
 // The section a scroll position is in: the last one whose top has reached the bottom of the pinned block
 const SPY_OFFSET = 24;
+// Desktop: past this much scrolling, the top bar shrinks to one line
+const COMPACT_AFTER = 48;
 
 /**
- * The hero view as one scrolling page that reads like the printed character sheet (docs/new-ui/DESIGN.md → Hero sheet):
- * pinned vitals (and, on desktop, characteristics), then every section in the sheet's order.
- * Desktop gets a sticky section rail; phones get a current-section bar, a Jump button and Find on page.
+ * The hero view as one scrolling page that reads like the printed character sheet (docs/new-ui/DESIGN.md → Hero sheet).
+ * Desktop: a pinned top bar (header, vitals, characteristic chips) that shrinks to one line on scroll, and a sticky section rail.
+ * Phone and tablet: the vitals scroll away with the header; a current-section bar stays, with a Jump button and Find on page.
  */
 export const HeroSheet = (props: Props) => {
 	const layout = useLayout();
@@ -41,6 +45,7 @@ export const HeroSheet = (props: Props) => {
 	const contentRef = useRef<HTMLDivElement>(null);
 	const [ currentID, setCurrentID ] = useState<string>('');
 	const [ menuOpen, setMenuOpen ] = useState<boolean>(false);
+	const [ compact, setCompact ] = useState<boolean>(false);
 
 	const sections = getHeroSheetSections(props, !wide);
 	const current = sections.find(s => s.id === currentID) ?? sections[0];
@@ -57,7 +62,7 @@ export const HeroSheet = (props: Props) => {
 		return () => observer.disconnect();
 	}, []);
 
-	// Scroll-spy: which section is under the pinned block
+	// Scroll-spy (which section is under the pinned block) and, on desktop, whether the top bar is shrunk
 	useEffect(() => {
 		const root = rootRef.current;
 		const scroller = root?.closest('.nu-hero-scroll');
@@ -81,6 +86,7 @@ export const HeroSheet = (props: Props) => {
 				id = elements[elements.length - 1]?.dataset.section ?? id;
 			}
 			setCurrentID(id);
+			setCompact(wide && (scroller.scrollTop > COMPACT_AFTER));
 		};
 		const onScroll = () => {
 			if (!frame) {
@@ -108,125 +114,165 @@ export const HeroSheet = (props: Props) => {
 		return s ? (s.navLabel ?? s.label) : '';
 	};
 
-	return (
-		<div ref={rootRef} className={wide ? 'nu-hero-sheet nu-hero-sheet--wide' : 'nu-hero-sheet nu-hero-sheet--stacked'}>
-			<div ref={pinnedRef} className='nu-hero-pinned'>
-				{props.findOpen && !wide ? <FindBar root={contentRef} onClose={props.onCloseFind} /> : null}
-				<HeroVitals
-					hero={props.hero}
-					sourcebooks={props.sourcebooks}
-					showBar={wide}
-					onChangeHero={props.onChangeHero}
-					onShowState={props.onShowState}
-					onShowReference={props.onShowReference}
-				/>
-				{wide ? <HeroCharacteristics ctx={props} showHint={false} /> : null}
+	const vitals = (
+		<HeroVitals
+			hero={props.hero}
+			sourcebooks={props.sourcebooks}
+			showBar={wide}
+			onChangeHero={props.onChangeHero}
+			onShowState={props.onShowState}
+			onShowReference={props.onShowReference}
+		/>
+	);
+
+	const rootClassName = [
+		'nu-hero-sheet',
+		wide ? 'nu-hero-sheet--wide' : 'nu-hero-sheet--stacked',
+		compact ? 'nu-hero-sheet--compact' : ''
+	].filter(c => c).join(' ');
+
+	const getRail = () => (
+		<nav className='nu-hero-rail' aria-label='Sections'>
+			<span className='nu-ornament nu-ornament--top' aria-hidden='true'>◆</span>
+			<div className='nu-notched'>
+				<div className='nu-notched-in'>
+					<div className='nu-hero-rail-caption'>On this sheet</div>
+					{
+						sections.map(s => (
+							<a
+								key={s.id}
+								href={`#nu-section-${s.id}`}
+								className={s.id === current?.id ? 'nu-hero-rail-link nu-hero-rail-link--current' : 'nu-hero-rail-link'}
+								aria-current={s.id === current?.id ? 'location' : undefined}
+								onClick={e => {
+									e.preventDefault();
+									jumpTo(s.id);
+								}}
+							>
+								<span className='nu-hero-diamond' aria-hidden='true'>◆</span>
+								{sectionLabel(s.id)}
+							</a>
+						))
+					}
+				</div>
+			</div>
+			<span className='nu-ornament nu-ornament--bottom' aria-hidden='true'>◆</span>
+			<div className='nu-hero-rail-actions'>
+				{props.actions.map(a => <button key={a.key} type='button' className='nu-hero-rail-action' onClick={a.onClick}>{a.label}</button>)}
+			</div>
+		</nav>
+	);
+
+	const getMenu = () => (
+		<>
+			<button type='button' className='nu-hero-jump' aria-label='Jump to a section' onClick={() => setMenuOpen(true)}>
+				<UnorderedListOutlined aria-hidden='true' />
+				<span>Jump</span>
+			</button>
+			<Sheet open={menuOpen} onClose={() => setMenuOpen(false)}>
 				{
-					!wide ?
-						<button type='button' className='nu-hero-current' aria-label={`Current section: ${current?.label}. Jump to a section`} onClick={() => setMenuOpen(true)}>
-							<span className='nu-hero-diamond' aria-hidden='true'>◆</span>
-							<span>{current?.label}</span>
-						</button>
+					menuOpen ?
+						<Modal
+							toolbar={<span className='nu-vsheet-name'>Jump to</span>}
+							content={
+								<nav className='nu-hero-menu' aria-label='Sections'>
+									<div className='nu-hero-rail-caption'>Sections</div>
+									{
+										sections.map(s => (
+											<button
+												key={s.id}
+												type='button'
+												className={s.id === current?.id ? 'nu-hero-menu-item nu-hero-menu-item--current' : 'nu-hero-menu-item'}
+												aria-current={s.id === current?.id ? 'location' : undefined}
+												onClick={() => jumpTo(s.id)}
+											>
+												<span className='nu-hero-diamond' aria-hidden='true'>◆</span>
+												{s.label}
+											</button>
+										))
+									}
+									<div className='nu-hero-menu-actions'>
+										{
+											props.actions.map(a => (
+												<button
+													key={a.key}
+													type='button'
+													className='nu-hero-menu-action'
+													onClick={() => {
+														setMenuOpen(false);
+														a.onClick();
+													}}
+												>
+													{a.label}
+												</button>
+											))
+										}
+									</div>
+								</nav>
+							}
+							onClose={() => setMenuOpen(false)}
+						/>
 						: null
+				}
+			</Sheet>
+		</>
+	);
+
+	return (
+		<div ref={rootRef} className={rootClassName}>
+			{!wide ? <div className='nu-hero-top'>{vitals}</div> : null}
+			<div ref={pinnedRef} className='nu-hero-pinned'>
+				{
+					wide ?
+						<>
+							{props.header ? <div className='nu-hero-bar-header'>{props.header}</div> : null}
+							<div className='nu-hero-ledger'>
+								{vitals}
+								<HeroCharacteristicChips ctx={props} />
+							</div>
+						</>
+						: (
+							<>
+								{props.findOpen ? <FindBar root={contentRef} onClose={props.onCloseFind} /> : null}
+								<button type='button' className='nu-hero-current' aria-label={`Current section: ${current?.label}. Jump to a section`} onClick={() => setMenuOpen(true)}>
+									<span className='nu-hero-diamond' aria-hidden='true'>◆</span>
+									<span>{current?.label}</span>
+								</button>
+							</>
+						)
 				}
 			</div>
 			<div className='nu-hero-body'>
-				{
-					wide ?
-						<nav className='nu-hero-rail' aria-label='Sections'>
-							<div className='nu-hero-rail-caption'>On this sheet</div>
-							{
-								sections.map(s => (
-									<a
-										key={s.id}
-										href={`#nu-section-${s.id}`}
-										className={s.id === current?.id ? 'nu-hero-rail-link nu-hero-rail-link--current' : 'nu-hero-rail-link'}
-										aria-current={s.id === current?.id ? 'location' : undefined}
-										onClick={e => {
-											e.preventDefault();
-											jumpTo(s.id);
-										}}
-									>
-										{sectionLabel(s.id)}
-									</a>
-								))
-							}
-							<div className='nu-hero-rail-actions'>
-								{props.actions.map(a => <button key={a.key} type='button' className='nu-hero-rail-action' onClick={a.onClick}>{a.label}</button>)}
-							</div>
-						</nav>
-						: null
-				}
+				{wide ? getRail() : null}
 				<div ref={contentRef} className='nu-hero-sections'>
 					{
-						sections.map(s => (
-							<section key={s.id} id={`nu-section-${s.id}`} data-section={s.id} className='nu-hero-section' aria-labelledby={`nu-section-${s.id}-heading`}>
-								<h2 id={`nu-section-${s.id}-heading`} className='nu-hero-section-heading' tabIndex={-1}>
-									<span className='nu-hero-diamond' aria-hidden='true'>◆</span>
-									{s.label}
-								</h2>
+						sections.map((s, n) => (
+							<section
+								key={s.id}
+								id={`nu-section-${s.id}`}
+								data-section={s.id}
+								className='nu-hero-section'
+								aria-labelledby={s.bare ? undefined : `nu-section-${s.id}-heading`}
+								aria-label={s.bare ? s.label : undefined}
+							>
+								{n > 0 ? <div className='nu-divider' role='separator'><span aria-hidden='true'>◇</span></div> : null}
+								{
+									s.bare ?
+										null
+										: (
+											<h2 id={`nu-section-${s.id}-heading`} className='nu-hero-section-heading' tabIndex={-1}>
+												<span className='nu-hero-diamond' aria-hidden='true'>◆</span>
+												{s.label}
+											</h2>
+										)
+								}
 								{s.content}
 							</section>
 						))
 					}
 				</div>
 			</div>
-			{
-				!wide ?
-					<>
-						<button type='button' className='nu-hero-jump' aria-label='Jump to a section' onClick={() => setMenuOpen(true)}>
-							<UnorderedListOutlined aria-hidden='true' />
-							<span>Jump</span>
-						</button>
-						<Sheet open={menuOpen} onClose={() => setMenuOpen(false)}>
-							{
-								menuOpen ?
-									<Modal
-										toolbar={<span className='nu-vsheet-name'>Jump to</span>}
-										content={
-											<nav className='nu-hero-menu' aria-label='Sections'>
-												<div className='nu-hero-rail-caption'>Sections</div>
-												{
-													sections.map(s => (
-														<button
-															key={s.id}
-															type='button'
-															className={s.id === current?.id ? 'nu-hero-menu-item nu-hero-menu-item--current' : 'nu-hero-menu-item'}
-															aria-current={s.id === current?.id ? 'location' : undefined}
-															onClick={() => jumpTo(s.id)}
-														>
-															<span className='nu-hero-diamond' aria-hidden='true'>◆</span>
-															{s.label}
-														</button>
-													))
-												}
-												<div className='nu-hero-menu-actions'>
-													{
-														props.actions.map(a => (
-															<button
-																key={a.key}
-																type='button'
-																className='nu-hero-menu-action'
-																onClick={() => {
-																	setMenuOpen(false);
-																	a.onClick();
-																}}
-															>
-																{a.label}
-															</button>
-														))
-													}
-												</div>
-											</nav>
-										}
-										onClose={() => setMenuOpen(false)}
-									/>
-									: null
-							}
-						</Sheet>
-					</>
-					: null
-			}
+			{!wide ? getMenu() : null}
 		</div>
 	);
 };

@@ -179,20 +179,27 @@ export const HeroVitals = (props: Props) => {
 
 	const surgeDamage = HeroLogic.calculateSurgeDamage(hero);
 
-	const boxes: { key: Vital, caption: string, value: ReactNode, line: ReactNode, label: string, className?: string }[] = [
+	const boxes: { key: Vital, caption: string, short: string, value: ReactNode, line: ReactNode, label: string, className?: string }[] = [
 		{
 			key: 'stamina',
-			caption: 'Stamina',
-			value: <span className={`nu-stamina--${staminaState}`}>{formatStat(stamina)}<span className='nu-vbox-max'> / {maxStamina}</span></span>,
+			// Desktop: the state goes up in the caption and the bar sits beside the number
+			caption: props.showBar ? `Stamina · ${staminaLabel}` : 'Stamina',
+			short: 'Stamina',
+			value: (
+				<>
+					<span className={`nu-stamina--${staminaState}`}>{formatStat(stamina)}<span className='nu-vbox-max'> / {maxStamina}</span></span>
+					{props.showBar ? <StaminaBar hero={hero} /> : null}
+				</>
+			),
 			line: props.showBar ?
-				<StaminaBar hero={hero} />
+				(hero.state.staminaTemp > 0 ? `+${hero.state.staminaTemp} temporary` : null)
 				: <span className={`nu-vbox-state nu-stamina--${staminaState}`}>{hero.state.staminaTemp > 0 ? `${staminaLabel} · +${hero.state.staminaTemp} temp` : staminaLabel}</span>,
-			label: `Stamina ${stamina} of ${maxStamina}, ${staminaLabel}${hero.state.staminaTemp > 0 ? `, ${hero.state.staminaTemp} temporary` : ''}`,
-			className: 'nu-vbox--stamina'
+			label: `Stamina ${stamina} of ${maxStamina}, ${staminaLabel}${hero.state.staminaTemp > 0 ? `, ${hero.state.staminaTemp} temporary` : ''}`
 		},
 		{
 			key: 'recoveries',
 			caption: 'Recoveries',
+			short: 'Rec',
 			value: <>{recoveries}<span className='nu-vbox-max'> / {maxRecoveries}</span></>,
 			line: `${recoveryValue} stamina each`,
 			label: `Recoveries ${recoveries} of ${maxRecoveries}, ${recoveryValue} stamina each`
@@ -200,6 +207,7 @@ export const HeroVitals = (props: Props) => {
 		{
 			key: 'victories',
 			caption: 'Victories',
+			short: 'Vic',
 			value: hero.state.victories,
 			line: `XP ${hero.state.xp} · respite`,
 			label: `Victories ${hero.state.victories}, XP ${hero.state.xp}`
@@ -207,6 +215,7 @@ export const HeroVitals = (props: Props) => {
 		{
 			key: 'resource',
 			caption: resource ? resource.name : 'Resource',
+			short: resource ? resource.name : 'Resource',
 			value: resource ? <span className='nu-vbox-resource'>{formatStat(resource.value)}</span> : '—',
 			line: 'Heroic resource',
 			label: resource ? `${resource.name} ${resource.value}` : 'No heroic resource'
@@ -214,6 +223,7 @@ export const HeroVitals = (props: Props) => {
 		{
 			key: 'conditions',
 			caption: 'Conditions',
+			short: 'Cond',
 			value: conditions.length,
 			line: conditionNames.length > 0 ? conditionNames.join(', ') : 'None',
 			label: `Conditions: ${conditionNames.length > 0 ? conditionNames.join(', ') : 'none'}`,
@@ -222,6 +232,7 @@ export const HeroVitals = (props: Props) => {
 		{
 			key: 'surges',
 			caption: 'Surges',
+			short: 'Surges',
 			value: hero.state.surges,
 			line: 'Tap for rules',
 			label: `Surges ${hero.state.surges}`
@@ -508,13 +519,16 @@ export const HeroVitals = (props: Props) => {
 						<button
 							key={b.key}
 							type='button'
-							className={b.className ? `nu-vbox ${b.className}` : 'nu-vbox'}
+							className={[ 'nu-vbox', `nu-vbox--${b.key}`, b.className ?? '' ].filter(c => c).join(' ')}
 							aria-label={`${b.label}. Open ${sheets[b.key].title}`}
 							onClick={() => setOpen(b.key)}
 						>
-							<span className='nu-vbox-caption'>{b.caption}</span>
+							<span className='nu-vbox-caption'>
+								<span className='nu-vbox-caption-long'>{b.caption}</span>
+								<span className='nu-vbox-caption-short'>{b.short}</span>
+							</span>
 							<span className='nu-vbox-value'>{b.value}</span>
-							<span className='nu-vbox-line'>{b.line}</span>
+							{b.line ? <span className='nu-vbox-line'>{b.line}</span> : null}
 						</button>
 					))
 				}

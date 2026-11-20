@@ -1,8 +1,8 @@
 import { Alert, Button, Divider } from 'antd';
 import { AppFooter, FooterParams } from '@/components/panels/app-footer/app-footer';
 import { ArrowUpOutlined, CloseOutlined, CopyOutlined, DeleteOutlined, EditOutlined, SearchOutlined, UploadOutlined } from '@ant-design/icons';
+import { ReactNode, useMemo, useState } from 'react';
 import { useHeroes, useOptions } from '@/contexts/data-context';
-import { useMemo, useState } from 'react';
 import { Ability } from '@/models/ability';
 import { Ancestry } from '@/models/ancestry';
 import { AppHeader } from '@/components/panels/app-header/app-header';
@@ -163,8 +163,9 @@ export const HeroViewPage = (props: Props) => {
 		{ key: 'delete', label: 'Delete', icon: <DeleteOutlined />, danger: true, onClick: () => props.deleteHero(hero) }
 	];
 
-	const getSheet = () => (
+	const getSheet = (sheetHeader?: ReactNode) => (
 		<HeroSheet
+			header={sheetHeader}
 			hero={sheetHero.hero ?? hero}
 			sourcebooks={props.sourcebooks}
 			onChangeHero={sheetHero.update}
@@ -259,7 +260,7 @@ export const HeroViewPage = (props: Props) => {
 						: otherActions
 				}
 				leading={<HeroToken hero={hero} size={isSmall ? 48 : 64} />}
-				details={<HeroIdentityLine hero={hero} onSelectAncestry={props.showAncestry} onSelectClass={props.showClass} onSelectCareer={props.showCareer} />}
+				details={<HeroIdentityLine hero={hero} showStats={useSheet && !stacked} onSelectAncestry={props.showAncestry} onSelectClass={props.showClass} onSelectCareer={props.showCareer} />}
 			/>
 			:
 			<AppHeader subheader='Hero'>
@@ -318,8 +319,8 @@ export const HeroViewPage = (props: Props) => {
 						useSheet ?
 							// One scroller for the header, the pinned vitals and the sections, so the header scrolls away
 							<div className='hero-view-page-content nu-hero-scroll'>
-								{header}
-								{getSheet()}
+								{stacked ? header : null}
+								{getSheet(stacked ? undefined : header)}
 							</div>
 							:
 							<div className={isSmall ? 'hero-view-page-content compact' : 'hero-view-page-content'}>

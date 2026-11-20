@@ -1,9 +1,10 @@
+import { D10Glyph, StatTiles } from '@/components/controls/new-ui/stat-tiles/stat-tiles';
 import { Feature, FeatureSkillChoice } from '@/models/feature';
 import { Hero, HeroEditTab } from '@/models/hero';
+import { HeroAbilityCard, characteristicGlyph } from '@/components/panels/new-ui/hero-sheet/ability-card';
 import { ReactNode, useState } from 'react';
 import { Ability } from '@/models/ability';
 import { AbilityData } from '@/data/ability-data';
-import { AbilityPanel } from '@/components/panels/elements/ability-panel/ability-panel';
 import { AbilityUsage } from '@/enums/ability-usage';
 import { Ancestry } from '@/models/ancestry';
 import { Button } from 'antd';
@@ -33,7 +34,6 @@ import { RollType } from '@/enums/roll-type';
 import { SkillList } from '@/enums/skill-list';
 import { Sourcebook } from '@/models/sourcebook';
 import { SourcebookLogic } from '@/logic/sourcebook-logic';
-import { StatTiles } from '@/components/controls/new-ui/stat-tiles/stat-tiles';
 import { SummoningInfo } from '@/models/summon';
 import { Title } from '@/models/title';
 import { Utils } from '@/utils/utils';
@@ -65,6 +65,8 @@ export interface HeroSheetSection {
 	label: string;
 	// A shorter name for the section rail, if the heading is long
 	navLabel?: string;
+	// No heading of its own: the first section on phones, whose name is already in the current-section bar
+	bare?: boolean;
 	content: ReactNode;
 }
 
@@ -150,6 +152,7 @@ export const HeroCharacteristics = (props: { ctx: HeroSheetContext, showHint: bo
 				<span><b>{HeroLogic.getStability(hero)}</b> Stability</span>
 			</div>
 			<StatTiles
+				signed={true}
 				hint={props.showHint ? 'Tap a characteristic to roll a test' : undefined}
 				tiles={
 					characteristics.map(ch => {
@@ -161,6 +164,7 @@ export const HeroCharacteristics = (props: { ctx: HeroSheetContext, showHint: bo
 						return {
 							key: ch,
 							label: ch,
+							glyph: characteristicGlyph(ch),
 							value: HeroLogic.getCharacteristic(hero, ch),
 							suffix: resistance ? `+${resistance}` : undefined,
 							extra: modifiers.length > 0 ? <RollModifierMarker modifier={modifiers[0]} multiple={modifiers.length > 1} /> : undefined,
@@ -170,6 +174,43 @@ export const HeroCharacteristics = (props: { ctx: HeroSheetContext, showHint: bo
 					})
 				}
 			/>
+		</div>
+	);
+};
+
+/**
+ * Desktop top bar: the five characteristics as tap-to-roll chips, glyph letter first (docs/new-ui/DESIGN.md → Hero sheet top bar).
+ * The word labels drop out when the bar shrinks.
+ */
+export const HeroCharacteristicChips = (props: { ctx: HeroSheetContext }) => {
+	const hero = props.ctx.hero;
+	return (
+		<div className='nu-hero-chips'>
+			{
+				characteristics.map(ch => {
+					const value = HeroLogic.getCharacteristic(hero, ch);
+					const modifiers = HeroLogic.getRollModifiers(hero)
+						.filter(f => f.data.rollType === RollType.Test)
+						.filter(f => f.data.characteristics.includes(ch))
+						.map(m => m.data.modifier);
+					return (
+						<button
+							key={ch}
+							type='button'
+							className='nu-hero-chip'
+							title={ch}
+							aria-label={`Roll ${ch} test, ${signed(value)}${modifiers.length > 0 ? `. Some ${ch} tests have a modifier` : ''}`}
+							onClick={() => props.ctx.onSelectCharacteristic(ch)}
+						>
+							<span className='nu-glyph nu-glyph--chip' aria-hidden='true'>{characteristicGlyph(ch)}</span>
+							<span className='nu-hero-chip-label'>{ch}</span>
+							<span className='nu-hero-chip-value'>{signed(value)}</span>
+							{modifiers.length > 0 ? <span className='nu-hero-chip-mod' aria-hidden='true'><RollModifierMarker modifier={modifiers[0]} multiple={modifiers.length > 1} /></span> : null}
+							<D10Glyph />
+						</button>
+					);
+				})
+			}
 		</div>
 	);
 };
@@ -212,9 +253,9 @@ const EquipmentSection = (props: { ctx: HeroSheetContext }) => {
 				damage.map(d => (
 					<Card key={d.type} title={`${d.type === 'melee' ? 'Melee' : 'Ranged'} damage bonus`}>
 						<div className='nu-sheet-numbers'>
-							<span><b>{signed(d.tier1)}</b> ≤11</span>
-							<span><b>{signed(d.tier2)}</b> 12–16</span>
-							<span><b>{signed(d.tier3)}</b> 17+</span>
+							<span><b>{signed(d.tier1)}</b> <span className='nu-glyph nu-kit-tier' role='img' aria-label='Tier 1, 11 or lower'>!</span></span>
+							<span><b>{signed(d.tier2)}</b> <span className='nu-glyph nu-kit-tier' role='img' aria-label='Tier 2, 12 to 16'>@</span></span>
+							<span><b>{signed(d.tier3)}</b> <span className='nu-glyph nu-kit-tier' role='img' aria-label='Tier 3, 17 or higher'>#</span></span>
 						</div>
 					</Card>
 				))
@@ -447,25 +488,17 @@ const AbilitiesSection = (props: { ctx: HeroSheetContext }) => {
 			{
 				groups.map(g => (
 					<div key={g.label} className='nu-ability-group'>
-						<div className='nu-sheet-subheading'>{g.label}</div>
-						<div className='nu-sheet-grid'>
+						<div className='nu-sheet-subheading nu-group-rule'>{g.label}</div>
+						<div className='nu-sheet-grid nu-abl-grid'>
 							{
 								g.abilities.map(a => (
-									<div
+									<HeroAbilityCard
 										key={a.id}
-										className='nu-sheet-card nu-ability-card'
-										role='button'
-										tabIndex={0}
-										aria-label={`${a.name}: show details`}
-										onClick={() => props.ctx.onSelectAbility(a)}
-										onKeyDown={e => {
-											if ((e.key === 'Enter') && (e.target === e.currentTarget)) {
-												props.ctx.onSelectAbility(a);
-											}
-										}}
-									>
-										<AbilityPanel ability={a} hero={hero} mode={PanelMode.Full} onRoll={() => props.ctx.onSelectAbility(a)} />
-									</div>
+										ability={a}
+										hero={hero}
+										onOpen={() => props.ctx.onSelectAbility(a)}
+										onRoll={() => props.ctx.onSelectAbility(a)}
+									/>
 								))
 							}
 						</div>
@@ -601,41 +634,35 @@ const NotesSection = (props: { ctx: HeroSheetContext }) => {
 };
 
 /**
- * The hero sheet's sections, in the printed sheet's order. Retinue and Other features only when the hero has them.
+ * The hero sheet's sections: the printed sheet's order on desktop, the table's order on phones (docs/new-ui/mockups).
+ * Retinue and Other features only when the hero has them.
  */
-export const getHeroSheetSections = (ctx: HeroSheetContext, includeCharacteristics: boolean): HeroSheetSection[] => {
+export const getHeroSheetSections = (ctx: HeroSheetContext, stacked: boolean): HeroSheetSection[] => {
 	const hero = ctx.hero;
-	const sections: HeroSheetSection[] = [];
 
-	if (includeCharacteristics) {
-		sections.push({ id: 'characteristics', label: 'Characteristics & resources', content: <HeroCharacteristics ctx={ctx} showHint={true} /> });
-	}
+	const characteristics: HeroSheetSection = { id: 'characteristics', label: 'Characteristics & resources', bare: true, content: <HeroCharacteristics ctx={ctx} showHint={true} /> };
+	const equipment: HeroSheetSection = { id: 'equipment', label: 'Equipment & kit', content: <EquipmentSection ctx={ctx} /> };
+	const heroClass: HeroSheetSection = { id: 'class', label: 'Class features', content: <ClassSection ctx={ctx} /> };
+	const culture: HeroSheetSection = { id: 'culture', label: 'Culture', content: <CultureSection ctx={ctx} /> };
+	const career: HeroSheetSection = { id: 'career', label: 'Career & complication', navLabel: 'Career', content: <CareerSection ctx={ctx} /> };
+	const skills: HeroSheetSection = { id: 'skills', label: 'Skills', content: <SkillsSection ctx={ctx} /> };
+	const ancestry: HeroSheetSection = { id: 'ancestry', label: 'Ancestry traits & perks', navLabel: 'Ancestry & perks', content: <AncestrySection ctx={ctx} /> };
+	const abilities: HeroSheetSection = { id: 'abilities', label: 'Abilities', content: <AbilitiesSection ctx={ctx} /> };
+	const titles: HeroSheetSection = { id: 'titles', label: 'Titles & treasures', content: <TitlesSection ctx={ctx} /> };
+	const projects: HeroSheetSection = { id: 'projects', label: 'Projects', content: <ProjectsSection ctx={ctx} /> };
+	const notes: HeroSheetSection = { id: 'notes', label: 'Notes', content: <NotesSection ctx={ctx} /> };
 
-	sections.push(
-		{ id: 'equipment', label: 'Equipment & kit', content: <EquipmentSection ctx={ctx} /> },
-		{ id: 'class', label: 'Class features', content: <ClassSection ctx={ctx} /> },
-		{ id: 'culture', label: 'Culture', content: <CultureSection ctx={ctx} /> },
-		{ id: 'career', label: 'Career & complication', navLabel: 'Career', content: <CareerSection ctx={ctx} /> },
-		{ id: 'skills', label: 'Skills', content: <SkillsSection ctx={ctx} /> },
-		{ id: 'ancestry', label: 'Ancestry traits & perks', navLabel: 'Ancestry & perks', content: <AncestrySection ctx={ctx} /> },
-		{ id: 'abilities', label: 'Abilities', content: <AbilitiesSection ctx={ctx} /> }
-	);
+	const retinueCount = HeroLogic.getCompanions(hero).length + HeroLogic.getFollowers(hero).length + HeroLogic.getRetainers(hero).length + HeroLogic.getSummons(hero).length + HeroLogic.getFixtures(hero).length;
+	const retinue: HeroSheetSection | null = retinueCount > 0 ? { id: 'retinue', label: 'Retinue', content: <RetinueSection ctx={ctx} /> } : null;
 
-	const retinue = HeroLogic.getCompanions(hero).length + HeroLogic.getFollowers(hero).length + HeroLogic.getRetainers(hero).length + HeroLogic.getSummons(hero).length + HeroLogic.getFixtures(hero).length;
-	if (retinue > 0) {
-		sections.push({ id: 'retinue', label: 'Retinue', content: <RetinueSection ctx={ctx} /> });
-	}
+	const hasOther = (getOtherFeatures(hero).length > 0) || (HeroLogic.getConditionalFeatures(hero).length > 0) || HeroLogic.hasSelectableKitDamageBonuses(hero);
+	const other: HeroSheetSection | null = hasOther ? { id: 'other', label: 'Other features', content: <OtherSection ctx={ctx} /> } : null;
 
-	sections.push(
-		{ id: 'titles', label: 'Titles & treasures', content: <TitlesSection ctx={ctx} /> },
-		{ id: 'projects', label: 'Projects', content: <ProjectsSection ctx={ctx} /> }
-	);
+	const sections = stacked ?
+		// Phone and tablet: what's used at the table first
+		[ characteristics, skills, abilities, retinue, equipment, heroClass, ancestry, culture, career, titles, projects, other, notes ]
+		// Desktop: the printed sheet's order (characteristics are in the top bar)
+		: [ equipment, heroClass, culture, career, skills, ancestry, abilities, retinue, titles, projects, other, notes ];
 
-	if ((getOtherFeatures(hero).length > 0) || (HeroLogic.getConditionalFeatures(hero).length > 0) || HeroLogic.hasSelectableKitDamageBonuses(hero)) {
-		sections.push({ id: 'other', label: 'Other features', content: <OtherSection ctx={ctx} /> });
-	}
-
-	sections.push({ id: 'notes', label: 'Notes', content: <NotesSection ctx={ctx} /> });
-
-	return sections;
+	return sections.filter(s => s !== null);
 };
