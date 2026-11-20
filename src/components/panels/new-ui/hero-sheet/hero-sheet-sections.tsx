@@ -1,3 +1,4 @@
+import { Button, Tooltip } from 'antd';
 import { D10Glyph, StatTiles } from '@/components/controls/new-ui/stat-tiles/stat-tiles';
 import { Feature, FeatureSkillChoice } from '@/models/feature';
 import { Hero, HeroEditTab } from '@/models/hero';
@@ -7,7 +8,6 @@ import { Ability } from '@/models/ability';
 import { AbilityData } from '@/data/ability-data';
 import { AbilityUsage } from '@/enums/ability-usage';
 import { Ancestry } from '@/models/ancestry';
-import { Button } from 'antd';
 import { Career } from '@/models/career';
 import { Characteristic } from '@/enums/characteristic';
 import { ClassicSheetLogic } from '@/logic/classic-sheet/classic-sheet-logic';
@@ -30,6 +30,7 @@ import { PanelMode } from '@/enums/panel-mode';
 import { RetinuePanel } from '@/components/panels/hero/retinue/retinue-panel';
 import { RollModifierMarker } from '@/components/controls/roll-modifier-marker/roll-modifier-marker';
 import { RollType } from '@/enums/roll-type';
+import { RulesData } from '@/data/rules-data';
 import { SkillList } from '@/enums/skill-list';
 import { Sourcebook } from '@/models/sourcebook';
 import { SourcebookLogic } from '@/logic/sourcebook-logic';
@@ -176,6 +177,34 @@ export const HeroCharacteristics = (props: { ctx: HeroSheetContext, showHint: bo
 	);
 };
 
+// Hover text comes from the app's own reference material, never written here: the Movement rule for Speed and the
+// Disengage move action for Disengage. Size and Stability have no definition there, so they get none.
+const speedRule = RulesData.movement.content.split('\n').find(p => p.startsWith('Your hero starts with a speed')) ?? '';
+const disengageRule = AbilityData.disengage.sections.filter(s => s.type === 'text').map(s => s.text).join(' ');
+
+const ChipStat = (props: { value: ReactNode, label: string, rule?: string, source?: string }) => {
+	const stat = (
+		<span className='nu-hero-chip-stat' tabIndex={props.rule ? 0 : undefined}>
+			<b>{props.value}</b> {props.label}
+		</span>
+	);
+	if (!props.rule) {
+		return stat;
+	}
+	return (
+		<Tooltip
+			title={
+				<div className='nu-rule-tip'>
+					<Markdown text={props.rule} />
+					<div className='nu-rule-tip-source'>{props.source}</div>
+				</div>
+			}
+		>
+			{stat}
+		</Tooltip>
+	);
+};
+
 /**
  * Desktop top bar: the five characteristics as tap-to-roll chips, glyph letter first (docs/new-ui/DESIGN.md → Hero sheet top bar),
  * then Size, Speed, Disengage and Stability as read-outs.
@@ -209,10 +238,10 @@ export const HeroCharacteristicChips = (props: { ctx: HeroSheetContext }) => {
 					);
 				})
 			}
-			<span className='nu-hero-chip-stat'><b>{FormatLogic.getSize(HeroLogic.getSize(hero))}</b> Size</span>
-			<span className='nu-hero-chip-stat'><b>{FormatLogic.getSpeed(HeroLogic.getSpeed(hero))}</b> Speed</span>
-			<span className='nu-hero-chip-stat'><b>{HeroLogic.getDisengage(hero)}</b> Disengage</span>
-			<span className='nu-hero-chip-stat'><b>{HeroLogic.getStability(hero)}</b> Stability</span>
+			<ChipStat value={FormatLogic.getSize(HeroLogic.getSize(hero))} label='Size' />
+			<ChipStat value={FormatLogic.getSpeed(HeroLogic.getSpeed(hero))} label='Speed' rule={speedRule} source='Movement' />
+			<ChipStat value={HeroLogic.getDisengage(hero)} label='Disengage' rule={disengageRule} source='Disengage move action' />
+			<ChipStat value={HeroLogic.getStability(hero)} label='Stability' />
 		</div>
 	);
 };
