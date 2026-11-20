@@ -260,7 +260,7 @@ export const HeroViewPage = (props: Props) => {
 						: otherActions
 				}
 				leading={<HeroToken hero={hero} size={isSmall ? 48 : 64} />}
-				details={<HeroIdentityLine hero={hero} showStats={useSheet && !stacked} onSelectAncestry={props.showAncestry} onSelectClass={props.showClass} onSelectCareer={props.showCareer} />}
+				details={<HeroIdentityLine hero={hero} onSelectAncestry={props.showAncestry} onSelectClass={props.showClass} onSelectCareer={props.showCareer} />}
 			/>
 			:
 			<AppHeader subheader='Hero'>

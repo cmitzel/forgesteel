@@ -12,8 +12,6 @@ interface Props {
 	onSelectAncestry: (ancestry: Ancestry) => void;
 	onSelectClass: (heroClass: HeroClass) => void;
 	onSelectCareer: (career: Career) => void;
-	// Desktop hero sheet: Disengage follows, muted
-	showStats?: boolean;
 }
 
 const Link = (props: { label: string, onClick: () => void, children: string }) => (
@@ -40,13 +38,6 @@ export const HeroIdentityLine = (props: Props) => {
 		parts.push(<Link key='career' label='Career' onClick={() => props.onSelectCareer(hero.career!)}>{hero.career.name}</Link>);
 	}
 	parts.push(<span key='level'>Level {hero.class?.level ?? 1}</span>);
-
-	if (props.showStats) {
-		// Size, Speed and Stability sit with the characteristic chips
-		[
-			`Disengage ${HeroLogic.getDisengage(hero)}`
-		].forEach(stat => parts.push(<span key={stat} className='nu-identity-stat'>{stat}</span>));
-	}
 
 	return (
 		<div className='nu-identity-line'>
