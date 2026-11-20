@@ -178,7 +178,7 @@ export const HeroCharacteristics = (props: { ctx: HeroSheetContext, showHint: bo
 
 /**
  * Desktop top bar: the five characteristics as tap-to-roll chips, glyph letter first (docs/new-ui/DESIGN.md → Hero sheet top bar),
- * then Speed and Stability as read-outs.
+ * then Size, Speed and Stability as read-outs.
  */
 export const HeroCharacteristicChips = (props: { ctx: HeroSheetContext }) => {
 	const hero = props.ctx.hero;
@@ -209,6 +209,7 @@ export const HeroCharacteristicChips = (props: { ctx: HeroSheetContext }) => {
 					);
 				})
 			}
+			<span className='nu-hero-chip-stat'><b>{FormatLogic.getSize(HeroLogic.getSize(hero))}</b> Size</span>
 			<span className='nu-hero-chip-stat'><b>{FormatLogic.getSpeed(HeroLogic.getSpeed(hero))}</b> Speed</span>
 			<span className='nu-hero-chip-stat'><b>{HeroLogic.getStability(hero)}</b> Stability</span>
 		</div>

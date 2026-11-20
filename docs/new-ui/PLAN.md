@@ -113,7 +113,7 @@ The hero view is **one scrolling page that reads like the printed Forge Steel ch
   - The Conditions sheet also offers **Until removed** as an end type, and a **+ Custom condition** row.
 
 - **Top bar and book touches (second mockup round; DESIGN.md → "Hero sheet top bar", "Book touches"):**
-  - [x] Desktop: the header joins the pinned bar as a two-row ledger (portrait, name, identity line ending Size · Disengage, Edit / Export / ⋯; then the six vitals as divided cells, Surges before Conditions; then five characteristic chips with glyph letters, with Speed and Stability beside them).
+  - [x] Desktop: the header joins the pinned bar as a two-row ledger (portrait, name, identity line ending with Disengage, Edit / Export / ⋯; then the six vitals as divided cells, Surges before Conditions; then five characteristic chips with glyph letters, with Size, Speed and Stability beside them).
   - Dropped: the shrink-to-one-line on scroll. Built and tried, but it felt jarring in use, so the bar stays full height (decided 2026-11-20).
   - [x] Phone and tablet: the vitals scroll away with the header; only the current-section bar is pinned. Sections in the table's order (characteristics, skills, abilities, then the rest). The first section has no heading of its own (the bar names it).
   - [x] Glyph letters on characteristic tiles and chips; tier glyphs on kit damage bonuses.
