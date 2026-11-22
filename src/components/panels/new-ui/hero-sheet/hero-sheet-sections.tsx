@@ -3,7 +3,7 @@ import { D10Glyph, StatTiles } from '@/components/controls/new-ui/stat-tiles/sta
 import { Feature, FeatureSkillChoice } from '@/models/feature';
 import { Hero, HeroEditTab } from '@/models/hero';
 import { HeroAbilityCard, characteristicGlyph } from '@/components/panels/new-ui/hero-sheet/ability-card';
-import { ReactNode, useState } from 'react';
+import { ReactNode, useLayoutEffect, useRef, useState } from 'react';
 import { Ability } from '@/models/ability';
 import { AbilityData } from '@/data/ability-data';
 import { AbilityUsage } from '@/enums/ability-usage';
@@ -211,8 +211,31 @@ const ChipStat = (props: { value: ReactNode, label: string, rule?: string, sourc
  */
 export const HeroCharacteristicChips = (props: { ctx: HeroSheetContext }) => {
 	const hero = props.ctx.hero;
+
+	// When the full row doesn't fit, the chips drop their labels to just the glyph
+	const ref = useRef<HTMLDivElement>(null);
+	const fullWidth = useRef(0);
+	const [ compact, setCompact ] = useState(false);
+	useLayoutEffect(() => {
+		const el = ref.current;
+		if (!el) {
+			return;
+		}
+		const check = () => {
+			if (!el.classList.contains('nu-hero-chips--compact')) {
+				fullWidth.current = el.scrollWidth;
+			}
+			setCompact(fullWidth.current > el.clientWidth);
+		};
+		check();
+		const observer = new ResizeObserver(check);
+		observer.observe(el);
+		document.fonts?.ready.then(check);
+		return () => observer.disconnect();
+	}, [ hero ]);
+
 	return (
-		<div className='nu-hero-chips'>
+		<div ref={ref} className={compact ? 'nu-hero-chips nu-hero-chips--compact' : 'nu-hero-chips'}>
 			{
 				characteristics.map(ch => {
 					const value = HeroLogic.getCharacteristic(hero, ch);

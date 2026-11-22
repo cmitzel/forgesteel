@@ -1292,6 +1292,7 @@ html[data-ui='new'] {
 			display: flex;
 			flex: 1 1 100%;
 			gap: var(--nu-space-2);
+			min-width: 0;
 			margin: 14px 12px 0;
 		}
 
@@ -1332,6 +1333,16 @@ html[data-ui='new'] {
 			width: 13px;
 			height: 13px;
 			color: var(--nu-rust);
+		}
+	}
+
+	.nu-hero-chips--compact {
+		.nu-hero-chip {
+			padding: 0 10px;
+		}
+
+		.nu-hero-chip-label {
+			display: none;
 		}
 	}
 
