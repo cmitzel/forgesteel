@@ -1272,11 +1272,17 @@ html[data-ui='new'] {
 			text-transform: none;
 		}
 
+		// Bar on the left, running into the number; the number stands in for the max label
 		.nu-vbox .nu-stamina-bar {
+			order: -1;
 			flex: 1 1 auto;
 			align-self: center;
 			min-width: 60px;
-			margin: 0 0 0 12px;
+			margin: 0 14px 0 0;
+		}
+
+		.nu-vbox .nu-stamina-bar-labels > span:last-child {
+			display: none;
 		}
 
 		.nu-vbox .nu-stamina-bar-track {
