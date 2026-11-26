@@ -91,9 +91,15 @@ html[data-ui='new'] {
 		white-space: nowrap;
 	}
 
+	// The total stays plain text; only the current value takes a state colour
 	.nu-vbox-max {
+		color: var(--fs-text);
 		font-size: 16px;
 		opacity: 0.6;
+	}
+
+	.nu-vbox-none {
+		color: var(--nu-ink-muted);
 	}
 
 	.nu-vbox-resource {
@@ -138,11 +144,8 @@ html[data-ui='new'] {
 		}
 	}
 
-	// Stamina by colour: white full, green healthy, orange winded, red dying, faded dead
-	.nu-stamina--full {
-		color: var(--fs-text);
-	}
-
+	// Stamina by colour: green full or healthy, orange winded, red dying, faded dead
+	.nu-stamina--full,
 	.nu-stamina--healthy {
 		color: var(--nu-success);
 	}
@@ -184,18 +187,20 @@ html[data-ui='new'] {
 		height: 100%;
 		background: var(--fs-text);
 		transition: width 160ms ease;
+	}
 
-		.nu-stamina--healthy & {
-			background: var(--nu-success);
-		}
+	// Not `.nu-stamina--x &`: under html[data-ui] that puts the state class above <html> and never matches
+	.nu-stamina--full .nu-stamina-bar-fill,
+	.nu-stamina--healthy .nu-stamina-bar-fill {
+		background: var(--nu-success);
+	}
 
-		.nu-stamina--winded & {
-			background: var(--nu-ability-move);
-		}
+	.nu-stamina--winded .nu-stamina-bar-fill {
+		background: var(--nu-ability-move);
+	}
 
-		.nu-stamina--dying & {
-			background: var(--nu-danger);
-		}
+	.nu-stamina--dying .nu-stamina-bar-fill {
+		background: var(--nu-danger);
 	}
 
 	.nu-stamina-bar-tick {
@@ -599,6 +604,50 @@ html[data-ui='new'] {
 		scroll-margin-top: calc(var(--nu-pinned-h) + var(--nu-space-2));
 	}
 
+	// Heading, its rule, then any edit buttons at the end of the rule
+	.nu-hero-section-head {
+		display: flex;
+		align-items: center;
+		gap: var(--nu-space-2);
+		margin: 0 0 var(--nu-space-3);
+
+		.nu-hero-section-heading {
+			flex: 1 1 auto;
+			min-width: 0;
+			margin: 0;
+		}
+	}
+
+	.nu-hero-section-edit {
+		appearance: none;
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		gap: 6px;
+		min-height: 32px;
+		margin: 0;
+		padding: 0 12px;
+		border: 1px solid var(--nu-control-border);
+		border-radius: var(--nu-radius-sm);
+		background: transparent;
+		color: var(--nu-gold-text);
+		font-family: var(--nu-font-chapter);
+		font-size: 12px;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		cursor: pointer;
+
+		&:hover {
+			background: var(--fs-hover-fill);
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--nu-focus);
+			outline-offset: 2px;
+		}
+	}
+
 	.nu-hero-section-heading {
 		display: flex;
 		align-items: center;
@@ -640,11 +689,12 @@ html[data-ui='new'] {
 		}
 	}
 
+	// Cards: masonry runs (SheetGrid, Ant Masonry), with any wide card between them
 	.nu-sheet-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+		display: flex;
+		flex-direction: column;
 		gap: var(--nu-space-2);
-		align-items: start;
+		min-width: 0;
 	}
 
 	.nu-sheet-card {
@@ -654,10 +704,6 @@ html[data-ui='new'] {
 		border: 1px solid var(--nu-hairline);
 		border-radius: var(--nu-radius-sm);
 		background: var(--fs-surface);
-	}
-
-	.nu-sheet-card--wide {
-		grid-column: 1 / -1;
 	}
 
 	.nu-sheet-card-title {
@@ -1050,7 +1096,46 @@ html[data-ui='new'] {
 		tbody th {
 			font-weight: 600;
 			text-align: left;
+
+			.nu-condition-icon {
+				width: 20px;
+				height: 20px;
+				margin-right: 8px;
+				color: var(--nu-ink-muted);
+				vertical-align: -4px;
+			}
 		}
+	}
+
+	.nu-condition-row--active th .nu-condition-icon {
+		color: var(--nu-rust);
+	}
+
+	// The conditions section: the table wider than the immunities card beside it
+	.nu-conditions-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+		align-items: start;
+
+		.nu-custom-condition .nu-condition-icon {
+			width: 18px;
+			height: 18px;
+			color: var(--nu-rust);
+		}
+
+		.nu-custom-condition-add,
+		.nu-vsheet-note {
+			margin-top: var(--nu-space-2);
+		}
+
+		.nu-conditions-rules {
+			align-self: flex-start;
+			padding-left: 0;
+		}
+	}
+
+	.nu-hero-sheet--stacked .nu-conditions-grid {
+		grid-template-columns: minmax(0, 1fr);
 	}
 
 	.nu-condition-row--active th {
@@ -1133,55 +1218,58 @@ html[data-ui='new'] {
 
 	// #region Desktop top bar
 
+	// The hero page header, restyled as the top bar's first row. Used by the sheet's top bar and, on its own, by the Classic view, so both match
+	.nu-hero-bar-header {
+		.nu-page-toolbar {
+			padding: 20px var(--nu-space-8, 32px) 14px;
+			background: transparent;
+			border-bottom: 0;
+		}
+
+		.nu-page-toolbar-row {
+			flex-wrap: nowrap;
+			min-height: 0;
+		}
+
+		.nu-page-toolbar-eyebrow {
+			display: none;
+		}
+
+		.nu-page-toolbar-title {
+			margin: 0;
+			font-size: 32px;
+		}
+
+		.nu-page-toolbar-details {
+			max-height: 24px;
+			margin-top: 6px;
+			overflow: hidden;
+			opacity: 1;
+		}
+
+		.nu-identity-line {
+			flex-wrap: nowrap;
+			font-size: 12px;
+			letter-spacing: 0.16em;
+		}
+
+		.nu-page-toolbar-actions {
+			flex-wrap: nowrap;
+		}
+	}
+
+	// The Classic view's header: the same row, on the top bar's background, with its gold rule
+	.nu-hero-bar-header--standalone {
+		background: var(--fs-canvas);
+		border-bottom: 2px solid var(--nu-gold);
+	}
+
 	.nu-hero-sheet--wide {
 
 		.nu-hero-pinned {
 			gap: 0;
 			padding: 0;
 			background: var(--fs-canvas);
-		}
-
-		// The page header, restyled as the bar's first row
-		.nu-hero-bar-header {
-			.nu-page-toolbar {
-				padding: 20px var(--nu-space-8, 32px) 14px;
-				background: transparent;
-				border-bottom: 0;
-			}
-
-			.nu-page-toolbar-row {
-				flex-wrap: nowrap;
-				min-height: 0;
-			}
-
-			.nu-page-toolbar-eyebrow {
-				display: none;
-			}
-
-			.nu-page-toolbar-title {
-				margin: 0;
-				font-size: 32px;
-			}
-
-			.nu-page-toolbar-details {
-				max-height: 24px;
-				margin-top: 6px;
-				overflow: hidden;
-				opacity: 1;
-			}
-
-			.nu-identity-line {
-				flex-wrap: nowrap;
-				font-size: 12px;
-				letter-spacing: 0.16em;
-			}
-
-			.nu-page-toolbar-actions {
-				flex-wrap: nowrap;
-			}
-
-			.nu-page-toolbar-actions .ant-btn {
-			}
 		}
 
 		// Vitals and characteristic chips: two rows, then one line when shrunk
@@ -1236,17 +1324,9 @@ html[data-ui='new'] {
 			flex-grow: 1.5;
 		}
 
-		// The book's order on desktop: surges before conditions
-		.nu-vbox--surges {
+		// Desktop order: victories and XP last
+		.nu-vbox--victories {
 			order: 1;
-		}
-
-		.nu-vbox--conditions {
-			order: 2;
-		}
-
-		.nu-vbox--conditions.nu-vbox--alert .nu-vbox-value {
-			color: var(--nu-rust);
 		}
 
 		.nu-vbox-caption {
@@ -1272,17 +1352,15 @@ html[data-ui='new'] {
 			text-transform: none;
 		}
 
-		// Bar on the left, running into the number; the number stands in for the max label
-		.nu-vbox .nu-stamina-bar {
-			order: -1;
-			flex: 1 1 auto;
-			align-self: center;
-			min-width: 60px;
-			margin: 0 14px 0 0;
+		// The number, then the bar under it at full width
+		.nu-vbox--stamina .nu-vbox-value {
+			flex-wrap: wrap;
 		}
 
-		.nu-vbox .nu-stamina-bar-labels > span:last-child {
-			display: none;
+		.nu-vbox .nu-stamina-bar {
+			flex: 1 1 100%;
+			min-width: 60px;
+			margin: 6px 0 0;
 		}
 
 		.nu-vbox .nu-stamina-bar-track {
@@ -1515,6 +1593,49 @@ html[data-ui='new'] {
 		}
 	}
 
+	// An ability group's heading, with its "Standard" switch at the right
+	.nu-ability-group-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--nu-space-3);
+	}
+
+	.nu-standard-switch {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		color: var(--nu-ink-muted);
+		font-size: 11px;
+		letter-spacing: 0.14em;
+		cursor: pointer;
+	}
+
+	.nu-ability-group-empty {
+		margin: 0;
+		color: var(--nu-ink-muted);
+		font-size: 14px;
+		font-style: italic;
+	}
+
+	// Standard abilities ease in when their group's switch is turned on
+	.nu-abl--standard {
+		animation: nu-standard-in 280ms ease-out both;
+	}
+
+	@keyframes nu-standard-in {
+		from {
+			opacity: 0;
+			transform: translateY(8px) scale(0.98);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.nu-abl--standard {
+			animation: none;
+		}
+	}
+
 	.nu-group-rule {
 		padding-bottom: 4px;
 		background-image: linear-gradient(to right, transparent, color-mix(in srgb, var(--nu-gold) 65%, transparent) 10%, color-mix(in srgb, var(--nu-gold) 65%, transparent) 90%, transparent);
@@ -1526,11 +1647,6 @@ html[data-ui='new'] {
 	// #endregion
 
 	// #region Book-style ability cards
-
-	.nu-abl-grid {
-		grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-		align-items: start;
-	}
 
 	.nu-abl {
 		--nu-abl-colour: var(--nu-ink-muted);
@@ -1635,6 +1751,14 @@ html[data-ui='new'] {
 		border-left: 3px solid var(--nu-rust);
 		background: var(--nu-selected-wash);
 		font-size: 14px;
+
+		.nu-condition-icon {
+			width: 18px;
+			height: 18px;
+			margin-right: 6px;
+			color: var(--nu-rust);
+			vertical-align: -4px;
+		}
 	}
 
 	.nu-abl-kw,
@@ -1822,5 +1946,40 @@ html[data-ui='new'] {
 		opacity: 0.7;
 		font-size: 12px;
 		font-style: italic;
+	}
+}
+
+// Sticky headings: a section's heading stays under the pinned block while its section scrolls past,
+// and an ability group's heading (Main actions, Maneuvers…) stays under that. Each is pushed off
+// when its section or group ends, since sticky stays inside its parent.
+html[data-ui='new'] {
+	.nu-hero-sheet {
+		--nu-section-head-h: 52px;
+	}
+
+	.nu-hero-sheet--wide .nu-hero-section-head {
+		position: sticky;
+		top: var(--nu-pinned-h);
+		z-index: 20;
+		// A fixed height, with its spacing inside, so the group heading below can sit flush against it
+		box-sizing: border-box;
+		height: var(--nu-section-head-h);
+		margin-bottom: 0;
+		padding-bottom: var(--nu-space-2);
+		background: var(--fs-canvas);
+	}
+
+	// Phone and tablet: the current-section bar already names the section, so only group headings stick
+	.nu-ability-group-head {
+		position: sticky;
+		top: var(--nu-pinned-h);
+		z-index: 19;
+		margin-top: 0;
+		padding-top: var(--nu-space-2);
+		background-color: var(--fs-canvas);
+	}
+
+	.nu-hero-sheet--wide .nu-ability-group-head {
+		top: calc(var(--nu-pinned-h) + var(--nu-section-head-h));
 	}
 }

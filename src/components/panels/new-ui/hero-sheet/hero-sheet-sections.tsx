@@ -1,9 +1,11 @@
-import { Button, Tooltip } from 'antd';
+import { Button, Masonry, Switch, Tooltip } from 'antd';
+import { Children, Fragment, ReactElement, ReactNode, isValidElement, useLayoutEffect, useRef, useState } from 'react';
 import { D10Glyph, StatTiles } from '@/components/controls/new-ui/stat-tiles/stat-tiles';
 import { Feature, FeatureSkillChoice } from '@/models/feature';
 import { Hero, HeroEditTab } from '@/models/hero';
 import { HeroAbilityCard, characteristicGlyph } from '@/components/panels/new-ui/hero-sheet/ability-card';
-import { ReactNode, useLayoutEffect, useRef, useState } from 'react';
+import { HeroConditionDefences, HeroConditionsTable } from '@/components/panels/new-ui/hero-sheet/hero-conditions';
+import { useDataManager, useOptions } from '@/contexts/data-context';
 import { Ability } from '@/models/ability';
 import { AbilityData } from '@/data/ability-data';
 import { AbilityUsage } from '@/enums/ability-usage';
@@ -31,12 +33,13 @@ import { RetinuePanel } from '@/components/panels/hero/retinue/retinue-panel';
 import { RollModifierMarker } from '@/components/controls/roll-modifier-marker/roll-modifier-marker';
 import { RollType } from '@/enums/roll-type';
 import { RulesData } from '@/data/rules-data';
+import { RulesPage } from '@/enums/rules-page';
 import { SkillList } from '@/enums/skill-list';
 import { Sourcebook } from '@/models/sourcebook';
 import { SourcebookLogic } from '@/logic/sourcebook-logic';
 import { SummoningInfo } from '@/models/summon';
 import { Title } from '@/models/title';
-import { useOptions } from '@/contexts/data-context';
+import { Utils } from '@/utils/utils';
 
 export interface HeroSheetContext {
 	hero: Hero;
@@ -44,6 +47,7 @@ export interface HeroSheetContext {
 	onChangeHero: (hero: Hero) => void;
 	onEditHero: (tab: HeroEditTab) => void;
 	onShowState: (type: HeroModalType) => void;
+	onShowReference: (page: RulesPage) => void;
 	onSelectAncestry: (ancestry: Ancestry) => void;
 	onSelectCulture: (culture: Culture) => void;
 	onSelectCareer: (career: Career) => void;
@@ -66,6 +70,8 @@ export interface HeroSheetSection {
 	navLabel?: string;
 	// No heading of its own: the first section on phones, whose name is already in the current-section bar
 	bare?: boolean;
+	// Buttons at the end of the heading, opening wherever this section is edited
+	edits?: { label: string, onClick: () => void }[];
 	content: ReactNode;
 }
 
@@ -119,7 +125,9 @@ const Empty = (props: { text: string, action?: string, onAction?: () => void }) 
 	</div>
 );
 
-const FeatureCards = (props: { ctx: HeroSheetContext, features: SourcedFeature[] }) => (
+type FeatureCardsProps = { ctx: HeroSheetContext, features: SourcedFeature[] };
+
+const FeatureCards = (props: FeatureCardsProps) => (
 	<>
 		{
 			props.features.map(f => (
@@ -130,6 +138,76 @@ const FeatureCards = (props: { ctx: HeroSheetContext, features: SourcedFeature[]
 		}
 	</>
 );
+
+// Card columns: as many ~340px columns as fit (abilities ~300px), like the old auto-fill grid
+const GRID_GAP = 8;
+
+/**
+ * Cards laid out as a masonry (Ant Design's Masonry): columns as wide as fit, each card dropping into the
+ * shortest column, so tall and short cards pack without the gaps a strict grid leaves.
+ * Feature card lists are flattened into single cards; a wide card breaks the masonry and spans the full width.
+ */
+const SheetGrid = (props: { children: ReactNode, minWidth?: number, className?: string }) => {
+	const ref = useRef<HTMLDivElement>(null);
+	const [ width, setWidth ] = useState<number>(0);
+	useLayoutEffect(() => {
+		const el = ref.current;
+		if (!el) {
+			return;
+		}
+		setWidth(el.clientWidth);
+		const observer = new ResizeObserver(() => setWidth(el.clientWidth));
+		observer.observe(el);
+		return () => observer.disconnect();
+	}, []);
+
+	const min = props.minWidth ?? 340;
+	const columns = width > 0 ? Math.max(1, Math.floor((width + GRID_GAP) / (Math.min(min, width) + GRID_GAP))) : 1;
+
+	// Flatten arrays, fragments and <FeatureCards> into a list of cards
+	const flatten = (node: ReactNode): ReactElement[] => Children.toArray(node).flatMap(child => {
+		if (!isValidElement(child)) {
+			return [];
+		}
+		if (child.type === Fragment) {
+			return flatten((child.props as { children?: ReactNode }).children);
+		}
+		if (child.type === FeatureCards) {
+			return flatten(FeatureCards(child.props as FeatureCardsProps));
+		}
+		return [ child ];
+	});
+
+	// Runs of ordinary cards become masonries; a wide card sits between them on its own
+	const runs: { wide: boolean, cards: ReactElement[] }[] = [];
+	flatten(props.children).forEach(card => {
+		const wide = !!(card.props as { wide?: boolean }).wide;
+		const last = runs[runs.length - 1];
+		if (!wide && last && !last.wide) {
+			last.cards.push(card);
+		} else {
+			runs.push({ wide: wide, cards: [ card ] });
+		}
+	});
+
+	return (
+		<div ref={ref} className={[ 'nu-sheet-grid', props.className ?? '' ].filter(c => c).join(' ')}>
+			{
+				runs.map((run, n) => (
+					run.wide ?
+						<div key={n} className='nu-sheet-grid-wide'>{run.cards}</div>
+						:
+						<Masonry
+							key={n}
+							columns={columns}
+							gutter={GRID_GAP}
+							items={run.cards.map((card, i) => ({ key: card.key ?? i, data: null, children: card }))}
+						/>
+				))
+			}
+		</div>
+	);
+};
 
 const signed = (n: number) => n < 0 ? `−${Math.abs(n)}` : `+${n}`;
 
@@ -269,6 +347,18 @@ export const HeroCharacteristicChips = (props: { ctx: HeroSheetContext }) => {
 	);
 };
 
+// The printed sheet's Conditions panel: the table, then immunities and weaknesses beside it
+const ConditionsSection = (props: { ctx: HeroSheetContext }) => (
+	<div className='nu-sheet-grid nu-conditions-grid'>
+		<Card title='Conditions'>
+			<HeroConditionsTable hero={props.ctx.hero} onChangeHero={props.ctx.onChangeHero} />
+		</Card>
+		<Card title='Immunities & weaknesses'>
+			<HeroConditionDefences hero={props.ctx.hero} sourcebooks={props.ctx.sourcebooks} onShowReference={props.ctx.onShowReference} />
+		</Card>
+	</div>
+);
+
 const EquipmentSection = (props: { ctx: HeroSheetContext }) => {
 	const hero = props.ctx.hero;
 	const kits = HeroLogic.getKits(hero);
@@ -291,7 +381,7 @@ const EquipmentSection = (props: { ctx: HeroSheetContext }) => {
 	const armor = Collections.distinct(kits.flatMap(k => k.armor), a => a);
 
 	return (
-		<div className='nu-sheet-grid'>
+		<SheetGrid>
 			<Card title={kits.length > 1 ? 'Kits' : 'Kit'}>
 				<div className='nu-sheet-card-name'>
 					{kits.map((k, n) => <span key={k.id}>{n > 0 ? ' & ' : ''}<Link onClick={() => props.ctx.onSelectKit(k)}>{k.name}</Link></span>)}
@@ -315,7 +405,7 @@ const EquipmentSection = (props: { ctx: HeroSheetContext }) => {
 				))
 			}
 			<FeatureCards ctx={props.ctx} features={kitFeatures} />
-		</div>
+		</SheetGrid>
 	);
 };
 
@@ -332,7 +422,7 @@ const ClassSection = (props: { ctx: HeroSheetContext }) => {
 	const resources = HeroLogic.getHeroicResources(hero);
 
 	return (
-		<div className='nu-sheet-grid'>
+		<SheetGrid>
 			{
 				resources.map(r => (
 					<Card key={r.id} title={`${r.type === 'heroic' ? 'Heroic resource' : 'Resource'} · ${r.name}`}>
@@ -354,7 +444,7 @@ const ClassSection = (props: { ctx: HeroSheetContext }) => {
 				))
 			}
 			<FeatureCards ctx={props.ctx} features={features} />
-		</div>
+		</SheetGrid>
 	);
 };
 
@@ -372,7 +462,7 @@ const CultureSection = (props: { ctx: HeroSheetContext }) => {
 	const languages = HeroLogic.getLanguages(hero, props.ctx.sourcebooks).map(l => l.name);
 
 	return (
-		<div className='nu-sheet-grid'>
+		<SheetGrid>
 			<Card title='Culture'>
 				<div className='nu-sheet-card-name'><Link onClick={() => props.ctx.onSelectCulture(culture)}>{culture.name}</Link></div>
 				{culture.language.data.selected.length > 0 ? <div className='nu-sheet-card-sub'>Language: {culture.language.data.selected.join(', ')}</div> : null}
@@ -389,7 +479,7 @@ const CultureSection = (props: { ctx: HeroSheetContext }) => {
 				<div className='nu-sheet-card-sub'>{languages.length > 0 ? languages.join(', ') : 'None'}</div>
 			</Card>
 			<FeatureCards ctx={props.ctx} features={cardFeatures(features)} />
-		</div>
+		</SheetGrid>
 	);
 };
 
@@ -403,7 +493,7 @@ const CareerSection = (props: { ctx: HeroSheetContext }) => {
 	const complicationFeatures = complication ? FeatureLogic.getFeaturesFromComplication(complication, level, hero.state.tutorialMode) : [];
 
 	return (
-		<div className='nu-sheet-grid'>
+		<SheetGrid>
 			{
 				career ?
 					<Card title={<>Career · <Link onClick={() => props.ctx.onSelectCareer(career)}>{career.name}</Link></>}>
@@ -429,7 +519,7 @@ const CareerSection = (props: { ctx: HeroSheetContext }) => {
 					<Card><Empty text='No complication' action='Add one' onAction={() => props.ctx.onEditHero('complication')} /></Card>
 			}
 			<FeatureCards ctx={props.ctx} features={cardFeatures(complicationFeatures)} />
-		</div>
+		</SheetGrid>
 	);
 };
 
@@ -490,7 +580,7 @@ const AncestrySection = (props: { ctx: HeroSheetContext }) => {
 	const perks = HeroLogic.getPerks(hero);
 
 	return (
-		<div className='nu-sheet-grid'>
+		<SheetGrid>
 			{
 				ancestry ?
 					null
@@ -504,7 +594,7 @@ const AncestrySection = (props: { ctx: HeroSheetContext }) => {
 					</Card>
 				))
 			}
-		</div>
+		</SheetGrid>
 	);
 };
 
@@ -516,38 +606,75 @@ const usageGroups: { label: string, usages: AbilityUsage[] }[] = [
 	{ label: 'Other abilities', usages: [ AbilityUsage.Other, AbilityUsage.NoAction ] }
 ];
 
+const standardIDs = new Set(AbilityData.standardAbilities.map(a => a.id));
+
 const AbilitiesSection = (props: { ctx: HeroSheetContext }) => {
 	const hero = props.ctx.hero;
 	const options = useOptions();
+	const dataManager = useDataManager();
 	const abilities = HeroLogic.getAbilities(hero, props.ctx.sourcebooks, options.shownStandardAbilities).map(a => a.ability);
 	const freeStrikes = [ AbilityData.freeStrikeMelee, AbilityData.freeStrikeRanged ].map(a => HeroLogic.applyAbilityCustomization(hero, a));
-	// Signature abilities first, then by cost
-	const order = (a: Ability) => a.cost === 'signature' ? -1 : a.cost;
+	// Signature abilities first, then by cost; standard abilities after the hero's own
+	const order = (a: Ability) => (standardIDs.has(a.id) ? 1000 : 0) + (a.cost === 'signature' ? -1 : a.cost);
+
+	// Each group has its own switch for its standard abilities (Charge, Grab, Hide…), stored in the same
+	// app setting as Settings → Heroes → Show standard abilities
+	const standardFor = (usages: AbilityUsage[]) => AbilityData.standardAbilities.filter(a => usages.includes(a.type.usage)).map(a => a.id);
+	const isShown = (ids: string[]) => ids.length > 0 && ids.every(id => options.shownStandardAbilities.includes(id));
+	const setShown = (ids: string[], show: boolean) => {
+		const copy = Utils.copy(options);
+		const others = copy.shownStandardAbilities.filter(id => !ids.includes(id));
+		copy.shownStandardAbilities = show ? [ ...others, ...ids ] : others;
+		dataManager.saveOptions(copy);
+	};
 
 	const groups = [
-		...usageGroups.map(g => ({ label: g.label, abilities: abilities.filter(a => g.usages.includes(a.type.usage)).sort((a, b) => order(a) - order(b)) })),
-		{ label: 'Free strikes', abilities: freeStrikes }
-	].filter(g => g.abilities.length > 0);
+		...usageGroups.map(g => ({
+			label: g.label,
+			standard: standardFor(g.usages),
+			abilities: abilities.filter(a => g.usages.includes(a.type.usage)).sort((a, b) => order(a) - order(b))
+		})),
+		{ label: 'Free strikes', standard: [], abilities: freeStrikes }
+	].filter(g => (g.abilities.length > 0) || (g.standard.length > 0));
 
 	return (
 		<>
 			{
 				groups.map(g => (
 					<div key={g.label} className='nu-ability-group'>
-						<div className='nu-sheet-subheading nu-group-rule'>{g.label}</div>
-						<div className='nu-sheet-grid nu-abl-grid'>
+						<div className='nu-sheet-subheading nu-group-rule nu-ability-group-head'>
+							<span>{g.label}</span>
 							{
-								g.abilities.map(a => (
-									<HeroAbilityCard
-										key={a.id}
-										ability={a}
-										hero={hero}
-										onOpen={() => props.ctx.onSelectAbility(a)}
-										onRoll={() => props.ctx.onSelectAbility(a)}
-									/>
-								))
+								g.standard.length > 0 ?
+									<label className='nu-standard-switch'>
+										<span>Show standard {g.label.toLowerCase()}</span>
+										<Switch
+											size='small'
+											checked={isShown(g.standard)}
+											onChange={checked => setShown(g.standard, checked)}
+										/>
+									</label>
+									: null
 							}
 						</div>
+						{
+							g.abilities.length > 0 ?
+								<SheetGrid minWidth={300} className='nu-abl-grid'>
+									{
+										g.abilities.map(a => (
+											<HeroAbilityCard
+												key={a.id}
+												ability={a}
+												hero={hero}
+												className={standardIDs.has(a.id) ? 'nu-abl--standard' : undefined}
+												onOpen={() => props.ctx.onSelectAbility(a)}
+												onRoll={() => props.ctx.onSelectAbility(a)}
+											/>
+										))
+									}
+								</SheetGrid>
+								: <p className='nu-ability-group-empty'>Only standard {g.label.toLowerCase()}; switch them on to see them.</p>
+						}
 					</div>
 				))
 			}
@@ -561,7 +688,7 @@ const TitlesSection = (props: { ctx: HeroSheetContext }) => {
 	const items = hero.state.inventory;
 
 	return (
-		<div className='nu-sheet-grid'>
+		<SheetGrid>
 			{
 				titles.length > 0 ?
 					titles.map(t => (
@@ -580,7 +707,7 @@ const TitlesSection = (props: { ctx: HeroSheetContext }) => {
 					))
 					: <Card><Empty text='No trinkets, leveled treasures or consumables' action='Add item' onAction={() => props.ctx.onShowState(HeroModalType.Inventory)} /></Card>
 			}
-		</div>
+		</SheetGrid>
 	);
 };
 
@@ -591,7 +718,7 @@ const ProjectsSection = (props: { ctx: HeroSheetContext }) => {
 	return (
 		<>
 			<div className='nu-sheet-card-sub nu-sheet-gap'>{HeroLogic.getProjectPoints(hero)} project points</div>
-			<div className='nu-sheet-grid'>
+			<SheetGrid>
 				{
 					projects.length > 0 ?
 						projects.map(p => (
@@ -603,7 +730,7 @@ const ProjectsSection = (props: { ctx: HeroSheetContext }) => {
 						))
 						: <Card><Empty text='No downtime projects' action='Start a project' onAction={() => props.ctx.onShowState(HeroModalType.Projects)} /></Card>
 				}
-			</div>
+			</SheetGrid>
 		</>
 	);
 };
@@ -627,9 +754,9 @@ const OtherSection = (props: { ctx: HeroSheetContext }) => {
 	return (
 		<>
 			{conditional ? <Button className='nu-sheet-gap' onClick={() => props.ctx.onShowState(HeroModalType.Conditional)}>Conditional features</Button> : null}
-			<div className='nu-sheet-grid'>
+			<SheetGrid>
 				<FeatureCards ctx={props.ctx} features={getOtherFeatures(hero)} />
-			</div>
+			</SheetGrid>
 		</>
 	);
 };
@@ -663,7 +790,7 @@ const NotesSection = (props: { ctx: HeroSheetContext }) => {
 				modifiers.length > 0 ?
 					<>
 						<div className='nu-sheet-subheading'>Roll modifiers</div>
-						<div className='nu-sheet-grid'>
+						<SheetGrid>
 							{
 								modifiers.map(m => (
 									<Card key={m.id} title={m.name}>
@@ -671,7 +798,7 @@ const NotesSection = (props: { ctx: HeroSheetContext }) => {
 									</Card>
 								))
 							}
-						</div>
+						</SheetGrid>
 					</>
 					: null
 			}
@@ -686,16 +813,20 @@ const NotesSection = (props: { ctx: HeroSheetContext }) => {
 export const getHeroSheetSections = (ctx: HeroSheetContext, stacked: boolean): HeroSheetSection[] => {
 	const hero = ctx.hero;
 
+	const edit = (label: string, onClick: () => void) => [ { label: label, onClick: onClick } ];
+	const editTab = (tab: HeroEditTab) => edit('Edit', () => ctx.onEditHero(tab));
+
 	const characteristics: HeroSheetSection = { id: 'characteristics', label: 'Characteristics & resources', bare: true, content: <HeroCharacteristics ctx={ctx} showHint={true} /> };
-	const equipment: HeroSheetSection = { id: 'equipment', label: 'Equipment & kit', content: <EquipmentSection ctx={ctx} /> };
-	const heroClass: HeroSheetSection = { id: 'class', label: 'Class features', content: <ClassSection ctx={ctx} /> };
-	const culture: HeroSheetSection = { id: 'culture', label: 'Culture', content: <CultureSection ctx={ctx} /> };
-	const career: HeroSheetSection = { id: 'career', label: 'Career & complication', navLabel: 'Career', content: <CareerSection ctx={ctx} /> };
-	const skills: HeroSheetSection = { id: 'skills', label: 'Skills', content: <SkillsSection ctx={ctx} /> };
-	const ancestry: HeroSheetSection = { id: 'ancestry', label: 'Ancestry traits & perks', navLabel: 'Ancestry & perks', content: <AncestrySection ctx={ctx} /> };
-	const abilities: HeroSheetSection = { id: 'abilities', label: 'Abilities', content: <AbilitiesSection ctx={ctx} /> };
-	const titles: HeroSheetSection = { id: 'titles', label: 'Titles & treasures', content: <TitlesSection ctx={ctx} /> };
-	const projects: HeroSheetSection = { id: 'projects', label: 'Projects', content: <ProjectsSection ctx={ctx} /> };
+	const equipment: HeroSheetSection = { id: 'equipment', label: 'Equipment & kit', edits: editTab('class'), content: <EquipmentSection ctx={ctx} /> };
+	const conditions: HeroSheetSection = { id: 'conditions', label: 'Conditions', content: <ConditionsSection ctx={ctx} /> };
+	const heroClass: HeroSheetSection = { id: 'class', label: 'Class features', edits: editTab('class'), content: <ClassSection ctx={ctx} /> };
+	const culture: HeroSheetSection = { id: 'culture', label: 'Culture', edits: editTab('culture'), content: <CultureSection ctx={ctx} /> };
+	const career: HeroSheetSection = { id: 'career', label: 'Career & complication', navLabel: 'Career', edits: [ ...edit('Career', () => ctx.onEditHero('career')), ...edit('Complication', () => ctx.onEditHero('complication')) ], content: <CareerSection ctx={ctx} /> };
+	const skills: HeroSheetSection = { id: 'skills', label: 'Skills', edits: editTab('selections'), content: <SkillsSection ctx={ctx} /> };
+	const ancestry: HeroSheetSection = { id: 'ancestry', label: 'Ancestry traits & perks', navLabel: 'Ancestry & perks', edits: editTab('ancestry'), content: <AncestrySection ctx={ctx} /> };
+	const abilities: HeroSheetSection = { id: 'abilities', label: 'Abilities', edits: editTab('class'), content: <AbilitiesSection ctx={ctx} /> };
+	const titles: HeroSheetSection = { id: 'titles', label: 'Titles & treasures', edits: [ ...edit('Titles', () => ctx.onShowState(HeroModalType.Titles)), ...edit('Treasures', () => ctx.onShowState(HeroModalType.Inventory)) ], content: <TitlesSection ctx={ctx} /> };
+	const projects: HeroSheetSection = { id: 'projects', label: 'Projects', edits: edit('Edit', () => ctx.onShowState(HeroModalType.Projects)), content: <ProjectsSection ctx={ctx} /> };
 	const notes: HeroSheetSection = { id: 'notes', label: 'Notes', content: <NotesSection ctx={ctx} /> };
 
 	const retinueCount = HeroLogic.getCompanions(hero).length + HeroLogic.getFollowers(hero).length + HeroLogic.getRetainers(hero).length + HeroLogic.getSummons(hero).length + HeroLogic.getFixtures(hero).length;
@@ -706,9 +837,9 @@ export const getHeroSheetSections = (ctx: HeroSheetContext, stacked: boolean): H
 
 	const sections = stacked ?
 		// Phone and tablet: what's used at the table first
-		[ characteristics, skills, abilities, retinue, equipment, heroClass, ancestry, culture, career, titles, projects, other, notes ]
-		// Desktop: the printed sheet's order (characteristics are in the top bar)
-		: [ equipment, heroClass, culture, career, skills, ancestry, abilities, retinue, titles, projects, other, notes ];
+		[ characteristics, conditions, skills, abilities, retinue, equipment, heroClass, ancestry, culture, career, titles, projects, other, notes ]
+		// Desktop: the printed sheet's order (characteristics are in the top bar; conditions sit beside equipment on paper)
+		: [ equipment, conditions, heroClass, culture, career, skills, ancestry, abilities, retinue, titles, projects, other, notes ];
 
 	return sections.filter(s => s !== null);
 };

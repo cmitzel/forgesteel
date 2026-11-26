@@ -1,11 +1,10 @@
+import { EditOutlined, UnorderedListOutlined } from '@ant-design/icons';
 import { HeroCharacteristicChips, HeroSheetContext, getHeroSheetSections } from '@/components/panels/new-ui/hero-sheet/hero-sheet-sections';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { FindBar } from '@/components/panels/new-ui/hero-sheet/find-bar';
 import { HeroVitals } from '@/components/panels/new-ui/hero-sheet/hero-vitals';
 import { Modal } from '@/components/modals/modal/modal';
-import { RulesPage } from '@/enums/rules-page';
 import { Sheet } from '@/components/controls/new-ui/sheet/sheet';
-import { UnorderedListOutlined } from '@ant-design/icons';
 import { useLayout } from '@/hooks/use-layout';
 
 import './hero-sheet.scss';
@@ -17,7 +16,6 @@ export interface HeroSheetMenuAction {
 }
 
 interface Props extends HeroSheetContext {
-	onShowReference: (page: RulesPage) => void;
 	// Phone and tablet: the header's ⋯ menu opens Find on page
 	findOpen: boolean;
 	onCloseFind: () => void;
@@ -252,10 +250,25 @@ export const HeroSheet = (props: Props) => {
 									s.bare ?
 										null
 										: (
-											<h2 id={`nu-section-${s.id}-heading`} className='nu-hero-section-heading' tabIndex={-1}>
-												<span className='nu-hero-diamond' aria-hidden='true'>◆</span>
-												{s.label}
-											</h2>
+											<div className='nu-hero-section-head'>
+												<h2 id={`nu-section-${s.id}-heading`} className='nu-hero-section-heading' tabIndex={-1}>
+													<span className='nu-hero-diamond' aria-hidden='true'>◆</span>
+													{s.label}
+												</h2>
+												{
+													(s.edits ?? []).map(e => (
+														<button
+															key={e.label}
+															type='button'
+															className='nu-hero-section-edit'
+															aria-label={e.label === 'Edit' ? `Edit ${s.label}` : `Edit ${e.label}`}
+															onClick={e.onClick}
+														>
+															<EditOutlined /> {e.label}
+														</button>
+													))
+												}
+											</div>
 										)
 								}
 								{s.content}

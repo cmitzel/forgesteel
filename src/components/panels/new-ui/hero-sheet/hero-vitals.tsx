@@ -1,12 +1,6 @@
-import { Button, Select } from 'antd';
-import { ConditionEndType, ConditionType } from '@/enums/condition-type';
 import { HeroSheetUILogic, StaminaState } from '@/logic/hero-sheet-ui-logic';
 import { ReactNode, useState } from 'react';
-import { Collections } from '@/utils/collections';
-import { ConditionExtractionLogic } from '@/logic/condition-extraction-logic';
-import { ConditionLogic } from '@/logic/condition-logic';
-import { DamageModifierType } from '@/enums/damage-modifier-type';
-import { DeleteOutlined } from '@ant-design/icons';
+import { Button } from 'antd';
 import { Hero } from '@/models/hero';
 import { HeroLogic } from '@/logic/hero-logic';
 import { HeroModalType } from '@/enums/hero-modal-type';
@@ -20,7 +14,7 @@ import { Utils } from '@/utils/utils';
 import { formatStat } from '@/components/controls/new-ui/stat-tiles/stat-tiles';
 import { useOptions } from '@/contexts/data-context';
 
-type Vital = 'stamina' | 'recoveries' | 'victories' | 'resource' | 'conditions' | 'surges';
+type Vital = 'stamina' | 'recoveries' | 'victories' | 'resource' | 'surges';
 
 interface Props {
 	hero: Hero;
@@ -31,9 +25,6 @@ interface Props {
 	onShowState: (type: HeroModalType) => void;
 	onShowReference: (page: RulesPage) => void;
 }
-
-const standardConditions = Object.values(ConditionType).filter(c => (c !== ConditionType.Custom) && (c !== ConditionType.Quick));
-const endTypes = [ ConditionEndType.EndOfTurn, ConditionEndType.SaveEnds, ConditionEndType.UntilRemoved ];
 
 const frequencyText = (frequency: ResourceGainFrequency) => {
 	switch (frequency) {
@@ -77,7 +68,7 @@ export const StaminaBar = (props: { hero: Hero }) => {
 };
 
 // A labelled list of facts in a sheet ("Recovery value · 11 Stamina")
-const Facts = (props: { rows: { label: ReactNode, value: ReactNode }[] }) => (
+export const Facts = (props: { rows: { label: ReactNode, value: ReactNode }[] }) => (
 	<dl className='nu-vsheet-facts'>
 		{
 			props.rows.map((r, n) => (
@@ -90,9 +81,9 @@ const Facts = (props: { rows: { label: ReactNode, value: ReactNode }[] }) => (
 	</dl>
 );
 
-const Heading = (props: { children: ReactNode }) => <h3 className='nu-vsheet-heading'>{props.children}</h3>;
+export const Heading = (props: { children: ReactNode }) => <h3 className='nu-vsheet-heading'>{props.children}</h3>;
 
-const Note = (props: { children: ReactNode }) => <p className='nu-vsheet-note'>{props.children}</p>;
+export const Note = (props: { children: ReactNode }) => <p className='nu-vsheet-note'>{props.children}</p>;
 
 // An amount and the things to do with it (Damage / Heal)
 const AmountRow = (props: { label: string, actions: { key: string, label: string, className: string, apply: (n: number) => void }[] }) => {
@@ -174,9 +165,6 @@ export const HeroVitals = (props: Props) => {
 	const resources = HeroLogic.getHeroicResources(hero);
 	const resource = resources.find(r => r.type === 'heroic') ?? resources[0];
 
-	const conditions = hero.state.conditions;
-	const conditionNames = conditions.map(c => ConditionLogic.getName(c));
-
 	const surgeDamage = HeroLogic.calculateSurgeDamage(hero);
 
 	const boxes: { key: Vital, caption: string, value: ReactNode, line: ReactNode, label: string, className?: string }[] = [
@@ -215,14 +203,6 @@ export const HeroVitals = (props: Props) => {
 			value: resource ? <span className='nu-vbox-resource'>{formatStat(resource.value)}</span> : '—',
 			line: 'Heroic resource',
 			label: resource ? `${resource.name} ${resource.value}` : 'No heroic resource'
-		},
-		{
-			key: 'conditions',
-			caption: 'Conditions',
-			value: conditions.length,
-			line: conditionNames.length > 0 ? conditionNames.join(', ') : 'None',
-			label: `Conditions: ${conditionNames.length > 0 ? conditionNames.join(', ') : 'none'}`,
-			className: conditions.length > 0 ? 'nu-vbox--alert' : undefined
 		},
 		{
 			key: 'surges',
@@ -358,110 +338,6 @@ export const HeroVitals = (props: Props) => {
 		);
 	};
 
-	const getConditionsSheet = () => {
-		const immune = HeroLogic.getConditionImmunities(hero);
-		const others = conditions.filter(c => (c.type === ConditionType.Custom) || (c.type === ConditionType.Quick));
-		const damageModifiers = HeroLogic.getDamageModifiers(hero);
-		const immunities = damageModifiers.filter(dm => dm.modifierType === DamageModifierType.Immunity).map(dm => `${dm.damageType} ${dm.value}`);
-		const weaknesses = damageModifiers.filter(dm => dm.modifierType === DamageModifierType.Weakness).map(dm => `${dm.damageType} ${dm.value}`);
-		const inflicted = Collections.distinct(ConditionExtractionLogic.getConditionsForHero(hero, sourcebooks), c => c.name);
-		const saveBonus = HeroLogic.getSaveBonus(hero);
-
-		return (
-			<>
-				<table className='nu-conditions-table'>
-					<thead>
-						<tr>
-							<th scope='col'>Condition</th>
-							{endTypes.map(e => <th key={e} scope='col'>{e}</th>)}
-						</tr>
-					</thead>
-					<tbody>
-						{
-							standardConditions.map(type => {
-								const current = HeroSheetUILogic.getConditionEnd(hero, type);
-								const isImmune = immune.includes(type);
-								return (
-									<tr key={type} className={current ? 'nu-condition-row nu-condition-row--active' : 'nu-condition-row'}>
-										<th scope='row'>{type}</th>
-										{
-											isImmune ?
-												<td colSpan={endTypes.length} className='nu-vsheet-muted'>Immune</td>
-												:
-												endTypes.map(e => (
-													<td key={e}>
-														<button
-															type='button'
-															className={current === e ? 'nu-condition-toggle nu-condition-toggle--on' : 'nu-condition-toggle'}
-															aria-pressed={current === e}
-															aria-label={`${type}, ${e.toLowerCase()}`}
-															onClick={() => update(copy => HeroSheetUILogic.toggleCondition(copy, type, e))}
-														>
-															<span aria-hidden='true'>{current === e ? '◆' : '◇'}</span>
-														</button>
-													</td>
-												))
-										}
-									</tr>
-								);
-							})
-						}
-					</tbody>
-				</table>
-				{
-					others.length > 0 ?
-						<div className='nu-custom-conditions'>
-							{
-								others.map(c => (
-									<div key={c.id} className='nu-custom-condition'>
-										<span className='nu-custom-condition-name'>{ConditionLogic.getName(c)}</span>
-										<Select
-											size='small'
-											aria-label={`${ConditionLogic.getName(c)} ends`}
-											value={c.ends}
-											options={endTypes.map(e => ({ value: e, label: e }))}
-											onChange={e => update(copy => HeroSheetUILogic.setConditionEnd(copy, c.id, e))}
-										/>
-										<Button size='small' type='text' icon={<DeleteOutlined />} aria-label={`Remove ${ConditionLogic.getName(c)}`} onClick={() => update(copy => HeroSheetUILogic.removeCondition(copy, c.id))} />
-									</div>
-								))
-							}
-						</div>
-						: null
-				}
-				<CustomConditionRow onAdd={name => update(copy => HeroSheetUILogic.addCustomCondition(copy, name))} />
-				<Note>
-					Save ends: roll 1d10 at the end of your turn; {HeroLogic.getSaveThreshold(hero)} or higher removes it{saveBonus ? ` (+${saveBonus} to the roll)` : ''}.
-				</Note>
-				<Heading>Immunities · Weaknesses</Heading>
-				<Facts
-					rows={[
-						{ label: 'Immunities', value: immunities.length > 0 ? immunities.join(', ') : 'None' },
-						{ label: 'Weaknesses', value: weaknesses.length > 0 ? weaknesses.join(', ') : 'None' },
-						...(immune.length > 0 ? [ { label: 'Can\'t be', value: immune.join(', ') } ] : [])
-					]}
-				/>
-				{
-					inflicted.length > 0 ?
-						<>
-							<Heading>Conditions you inflict</Heading>
-							<Facts rows={inflicted.map(c => ({ label: <>{c.name}<span className='nu-vsheet-muted'> · {c.abilities.join(', ')}</span></>, value: c.ends.toLowerCase() }))} />
-						</>
-						: null
-				}
-				<Button
-					type='link'
-					onClick={() => {
-						close();
-						props.onShowReference(RulesPage.Conditions);
-					}}
-				>
-					Condition rules
-				</Button>
-			</>
-		);
-	};
-
 	const getSurgesSheet = () => {
 		const gains = HeroLogic.getSurgeGains(hero);
 
@@ -501,7 +377,6 @@ export const HeroVitals = (props: Props) => {
 		recoveries: { eyebrow: 'Vitals', title: 'Recoveries', content: getRecoveriesSheet },
 		victories: { eyebrow: 'Progress', title: 'Victories & respite', content: getVictoriesSheet },
 		resource: { eyebrow: 'Heroic resource', title: resource ? resource.name : 'Heroic resource', content: getResourceSheet },
-		conditions: { eyebrow: 'Status', title: 'Conditions', content: getConditionsSheet },
 		surges: { eyebrow: 'Combat', title: 'Surges & potency', content: getSurgesSheet }
 	};
 
@@ -546,34 +421,5 @@ export const HeroVitals = (props: Props) => {
 				}
 			</Sheet>
 		</>
-	);
-};
-
-const CustomConditionRow = (props: { onAdd: (name: string) => void }) => {
-	const [ name, setName ] = useState<string>('');
-	const add = () => {
-		if (name.trim()) {
-			props.onAdd(name);
-			setName('');
-		}
-	};
-
-	return (
-		<div className='nu-vsheet-amount'>
-			<input
-				className='nu-vsheet-amount-input'
-				type='text'
-				aria-label='Custom condition name'
-				placeholder='Custom condition'
-				value={name}
-				onChange={e => setName(e.target.value)}
-				onKeyDown={e => {
-					if (e.key === 'Enter') {
-						add();
-					}
-				}}
-			/>
-			<Button disabled={!name.trim()} onClick={add}>+ Add</Button>
-		</div>
 	);
 };

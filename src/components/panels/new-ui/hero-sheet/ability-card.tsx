@@ -4,6 +4,8 @@ import { AbilityKeyword } from '@/enums/ability-keyword';
 import { AbilityLogic } from '@/logic/ability-logic';
 import { AbilityUsage } from '@/enums/ability-usage';
 import { Characteristic } from '@/enums/characteristic';
+import { ConditionIcon } from '@/components/controls/new-ui/condition-icon/condition-icon';
+import { ConditionType } from '@/enums/condition-type';
 import { D10Glyph } from '@/components/controls/new-ui/stat-tiles/stat-tiles';
 import { FeatureType } from '@/enums/feature-type';
 import { FormatLogic } from '@/logic/format-logic';
@@ -13,12 +15,16 @@ import { Markdown } from '@/components/controls/markdown/markdown';
 import { getAbilityWarnings } from '@/components/panels/elements/ability-panel/ability-panel';
 import { useState } from 'react';
 
+// Warnings labelled with a condition get its icon; others ("Dying") don't
+const conditionTypes: string[] = Object.values(ConditionType);
+
 interface Props {
 	ability: Ability;
 	hero: Hero;
 	// The card opens the ability's details; the roll button rolls it
 	onOpen: () => void;
 	onRoll: () => void;
+	className?: string;
 }
 
 // Draw Steel Glyphs letters (docs/new-ui/DESIGN.md → Book touches)
@@ -202,7 +208,7 @@ export const HeroAbilityCard = (props: Props) => {
 
 	return (
 		<article
-			className={`nu-abl nu-abl--${getUsageClass(ability)}`}
+			className={[ 'nu-abl', `nu-abl--${getUsageClass(ability)}`, props.className ?? '' ].filter(c => c).join(' ')}
 			role='button'
 			tabIndex={0}
 			aria-label={`${ability.name}: show details`}
@@ -222,7 +228,10 @@ export const HeroAbilityCard = (props: Props) => {
 				{ability.description ? <Markdown className='nu-abl-flavour' text={ability.description} /> : null}
 				{
 					warnings.map((w, n) => (
-						<div key={n} className='nu-abl-warning'><b>{w.label}:</b> {w.text}</div>
+						<div key={n} className='nu-abl-warning'>
+							{conditionTypes.includes(w.label) ? <ConditionIcon type={w.label as ConditionType} /> : null}
+							<b>{w.label}:</b> {w.text}
+						</div>
 					))
 				}
 				<div className='nu-abl-kw'>
