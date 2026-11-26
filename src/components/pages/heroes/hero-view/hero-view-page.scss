@@ -25,3 +25,11 @@ html[data-ui='new'] .hero-view-page .hero-view-page-content.nu-hero-scroll {
 	overflow-y: auto;
 	overscroll-behavior: contain;
 }
+
+// New UI: the classic sheet drawn off-screen while a PDF is taken from it (laid out, so not display: none)
+html[data-ui='new'] .nu-pdf-offscreen {
+	position: fixed;
+	top: 0;
+	left: -20000px;
+	pointer-events: none;
+}

@@ -1,6 +1,7 @@
 import { Button, Dropdown, Popover } from 'antd';
 import { DownOutlined, EllipsisOutlined } from '@ant-design/icons';
-import { ReactNode, useEffect, useSyncExternalStore } from 'react';
+import { ReactNode, useEffect, useState, useSyncExternalStore } from 'react';
+import { ActionSheet } from '@/components/panels/new-ui/page-toolbar/action-sheet';
 import { ToolbarAction } from '@/components/panels/new-ui/nav-types';
 import { createPortal } from 'react-dom';
 import { useLayout } from '@/hooks/use-layout';
@@ -33,6 +34,8 @@ export const PageToolbar = (props: Props) => {
 	const headerNode = useSyncExternalStore(chrome.subscribe, chrome.getHeader);
 	const footNode = useSyncExternalStore(chrome.subscribe, chrome.getFoot);
 	const actions = useToolbarActions();
+	// Compact: the "..." menu opens as a bottom sheet of the same actions
+	const [ sheetOpen, setSheetOpen ] = useState<boolean>(false);
 	const stacked = layout !== 'wide';
 	const secondary = props.secondary ?? [];
 	const menu = props.menu ?? [];
@@ -44,9 +47,15 @@ export const PageToolbar = (props: Props) => {
 	}, [ chrome ]);
 
 	const renderButton = (action: ToolbarAction) => {
+		// A control of its own (e.g. a view switch), shown as given
+		if (action.control) {
+			return <div key={action.key} className='nu-page-toolbar-control'>{action.control}</div>;
+		}
+
 		const button = (
 			<Button
 				key={action.key}
+				className={action.accent ? 'nu-toolbar-accent' : undefined}
 				icon={action.icon}
 				disabled={action.disabled}
 				danger={action.danger}
@@ -124,11 +133,18 @@ export const PageToolbar = (props: Props) => {
 				}
 				{
 					menuActions.length > 0 ?
-						<Dropdown trigger={[ 'click' ]} placement='bottomRight' menu={{ items: actions.toMenuItems(menuActions) }}>
-							<button type='button' className='nu-header-action' aria-label='More actions' title='More actions'>
-								<EllipsisOutlined aria-hidden='true' />
-							</button>
-						</Dropdown>
+						(
+							layout === 'compact' ?
+								<button type='button' className='nu-header-action' aria-label='More actions' title='More actions' aria-haspopup='dialog' onClick={() => setSheetOpen(true)}>
+									<EllipsisOutlined aria-hidden='true' />
+								</button>
+								:
+								<Dropdown trigger={[ 'click' ]} placement='bottomRight' menu={{ items: actions.toMenuItems(menuActions) }}>
+									<button type='button' className='nu-header-action' aria-label='More actions' title='More actions'>
+										<EllipsisOutlined aria-hidden='true' />
+									</button>
+								</Dropdown>
+						)
 						: null
 				}
 			</div>
@@ -153,6 +169,7 @@ export const PageToolbar = (props: Props) => {
 						createPortal(<div className='nu-page-toolbar-foot'>{renderPrimary()}</div>, footNode)
 						: null
 				}
+				<ActionSheet open={sheetOpen} title={props.title} actions={menuActions} onRun={actions.run} onClose={() => setSheetOpen(false)} />
 				{actions.confirmDialog}
 			</>
 		);

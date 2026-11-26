@@ -55,6 +55,59 @@ html[data-ui='new'] {
 		gap: var(--nu-space-2);
 	}
 
+	// A two-way view switch (Sheet | Classic), sized and lettered like the buttons beside it
+	.nu-page-toolbar-actions .ant-segmented.nu-view-switch {
+		height: 36px;
+		padding: 2px;
+		border: 1px solid var(--nu-control-border);
+		border-radius: 2px;
+		background: transparent;
+
+		.ant-segmented-group {
+			height: 100%;
+		}
+
+		.ant-segmented-item {
+			display: flex;
+			align-items: center;
+			border-radius: 1px;
+			color: var(--nu-ink-muted);
+		}
+
+		.ant-segmented-item-label {
+			min-height: 0;
+			padding: 0 12px;
+			font-family: 'Barlow Condensed', sans-serif;
+			font-size: 15px;
+			font-weight: 700;
+			line-height: 30px;
+		}
+
+		.ant-segmented-item:hover:not(.ant-segmented-item-selected) {
+			color: var(--fs-text);
+		}
+
+		.ant-segmented-item-selected,
+		.ant-segmented-thumb {
+			border-radius: 1px;
+			background: var(--fs-surface-raised);
+			box-shadow: inset 0 -2px 0 var(--nu-gold);
+		}
+
+		.ant-segmented-item-selected {
+			color: var(--fs-text);
+		}
+	}
+
+	// An accent action (the hero's Edit): gold text, like the section Edit buttons
+	.nu-page-toolbar-actions .ant-btn.nu-toolbar-accent:not(:disabled) {
+		color: var(--nu-gold-text);
+
+		&:hover {
+			color: var(--nu-gold-text);
+		}
+	}
+
 	// Compact and medium: the extra row (e.g. search) sits at the top of the content, with the page's gutter
 	.nu-page-toolbar-extra {
 		box-sizing: border-box;

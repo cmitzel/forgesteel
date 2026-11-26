@@ -28,6 +28,8 @@ export interface ToolbarAction {
 	label: string;
 	icon?: ReactNode;
 	disabled?: boolean;
+	// Gold text, like the hero sheet's section Edit buttons
+	accent?: boolean;
 	// Asks before running, as the classic DangerButton does
 	danger?: boolean;
 	// The question asked for a danger action; defaults to the classic wording
@@ -37,6 +39,6 @@ export interface ToolbarAction {
 	children?: ToolbarAction[];
 	// Primary only: a panel the button opens, instead of running onClick
 	popover?: ReactNode;
-	// Primary only: replaces the button entirely, for a control that has its own dropdown
+	// Replaces the button entirely, for a control that has its own dropdown or options (primary and secondary)
 	control?: ReactNode;
 }

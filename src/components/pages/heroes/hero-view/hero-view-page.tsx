@@ -1,4 +1,4 @@
-import { Alert, Button, Divider } from 'antd';
+import { Alert, Button, Divider, Segmented } from 'antd';
 import { AppFooter, FooterParams } from '@/components/panels/app-footer/app-footer';
 import { ArrowUpOutlined, CloseOutlined, CopyOutlined, DeleteOutlined, EditOutlined, SearchOutlined, UploadOutlined } from '@ant-design/icons';
 import { ReactNode, useMemo, useState } from 'react';
@@ -54,7 +54,7 @@ interface Props {
 	updateHero?: (hero: Hero) => void;
 	exportHeroData: (hero: Hero) => void;
 	exportHeroImage: (hero: Hero) => void;
-	exportHeroPdf: (hero: Hero, resolution: 'standard' | 'high') => void;
+	exportHeroPdf: (hero: Hero, resolution: 'standard' | 'high') => Promise<unknown>;
 	exportStandardAbilities: () => void;
 	copyHero: (hero: Hero) => void;
 	deleteHero: (hero: Hero) => void;
@@ -91,6 +91,8 @@ export const HeroViewPage = (props: Props) => {
 	const { heroID } = useParams<{ heroID: string }>();
 	const [ view, setView ] = useState<string>('modern');
 	const [ findOpen, setFindOpen ] = useState<boolean>(false);
+	// New UI: a PDF asked for outside the classic view draws the classic sheet off-screen until it's saved
+	const [ pdfExport, setPdfExport ] = useState<'standard' | 'high' | null>(null);
 	const layout = useLayout();
 	const newUI = useNewUI();
 	const options = useOptions();
@@ -125,18 +127,26 @@ export const HeroViewPage = (props: Props) => {
 		);
 	}
 
-	// New UI: Export offers what the Export popover offers, for the current view
-	const exportActions: ToolbarAction[] = [
-		...(![ 'classic', 'abilities' ].includes(view) ? [ { key: 'classic-view', label: 'Switch to Classic view for PDF', onClick: () => setView('classic') } ] : []),
-		...(view === 'classic'
-			? [
-				{ key: 'pdf', label: 'Export as PDF', onClick: () => props.exportHeroPdf(hero, 'standard') },
-				{ key: 'pdf-high', label: 'Export as PDF (high res)', onClick: () => props.exportHeroPdf(hero, 'high') }
-			]
-			: []),
-		...(view === 'abilities' ? [ { key: 'abilities-pdf', label: 'Export as PDF', onClick: () => props.exportStandardAbilities() } ] : []),
-		{ key: 'data', label: 'Export as Data', onClick: () => props.exportHeroData(hero) }
-	];
+	// New UI: export from any view. The PDF is taken from the classic sheet, so outside the classic view it's drawn off-screen first
+	const exportPdf = (resolution: 'standard' | 'high') => {
+		if (view === 'classic') {
+			props.exportHeroPdf(hero, resolution);
+			return;
+		}
+		setPdfExport(resolution);
+		props.exportHeroPdf(hero, resolution).finally(() => setPdfExport(null));
+	};
+
+	const exportAction: ToolbarAction = {
+		key: 'export',
+		label: 'Export as',
+		icon: <UploadOutlined />,
+		children: [
+			{ key: 'pdf', label: 'PDF', onClick: () => exportPdf('standard') },
+			{ key: 'pdf-high', label: 'PDF (high res)', onClick: () => exportPdf('high') },
+			{ key: 'data', label: 'Data', onClick: () => props.exportHeroData(hero) }
+		]
+	};
 
 	// Level Up lives in the resources modal, which the stats panel's arrow also opens
 	const levelUp: ToolbarAction | undefined = HeroLogic.canLevelUp(hero, options) ?
@@ -147,21 +157,38 @@ export const HeroViewPage = (props: Props) => {
 	const useSheet = newUI && (view === 'modern') && !!props.updateHero;
 	const stacked = layout !== 'wide';
 
-	const viewActions: ToolbarAction[] = view === 'modern' ?
-		[
-			{ key: 'view-classic', label: 'Classic sheet (for PDF)', onClick: () => setView('classic') },
-			{ key: 'view-abilities', label: 'Standard abilities', onClick: () => setView('abilities') }
-		]
-		: [ { key: 'view-modern', label: 'Back to the hero sheet', onClick: () => setView('modern') } ];
-
-	const editAction: ToolbarAction = { key: 'edit', label: stacked ? 'Edit hero' : 'Edit', icon: <EditOutlined />, onClick: () => navigation.goToHeroEdit(heroID!, 'details') };
-	const exportAction: ToolbarAction = { key: 'export', label: 'Export', icon: <UploadOutlined />, children: exportActions };
+	const editAction: ToolbarAction = { key: 'edit', label: stacked ? 'Edit hero' : 'Edit', icon: <EditOutlined />, accent: true, onClick: () => navigation.goToHeroEdit(heroID!, 'details') };
+	// Desktop: a two-way switch beside Edit. Phone: a menu entry naming the other view
+	const viewSwitch: ToolbarAction = {
+		key: 'view',
+		label: 'View',
+		control: (
+			<Segmented
+				key='view'
+				className='nu-view-switch'
+				aria-label='View'
+				options={[ { value: 'modern', label: 'Sheet' }, { value: 'classic', label: 'Classic' } ]}
+				value={view === 'classic' ? 'classic' : 'modern'}
+				onChange={value => setView(value)}
+			/>
+		)
+	};
+	const viewMenuAction: ToolbarAction = view === 'classic' ?
+		{ key: 'view-modern', label: 'Hero sheet view', onClick: () => setView('modern') }
+		: { key: 'view-classic', label: 'Classic view', onClick: () => setView('classic') };
 	const otherActions: ToolbarAction[] = [
-		...viewActions,
+		exportAction,
 		{ key: 'copy', label: 'Copy', icon: <CopyOutlined />, onClick: () => props.copyHero(hero) },
-		{ key: 'close', label: 'Close', icon: <CloseOutlined />, onClick: () => navigation.goToHeroList(hero.folder) },
 		{ key: 'delete', label: 'Delete', icon: <DeleteOutlined />, danger: true, onClick: () => props.deleteHero(hero) }
 	];
+
+	// New UI, desktop: outside the sheet (the Classic view), the header still matches the sheet's top bar
+	const getPageHeader = () => {
+		if (newUI && !stacked) {
+			return <div className='nu-hero-bar-header nu-hero-bar-header--standalone'>{header}</div>;
+		}
+		return header;
+	};
 
 	const getSheet = (sheetHeader?: ReactNode) => (
 		<HeroSheet
@@ -188,7 +215,7 @@ export const HeroViewPage = (props: Props) => {
 			findOpen={findOpen}
 			onCloseFind={() => setFindOpen(false)}
 			actions={[
-				{ key: 'pdf', label: 'Export · PDF sheet', onClick: () => setView('classic') },
+				{ key: 'pdf', label: 'Export · PDF sheet', onClick: () => exportPdf('standard') },
 				{ key: 'customize', label: 'Customize', onClick: () => props.showHeroState(hero, HeroModalType.Customize) },
 				{ key: 'options', label: 'Hero options', onClick: () => props.showHeroState(hero, HeroModalType.Settings) }
 			]}
@@ -252,11 +279,11 @@ export const HeroViewPage = (props: Props) => {
 			<PageToolbar
 				eyebrow={hero.folder ? `Heroes · ${hero.folder}` : 'Heroes'}
 				title={hero.name || 'Unnamed Hero'}
-				secondary={stacked ? [] : [ editAction, exportAction ]}
+				secondary={stacked ? [] : [ editAction, viewSwitch ]}
 				primary={levelUp}
 				menu={
 					stacked ?
-						[ editAction, ...(useSheet ? [ { key: 'find', label: 'Find on page', icon: <SearchOutlined />, onClick: () => setFindOpen(true) } ] : []), exportAction, ...otherActions ]
+						[ editAction, ...(useSheet ? [ { key: 'find', label: 'Find on page', icon: <SearchOutlined />, onClick: () => setFindOpen(true) } ] : []), viewMenuAction, ...otherActions ]
 						: otherActions
 				}
 				leading={<HeroToken hero={hero} size={isSmall ? 48 : 64} />}
@@ -313,7 +340,14 @@ export const HeroViewPage = (props: Props) => {
 	return (
 		<ErrorBoundary>
 			<div className='hero-view-page'>
-				{useSheet ? null : header}
+				{useSheet ? null : getPageHeader()}
+				{
+					pdfExport && (view !== 'classic') ?
+						<div className='nu-pdf-offscreen' aria-hidden='true'>
+							<HeroSheetPage hero={hero} sourcebooks={props.sourcebooks} />
+						</div>
+						: null
+				}
 				<ErrorBoundary>
 					{
 						useSheet ?

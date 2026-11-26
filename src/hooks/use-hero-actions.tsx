@@ -128,17 +128,17 @@ export const useHeroActions = (props: Props) => {
 		Utils.exportImage(pageIds, hero.name || 'Unnamed Hero');
 	};
 
+	// Resolves once the PDF is saved, so a classic sheet drawn just for the export can be removed
 	const exportHeroPdf = (hero: Hero, resolution: 'standard' | 'high') => {
 		setSpinning(true);
-		Utils.wait(500).then(() => {
+		return Utils.wait(500).then(() => {
 			const name = hero.name || 'Unnamed Hero';
 
 			const pageIds: string[] = [];
 			document.querySelectorAll(`[id^=hero-sheet-${hero.id}-page]`).forEach(elem => pageIds.push(elem.id));
 
-			Utils.elementsToPdf(pageIds, name, options.classicSheetPageSize, resolution)
-				.then(() => setSpinning(false));
-		});
+			return Utils.elementsToPdf(pageIds, name, options.classicSheetPageSize, resolution);
+		}).finally(() => setSpinning(false));
 	};
 
 	const exportStandardAbilities = () => {

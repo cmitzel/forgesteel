@@ -41,6 +41,37 @@ html[data-ui='new'] .ant-spin-dot {
 	color: var(--nu-rust);
 }
 
+// Dropdown menus (⋯ menus and their submenus): every row the same height and padding.
+// The classic UI zeroes item padding and lays menus out as a grid; submenu titles and popups kept Ant's own, so rows didn't line up.
+// The sidebar's Theme picker has its own look (sidebar.scss), so it's left out.
+html[data-ui='new'] :is(.ant-dropdown:not(.nu-sidebar-picker), .ant-dropdown-menu-submenu-popup) .ant-dropdown-menu {
+	display: block;
+	min-width: 200px;
+
+	.ant-dropdown-menu-item,
+	.ant-dropdown-menu-submenu-title {
+		display: flex;
+		align-items: center;
+		min-height: 40px;
+		padding: 6px 16px;
+		line-height: 1.3;
+	}
+
+	.ant-dropdown-menu-item-icon {
+		margin-inline-end: 12px;
+	}
+}
+
+// Touch screens (tablets; phones use a bottom sheet instead): rows at least a fingertip tall
+@media (pointer: coarse) {
+	html[data-ui='new'] :is(.ant-dropdown:not(.nu-sidebar-picker), .ant-dropdown-menu-submenu-popup) .ant-dropdown-menu {
+		.ant-dropdown-menu-item,
+		.ant-dropdown-menu-submenu-title {
+			min-height: var(--nu-touch-min);
+		}
+	}
+}
+
 // iOS zooms the page when a field under 16px is focused, so on phones no
 // input, select or textarea goes below 16px. The compact breakpoint is 600px.
 @media (max-width: 599.98px) {

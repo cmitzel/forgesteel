@@ -292,8 +292,8 @@ Name, level/organisation/role/EV header, keyword tags, the five-stat strip, a on
 
 The hero view is a single scrolling page modelled on the printed Forge Steel character sheet, in the same section order, using this system's styling (not its boxed print grid). Decisions behind it:
 
-- **Read-outs up top, controls in sheets.** The pinned top bar shows the six vitals as values only: Stamina, Recoveries, Victories, Heroic resource, Conditions, Surges. Tapping one opens its own sheet with the stepper and the rules help. One sheet per vital, never a shared "vitals" sheet.
-- **Stamina by colour.** White = full, green = healthy, orange = winded, red = dying, faded = dead. Desktop adds the tick-mark bar (−winded, 0, winded, max). Phone shows the coloured number only, since there's no room for a bar.
+- **Read-outs up top, controls in sheets.** The pinned top bar shows the five vitals as values only: Stamina, Recoveries, Heroic resource, Surges, Victories. Conditions are not a vital: they have their own page section, like the printed sheet's Conditions panel (a table of icons and End of Turn / Save Ends / Until Removed toggles). Tapping one opens its own sheet with the stepper and the rules help. One sheet per vital, never a shared "vitals" sheet.
+- **Stamina by colour.** Green = full or healthy, orange = winded, red = dying, faded = dead. Desktop adds the tick-mark bar (−winded, 0, winded, max). Phone shows the coloured number only, since there's no room for a bar.
 - **Victories, XP and respite belong together.** A respite turns victories into XP and resets them, so they share one box and one sheet.
 - **No duplicates.** Anything in the pinned vitals (conditions, surges, heroic resource, victories) never also appears as a page section.
 - **Potency is reference, not a stat.** Abilities print it resolved, so it only appears on the Surges sheet.
@@ -306,7 +306,7 @@ The hero view is a single scrolling page modelled on the printed Forge Steel cha
 
 > **Not built (2026-11-20):** the app keeps the top bar at full height. The shrink was built and tried, but it felt jarring in use. The two-row layout below still applies; the compact state and animation don't.
 
-The hero sheet's top bar is a two-row "ledger": portrait, name, identity line and actions on the first row; the six vitals and the five characteristic chips below. Once the page scrolls past about 48px it animates (about 0.25s, `ease`) into a single line:
+The hero sheet's top bar is a two-row "ledger": portrait, name, identity line and actions on the first row; the five vitals and the five characteristic chips below. Once the page scrolls past about 48px it animates (about 0.25s, `ease`) into a single line:
 
 - portrait 56 → 34px, name 32 → 20px, the identity line collapses;
 - characteristic chips drop their word labels (the glyph letter identifies them) and move to the left of the same row;
