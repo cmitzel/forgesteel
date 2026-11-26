@@ -2,3 +2,15 @@ Draw Steel Glyphs svgs are adapted from Draw Steel Glyphs Font by MCDM Productio
 licensed under CC BY-SA 4.0. 
 
 Draw Steel Glyphs svgs are licensed under CC BY-SA 4.0 by Kevin Dion.
+Condition icons (conditions/*.svg) are from game-icons.net, licensed under CC BY 3.0
+(https://creativecommons.org/licenses/by/3.0/). Black background removed and fill set to currentColor.
+- bleeding.svg: "Bleeding wound" by Lorc
+- custom.svg: "Uncertainty" by Lorc
+- dazed.svg: "Knocked out stars" by Delapouite
+- frightened.svg: "Screaming" by Lorc
+- grabbed.svg: "Grab" by Lorc
+- prone.svg: "Falling" by Sbed
+- restrained.svg: "Crossed chains" by Lorc
+- slowed.svg: "Snail" by Lorc
+- taunted.svg: "Angry eyes" by Delapouite
+- weakened.svg: "Broken shield" by Lorc
