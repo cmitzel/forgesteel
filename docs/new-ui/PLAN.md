@@ -121,6 +121,17 @@ The hero view is **one scrolling page that reads like the printed Forge Steel ch
   - [x] Book-style ability cards: name bar with cost and action-colour rule, signature / heroic, flavour, condition warnings, keywords with action type, distance and target glyphs, roll button, "Power Roll + M:", tier glyphs, **Effect:**.
   - Kept from the first round: ability group headings (Main actions, Maneuvers…). The mockup's hero has too few abilities to need them.
 
+## Phase 6b — Hero editor
+
+Decided 2026-11-25 (no mockup): **guided steps**, **list + preview** pickers, keep **Save / Cancel**, keep **Unselect** as it works today, keep the separate **Selections** step. New UI only: the classic editor is unchanged (`useNewUI()`).
+
+- **Step rail** (desktop): a sticky column left of the content, like the hero sheet's section rail. One row per step (Start, Ancestry, Culture, Career, Class, Complication, Selections, Details): a status mark (✓ done, ● in progress, ○ not started, – optional), the name, and a count of open choices when there are any. The current step is highlighted. Clicking goes to that step.
+- **Phone and tablet:** a slim bar at the top, "3 of 8 · Career · 2 left ▾", that opens a sheet listing the steps the same way.
+- **Back / Next** under the content: "‹ Culture" and "Class ›", naming the neighbouring steps.
+- **Open choices:** each unmet requirement counts 1 (no environment, organization or upbringing; no inciting incident; characteristics not assigned; each subclass still to pick) and each unchosen choice feature counts 1.
+- **Pickers** (Ancestry, Culture, Career, Class, Complication, when nothing is picked yet): a searchable list of names with a one-line summary; the highlighted one's full description beside it with **Choose**. Culture keeps its groups (your ancestry's culture, ancestral, professional, bespoke). **Random** sits with the list. Phone: the list, and tapping a row opens a sheet with the description and Choose.
+- **Once picked:** the pick's name at the top of the step with **Unselect**, then the pick's description and its choices, as today.
+
 ## Phase 7 — Dice dialog
 
 A new roll dialog for the new UI that reuses `RollModal`'s logic (characteristics, `RollState` edges/banes, condition warnings). Extract the maths into a pure function in `src/logic/` and test it.
