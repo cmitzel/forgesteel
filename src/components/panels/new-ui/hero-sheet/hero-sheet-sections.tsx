@@ -16,8 +16,8 @@ import { ClassicSheetLogic } from '@/logic/classic-sheet/classic-sheet-logic';
 import { Collections } from '@/utils/collections';
 import { Complication } from '@/models/complication';
 import { Culture } from '@/models/culture';
+import { FeatureCard } from '@/components/panels/new-ui/hero-sheet/feature-card';
 import { FeatureLogic } from '@/logic/feature-logic';
-import { FeaturePanel } from '@/components/panels/elements/feature-panel/feature-panel';
 import { FeatureType } from '@/enums/feature-type';
 import { FindSource } from '@/components/panels/new-ui/hero-sheet/find-sheet';
 import { Fixture } from '@/models/fixture';
@@ -31,7 +31,6 @@ import { Kit } from '@/models/kit';
 import { Markdown } from '@/components/controls/markdown/markdown';
 import { Modal } from '@/components/modals/modal/modal';
 import { Monster } from '@/models/monster';
-import { PanelMode } from '@/enums/panel-mode';
 import { RetinuePanel } from '@/components/panels/hero/retinue/retinue-panel';
 import { RollModifierMarker } from '@/components/controls/roll-modifier-marker/roll-modifier-marker';
 import { RollType } from '@/enums/roll-type';
@@ -136,9 +135,7 @@ const FeatureCards = (props: FeatureCardsProps) => (
 	<>
 		{
 			props.features.map(f => (
-				<Card key={f.feature.id}>
-					<FeaturePanel feature={f.feature} hero={props.ctx.hero} sourcebooks={props.ctx.sourcebooks} mode={PanelMode.Full} />
-				</Card>
+				<FeatureCard key={f.feature.id} feature={f.feature} hero={props.ctx.hero} sourcebooks={props.ctx.sourcebooks} onSelectAbility={props.ctx.onSelectAbility} />
 			))
 		}
 	</>
@@ -619,9 +616,7 @@ const AncestrySection = (props: { ctx: HeroSheetContext }) => {
 			<FeatureCards ctx={props.ctx} features={traits} />
 			{
 				perks.map(p => (
-					<Card key={p.id} title='Perk'>
-						<FeaturePanel feature={p} hero={hero} sourcebooks={props.ctx.sourcebooks} mode={PanelMode.Full} />
-					</Card>
+					<FeatureCard key={p.id} feature={p} hero={hero} sourcebooks={props.ctx.sourcebooks} kind='Perk' onSelectAbility={props.ctx.onSelectAbility} />
 				))
 			}
 		</SheetGrid>

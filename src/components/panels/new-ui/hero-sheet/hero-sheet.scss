@@ -900,12 +900,103 @@ html[data-ui='new'] {
 		}
 	}
 
-	// Feature and ability panels inside a card bring their own spacing
-	.nu-sheet-card .feature-panel,
-	.nu-sheet-card .ability-panel {
-		margin: 0;
-		padding: 0;
+	// #region Feature cards (feature-card.tsx): the mockups' "box" cards
+
+	.nu-feature-card-title {
+		margin-top: 0;
+		line-height: 1.3;
 	}
+
+	// In the editor's reading column: no box, and the heading reads like the column's other headings
+	.nu-feature-card--bare .nu-feature-card-title {
+		color: var(--fs-text);
+		font-size: 16px;
+		letter-spacing: 0.06em;
+	}
+
+	// The shared details renderer, for mechanical features with no text of their own
+	.nu-feature-info {
+		margin-top: var(--nu-space-2);
+		font-size: 15px;
+	}
+
+	.nu-feature-meta {
+		margin: calc(-1 * var(--nu-space-1)) 0 var(--nu-space-2);
+		color: var(--nu-ink-muted);
+		font-size: 13px;
+	}
+
+	.nu-feature-text {
+		font-size: 16px;
+		line-height: 1.45;
+
+		p {
+			margin: 0;
+		}
+
+		p + p {
+			margin-top: var(--nu-space-2);
+		}
+
+		ul,
+		ol {
+			margin: var(--nu-space-1) 0 0;
+			padding-left: 1.2em;
+		}
+	}
+
+	// Text, then notes
+	.nu-feature-text + .nu-feature-text {
+		margin-top: var(--nu-space-2);
+	}
+
+	// A Multiple feature's parts, each under its own name
+	.nu-feature-parts {
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-3);
+		margin-top: var(--nu-space-2);
+	}
+
+	.nu-feature-part + .nu-feature-part {
+		padding-top: var(--nu-space-3);
+		border-top: 1px solid var(--nu-hairline);
+	}
+
+	.nu-feature-part-name {
+		margin-bottom: var(--nu-space-1);
+		font-family: var(--nu-font-chapter);
+		font-size: 15px;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+	}
+
+	// A labelled value under the text (potency resistance, surge gains)
+	.nu-feature-stat {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: var(--nu-space-1) var(--nu-space-3);
+		margin-top: var(--nu-space-2);
+		font-size: 15px;
+	}
+
+	.nu-feature-stat-label {
+		color: var(--nu-ink-muted);
+		font-family: var(--nu-font-chapter);
+		font-size: 12px;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+	}
+
+	.nu-feature-stat-value {
+		font-family: var(--nu-font-chapter);
+		font-size: 17px;
+		font-weight: 700;
+	}
+
+	// #endregion
 
 	.nu-ability-group + .nu-ability-group {
 		margin-top: var(--nu-space-4);

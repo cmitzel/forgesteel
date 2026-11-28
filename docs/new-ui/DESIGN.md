@@ -200,6 +200,16 @@ Power-roll tiers are a three-row list with tabular tier labels, so the eye can d
 
 Replaces the ability panel's coloured header and the `$ability-*` SCSS colours (`rgb(220,0,0)` and friends), which clash with the palette and fail contrast in dark mode.
 
+### FeatureCard
+
+A feature (class feature, ancestry trait, perk, culture or career benefit) on the hero sheet: a `surface` card with a `hairline` edge, the name as a small-caps heading in `ink-muted` (the chapter face, 12px, 0.14em), and the text below at body size. A kind can go before the name ("Perk · Put Your Back Into It"). The text has the hero's numbers worked in.
+
+- A feature made of parts lists each part under its own bold name, split by hairlines; an ability among them is a StatBlock.
+- A value the feature grants (potency resistance, a surge gain) sits under the text as a muted small-caps label and the value.
+- Mechanical features (skills, languages, bonuses) don't get cards; they show up in the numbers and lists they change.
+
+Replaces Forge Steel's `FeaturePanel` on the hero sheet. Mockup: the "box" cards in `HeroSheet`.
+
 ### Stepper
 
 For values that change every round — stamina, recoveries, heroic resource, surges. Two 56px-wide buttons either side of a big tabular number, with a meter below.

@@ -1,10 +1,10 @@
 import { Feature, FeatureData } from '@/models/feature';
+import { Ability } from '@/models/ability';
+import { FeatureCard } from '@/components/panels/new-ui/hero-sheet/feature-card';
 import { FeatureConfigPanel } from '@/components/panels/feature-config-panel/feature-config-panel';
 import { FeatureLogic } from '@/logic/feature-logic';
-import { FeaturePanel } from '@/components/panels/elements/feature-panel/feature-panel';
 import { Hero } from '@/models/hero';
 import { Markdown } from '@/components/controls/markdown/markdown';
-import { PanelMode } from '@/enums/panel-mode';
 import { ReactNode } from 'react';
 import { Sourcebook } from '@/models/sourcebook';
 
@@ -45,6 +45,8 @@ interface FeatureListProps {
 	hero: Hero;
 	sourcebooks: Sourcebook[];
 	setFeatureData: (featureID: string, data: FeatureData) => void;
+	// Abilities among the features open the ability sheet; without it (the editor) they're shown, not opened
+	onSelectAbility?: (ability: Ability) => void;
 }
 
 /**
@@ -68,7 +70,7 @@ export const FeatureList = (props: FeatureListProps) => {
 							{
 								choice ?
 									<FeatureConfigPanel feature={feature} hero={props.hero} sourcebooks={props.sourcebooks} setData={props.setFeatureData} />
-									: <FeaturePanel feature={feature} hero={props.hero} sourcebooks={props.sourcebooks} mode={PanelMode.Full} />
+									: <FeatureCard feature={feature} hero={props.hero} sourcebooks={props.sourcebooks} bare={true} onSelectAbility={props.onSelectAbility} />
 							}
 						</div>
 					);
@@ -84,6 +86,7 @@ interface ElementFlowProps {
 	hero: Hero;
 	sourcebooks: Sourcebook[];
 	setFeatureData: (featureID: string, data: FeatureData) => void;
+	onSelectAbility?: (ability: Ability) => void;
 	extra?: ReactNode;
 }
 
@@ -99,7 +102,7 @@ export const ElementFlow = (props: ElementFlowProps) => {
 				<Markdown text={props.description} />
 			</div>
 			{props.extra}
-			<FeatureList features={props.features} hero={props.hero} sourcebooks={props.sourcebooks} setFeatureData={props.setFeatureData} />
+			<FeatureList features={props.features} hero={props.hero} sourcebooks={props.sourcebooks} setFeatureData={props.setFeatureData} onSelectAbility={props.onSelectAbility} />
 		</div>
 	);
 };
