@@ -153,7 +153,8 @@ export const SettingsModal = (props: Props) => {
 					<NumberSpin label='XP per level' min={1} value={options.xpPerLevel} onChange={setXPPerLevel} />
 					<div>
 						<LabelControl
-							label='Show standard abilities'
+							// The new UI's hero sheet keeps standard abilities in their own sheets, so this only affects the classic views
+							label={options.newUI ? 'Show standard abilities (classic view and PDF)' : 'Show standard abilities'}
 							control={
 								<Segmented
 									block={true}

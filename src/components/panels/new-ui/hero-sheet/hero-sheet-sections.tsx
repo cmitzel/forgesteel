@@ -560,7 +560,7 @@ const SkillsSection = (props: { ctx: HeroSheetContext }) => {
 	}
 
 	const shown = [ ...lists.entries() ]
-		.map(([ list, skills ]) => [ list, Collections.distinct(skills, s => s).filter(s => showUnknown || heroSkillNames.includes(s)).sort() ] as const)
+		.map(([ list, skills ]) => [ list, Collections.distinct(skills, s => s).filter(s => showUnknown || heroSkillNames.includes(s) || cancelled.includes(s)).sort() ] as const)
 		.filter(([ , skills ]) => skills.length > 0);
 
 	return (
@@ -662,7 +662,7 @@ export const getStandardAbilityFindSources = (ctx: HeroSheetContext): FindSource
 			title: a.name,
 			section: group ? `Standard ${group.many.toLowerCase()}` : 'Standard abilities',
 			text: [ a.description, a.keywords.join(', '), a.type.trigger ?? '', ...sections ].filter(t => !!t).join(' · '),
-			onPick: () => ctx.onSelectAbility(HeroLogic.applyAbilityCustomization(ctx.hero, a))
+			onPick: () => ctx.onSelectAbility(a)
 		};
 	});
 

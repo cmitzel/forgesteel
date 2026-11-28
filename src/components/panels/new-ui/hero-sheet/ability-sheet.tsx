@@ -18,7 +18,8 @@ import { Utils } from '@/utils/utils';
 import { useState } from 'react';
 
 interface Props {
-	// The ability as the sheet showed it; the sheet looks it up again on the hero, so customizing shows straight away
+	// The ability as the sheet showed it; the sheet looks it up again on the hero, so customizing shows straight away.
+	// Only its id is relied on
 	ability: Ability | null;
 	hero: Hero;
 	sourcebooks: Sourcebook[];
@@ -28,6 +29,8 @@ interface Props {
 
 const characteristics = [ Characteristic.Might, Characteristic.Agility, Characteristic.Reason, Characteristic.Intuition, Characteristic.Presence ];
 const standardIDs = AbilityData.standardAbilities.map(a => a.id);
+// Not in the hero's ability list, so looked up here
+const freeStrikes = [ AbilityData.freeStrikeMelee, AbilityData.freeStrikeRanged ];
 
 const emptyCustomization = (abilityID: string): AbilityCustomization => ({
 	abilityID: abilityID,
@@ -64,16 +67,18 @@ const AbilitySheetContent = (props: Props & { ability: Ability }) => {
 
 	const hero = props.hero;
 	const id = props.ability.id;
-	const found = HeroLogic.getAbilities(hero, props.sourcebooks, standardIDs).find(a => a.ability.id === id);
-	// Free strikes aren't in the hero's list; they're customized the same way
-	const ability = found ? found.ability : HeroLogic.applyAbilityCustomization(hero, props.ability);
+	// The ability as the book has it: looked up on the hero without this ability's customization, so the
+	// customization is applied exactly once below (props.ability may already carry it)
+	const uncustomized = { ...hero, abilityCustomizations: hero.abilityCustomizations.filter(ac => ac.abilityID !== id) };
+	const found = HeroLogic.getAbilities(uncustomized, props.sourcebooks, standardIDs).find(a => a.ability.id === id);
+	const book = found?.ability ?? freeStrikes.find(a => a.id === id) ?? props.ability;
+	const ability = HeroLogic.applyAbilityCustomization(hero, book);
 	const source = found ? found.source : '';
 	const customization = hero.abilityCustomizations.find(ac => ac.abilityID === id);
 
 	const rollSection = ability.sections.find(s => s.type === 'roll');
-	const rollBonus = rollSection ?
-		(rollSection.roll.characteristic.length > 0 ? Math.max(...rollSection.roll.characteristic.map(ch => HeroLogic.getCharacteristic(hero, ch))) : rollSection.roll.bonus)
-		: 0;
+	// The same bonus as the card's Roll button, including features that change the characteristic
+	const rollBonus = rollSection ? AbilityLogic.getPowerRollBonusValue(ability, hero) : 0;
 
 	const hasCost = ability.cost !== 'signature';
 	const hasRange = ability.distance.some(d => ![ AbilityDistanceType.Self, AbilityDistanceType.Special ].includes(d.type));
@@ -122,7 +127,7 @@ const AbilitySheetContent = (props: Props & { ability: Ability }) => {
 			<label className='nu-ability-sheet-field'>
 				<span className='nu-ability-sheet-label'>Name</span>
 				<Input
-					placeholder={props.ability.name}
+					placeholder={book.name}
 					allowClear={true}
 					value={customization?.name || ''}
 					onChange={e => customize(ac => ac.name = e.target.value)}

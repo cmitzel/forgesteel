@@ -51,13 +51,30 @@ const SNIPPET = 36;
 
 const textOf = (el: Element | null | undefined) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
 
-// Every match under root, one result per card: an ability, a sheet card, an editor part, or else the section itself
-const findResults = (root: HTMLElement, query: string): FindResult[] => {
-	const needle = query.trim().toLowerCase();
-	if (!needle) {
-		return [];
-	}
+// Case-insensitive matches in the original text, so the positions are always the text's own (lower-casing can change
+// a string's length, e.g. 'İ', which would put ranges in the wrong place)
+const getMatches = (raw: string, pattern: RegExp) => [ ...raw.matchAll(pattern) ]
+	.filter(m => m[0].length > 0)
+	.map(m => ({ index: m.index, length: m[0].length }));
 
+const getPattern = (query: string) => {
+	const needle = query.trim();
+	return needle ? new RegExp(needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi') : null;
+};
+
+const getSnippet = (raw: string, index: number, length: number) => {
+	const start = Math.max(0, index - SNIPPET);
+	const end = Math.min(raw.length, index + length + SNIPPET);
+	return {
+		before: (start > 0 ? '…' : '') + raw.slice(start, index),
+		match: raw.slice(index, index + length),
+		after: raw.slice(index + length, end) + (end < raw.length ? '…' : '')
+	};
+};
+
+// Every match under root, one result per card: an ability, a sheet card, an editor part, or else the section itself.
+// Stops one past the limit, so the caller can tell the list was cut short
+const findResults = (root: HTMLElement, pattern: RegExp): FindResult[] => {
 	const results = new Map<HTMLElement, FindResult>();
 	const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
 		acceptNode: node => {
@@ -72,39 +89,32 @@ const findResults = (root: HTMLElement, query: string): FindResult[] => {
 	let node = walker.nextNode();
 	while (node) {
 		const raw = node.textContent ?? '';
-		const text = raw.toLowerCase();
-		let index = text.indexOf(needle);
-		while (index !== -1) {
-			const parent = node.parentElement!;
+		getMatches(raw, pattern).forEach(m => {
+			const parent = node!.parentElement!;
 			const section = parent.closest<HTMLElement>('[data-section]');
 			const card = parent.closest<HTMLElement>('.nu-abl, .nu-sheet-card, .nu-flow-feature, .nu-skills-list');
 			const target = card ?? section ?? parent;
 
 			const range = document.createRange();
-			range.setStart(node, index);
-			range.setEnd(node, index + needle.length);
+			range.setStart(node!, m.index);
+			range.setEnd(node!, m.index + m.length);
 
 			const existing = results.get(target);
 			if (existing) {
 				existing.ranges.push(range);
-			} else if (results.size < MAX_RESULTS) {
+			} else if (results.size <= MAX_RESULTS) {
 				const sectionName = textOf(section?.querySelector('.nu-hero-section-heading')) || section?.getAttribute('aria-label') || '';
 				const cardName = card ? textOf(card.querySelector('.nu-abl-name, .nu-sheet-card-title, .nu-flow-feature-name, h3, h4')) : '';
-				const start = Math.max(0, index - SNIPPET);
-				const end = Math.min(raw.length, index + needle.length + SNIPPET);
 				results.set(target, {
 					key: results.size,
 					target: target,
 					title: cardName || sectionName,
 					section: cardName ? sectionName : '',
-					before: (start > 0 ? '…' : '') + raw.slice(start, index),
-					match: raw.slice(index, index + needle.length),
-					after: raw.slice(index + needle.length, end) + (end < raw.length ? '…' : ''),
+					...getSnippet(raw, m.index, m.length),
 					ranges: [ range ]
 				});
 			}
-			index = text.indexOf(needle, index + needle.length);
-		}
+		});
 		node = walker.nextNode();
 	}
 
@@ -112,38 +122,25 @@ const findResults = (root: HTMLElement, query: string): FindResult[] => {
 };
 
 // Off-page sources: one result each, with the first match as the snippet
-const findSources = (sources: FindSource[], query: string, from: number): FindResult[] => {
-	const needle = query.trim().toLowerCase();
-	if (!needle) {
-		return [];
-	}
-
+const findSources = (sources: FindSource[], pattern: RegExp, from: number): FindResult[] => {
 	const results: FindResult[] = [];
 	sources.forEach(source => {
-		const raw = `${source.title} · ${source.text}`.replace(/\s+/g, ' ');
-		const text = raw.toLowerCase();
-		let index = text.indexOf(needle);
-		if ((index === -1) || (from + results.length >= MAX_RESULTS)) {
+		if (from + results.length > MAX_RESULTS) {
 			return;
 		}
-		const first = index;
-		let count = 0;
-		while (index !== -1) {
-			count++;
-			index = text.indexOf(needle, index + needle.length);
+		const raw = `${source.title} · ${source.text}`.replace(/\s+/g, ' ');
+		const matches = getMatches(raw, pattern);
+		if (matches.length === 0) {
+			return;
 		}
-		const start = Math.max(0, first - SNIPPET);
-		const end = Math.min(raw.length, first + needle.length + SNIPPET);
 		results.push({
 			key: from + results.length,
 			onPick: source.onPick,
 			title: source.title,
 			section: source.section,
-			before: (start > 0 ? '…' : '') + raw.slice(start, first),
-			match: raw.slice(first, first + needle.length),
-			after: raw.slice(first + needle.length, end) + (end < raw.length ? '…' : ''),
+			...getSnippet(raw, matches[0].index, matches[0].length),
 			ranges: [],
-			count: count
+			count: matches.length
 		});
 	});
 
@@ -157,23 +154,28 @@ const findSources = (sources: FindSource[], query: string, from: number): FindRe
 export const FindSheet = (props: Props) => {
 	const [ query, setQuery ] = useState<string>('');
 	const [ results, setResults ] = useState<FindResult[]>([]);
+	// More places matched than are listed
+	const [ truncated, setTruncated ] = useState<boolean>(false);
 	const timer = useRef<number | undefined>(undefined);
 
 	const run = (value: string) => {
-		const onPage = props.root.current ? findResults(props.root.current, value) : [];
-		return [ ...onPage, ...findSources(props.sources ?? [], value, onPage.length) ];
+		const pattern = getPattern(value);
+		const onPage = pattern && props.root.current ? findResults(props.root.current, pattern) : [];
+		const all = pattern ? [ ...onPage, ...findSources(props.sources ?? [], pattern, onPage.length) ] : [];
+		setTruncated(all.length > MAX_RESULTS);
+		setResults(all.slice(0, MAX_RESULTS));
 	};
 
 	const search = (value: string) => {
 		setQuery(value);
-		setResults(run(value));
+		run(value);
 	};
 
 	// Reopening keeps the last search, run again against the page as it is now
 	useEffect(() => {
 		if (props.open) {
 			clearHighlights();
-			setResults(run(query));
+			run(query);
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [ props.open ]);
@@ -215,7 +217,7 @@ export const FindSheet = (props: Props) => {
 		if (results.length === 0) {
 			return 'No matches';
 		}
-		return results.length === MAX_RESULTS ? `First ${MAX_RESULTS} places` : `${results.length} ${results.length === 1 ? 'place' : 'places'}`;
+		return truncated ? `First ${MAX_RESULTS} places` : `${results.length} ${results.length === 1 ? 'place' : 'places'}`;
 	};
 
 	return (

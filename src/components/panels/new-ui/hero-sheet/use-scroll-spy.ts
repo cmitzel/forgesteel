@@ -58,8 +58,12 @@ export const useScrollSpy = (rootRef: RefObject<HTMLDivElement | null>, pinnedRe
 
 		update();
 		scroller.addEventListener('scroll', onScroll, { passive: true });
+		// Sections can change height without a scroll (an edit, a switch, a collapsed part), which moves the line
+		const resize = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onScroll) : null;
+		resize?.observe(root);
 		return () => {
 			scroller.removeEventListener('scroll', onScroll);
+			resize?.disconnect();
 			window.cancelAnimationFrame(frame);
 		};
 		// The caller's deps are the sheet's own state; the refs are stable
