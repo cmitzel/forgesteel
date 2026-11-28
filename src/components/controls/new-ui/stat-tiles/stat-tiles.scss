@@ -98,3 +98,8 @@ html[data-ui='new'] {
 		}
 	}
 }
+
+html[data-ui='new'] .nu-stat-tile-label .nu-glyph--chip {
+	margin-right: 6px;
+	font-size: 18px;
+}

@@ -190,6 +190,22 @@ Problems: shared components sit in the hero-sheet folder and all depend on one 2
 3. Tag and TabStrip.
 4. Classic pieces, most used first: hero state dialogs, choice pickers, pick previews.
 
+## Phase 6e — Leftovers (classic code under the hero sheet and editor)
+
+Added 2026-11-27, after Phase 6d steps 1–2. Each step is its own commit and check-in. "Sheet" means the new UI `Sheet` (bottom sheet on phones, side sheet otherwise) unless it says otherwise.
+
+1. **ElementView** (`panels/new-ui/elements/element-view/`): one reading view for an ancestry, culture, career, class, subclass, complication, kit or title: name, a meta line, the description, then each feature as a `FeatureCard` (abilities as ability cards), in the same order as the editor's reading column. Used by:
+   - an **ElementSheet** that replaces the classic element dialog when the hero sheet opens a name (ancestry, culture, career, class, complication, kit, title);
+   - the editor's **pick-dialog previews**, replacing the classic `AncestryPanel` / `CulturePanel` / `CareerPanel` / `ClassPanel` / `ComplicationPanel` / `SubclassPanel`.
+   Monsters, followers and fixtures keep the classic dialog until the Library (Phase 8).
+2. **Choice controls in the editor**, replacing `FeatureConfigPanel` type by type, most common first: SkillChoice, LanguageChoice, Perk, Kit, ClassAbility, Choice (pick a feature), Domain, then the rest (AncestryChoice, AncestryFeatureChoice, Companion, Complication, DomainFeature, ItemChoice, Retainer, SkillCancelChoice, SummonChoice, TaggedFeatureChoice, TitleChoice, Toggle). Pattern: the feature's text, then what's chosen as plain chips, then **Choose…** / **Change** opening the editor's existing PickDialog (list + preview + search). Types not yet converted keep the classic panel.
+3. **Hero state dialogs used at the table**, as sheets in the hero sheet's style: Inventory, Titles, Projects, Conditional features, Take a respite, then Resources (XP, wealth, renown, level up). The vitals sheets (stamina, recoveries, surges…) already exist.
+4. **Characteristic sheet**: the value, what it's used for, the skills and abilities that use it, and the roller (classic until Phase 7).
+5. **Editor sections**: Skills & languages (replacing `SkillsLanguagesSection`), class characteristics and level (replacing `class-section` pieces), and the Options section's sourcebooks / tutorial / extensions panels restyled in place.
+6. **Housekeeping**: a home for the `.nu-glyph` styles (with StatTiles, not the ability card); the scrolling-page layout (scroll container, rail, sections, current-section bar) out of `hero-sheet.scss` into a shared stylesheet the editor imports instead of `hero-sheet.scss`; short summaries in `FeatureCard` for the common mechanical features (bonus, speed, size, language, proficiency, damage modifier) so `InfoFeature` is only a last resort.
+
+**Not in this phase:** the roller (Phase 7), the retinue section (with the Session work, Phase 9, since it's monster stat blocks), the Customize and Hero options dialogs (rarely used; editor territory), the rules Reference dialog, and Tag / TabStrip (the new UI uses no antd `Tag`, and its `Segmented` controls have ≤3 options, which DESIGN.md allows).
+
 ## Phase 7 — Dice dialog
 
 A new roll dialog for the new UI that reuses `RollModal`'s logic (characteristics, `RollState` edges/banes, condition warnings). Extract the maths into a pure function in `src/logic/` and test it.

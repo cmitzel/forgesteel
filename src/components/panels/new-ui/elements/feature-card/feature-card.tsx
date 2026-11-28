@@ -2,6 +2,7 @@ import { Feature, FeatureMultiple, FeaturePackage, FeaturePotencyResistance, Fea
 import { Ability } from '@/models/ability';
 import { AbilityLogic } from '@/logic/ability-logic';
 import { FeatureType } from '@/enums/feature-type';
+import { FormatLogic } from '@/logic/format-logic';
 import { Hero } from '@/models/hero';
 import { HeroAbilityCard } from '@/components/panels/new-ui/elements/ability-card/ability-card';
 import { HeroLogic } from '@/logic/hero-logic';
@@ -103,6 +104,43 @@ const SurgeGainBody = (props: { feature: FeatureSurgeGain }) => {
 	);
 };
 
+// A labelled value under the text
+const Stat = (props: { label: string, value: string }) => (
+	<div className='nu-feature-stat'>
+		<span className='nu-feature-stat-label'>{props.label}</span>
+		<span>{props.value}</span>
+	</div>
+);
+
+// The common mechanical features, as a short labelled line, so the shared details renderer is only a last resort
+const getSummary = (feature: Feature) => {
+	switch (feature.type) {
+		case FeatureType.Bonus:
+			return <Stat label={feature.data.field} value={FormatLogic.getModifier(feature.data)} />;
+		case FeatureType.Speed:
+			return <Stat label='Speed' value={feature.data.speed.toString()} />;
+		case FeatureType.Size:
+			return <Stat label='Size' value={FormatLogic.getSize(feature.data.size)} />;
+		case FeatureType.Language:
+			return <Stat label='Language' value={feature.data.language} />;
+		case FeatureType.MovementMode:
+			return <Stat label='Movement' value={feature.data.mode} />;
+		case FeatureType.SaveThreshold:
+			return <Stat label='Save' value={`${feature.data.value}+`} />;
+		case FeatureType.DamageModifier:
+			return <Stat label='Damage' value={feature.data.modifiers.map(FormatLogic.getDamageModifier).join(', ')} />;
+		case FeatureType.Proficiency:
+			return (
+				<>
+					{feature.data.weapons.length > 0 ? <Stat label='Weapons' value={feature.data.weapons.join(', ')} /> : null}
+					{feature.data.armor.length > 0 ? <Stat label='Armor' value={feature.data.armor.join(', ')} /> : null}
+				</>
+			);
+		default:
+			return null;
+	}
+};
+
 // What a feature adds below its text, by type; prose features have nothing more
 const Body = (props: { feature: Feature, hero: Hero, sourcebooks?: Sourcebook[], onSelectAbility?: (ability: Ability) => void }) => {
 	switch (props.feature.type) {
@@ -117,12 +155,14 @@ const Body = (props: { feature: Feature, hero: Hero, sourcebooks?: Sourcebook[],
 		case FeatureType.Text:
 		case FeatureType.PackageContent:
 			return null;
-		default:
-			// Mechanical features (bonuses, speeds, proficiencies…) that have no text of their own say what they grant
-			// with the shared details renderer, so nothing goes missing in the editor
-			return props.feature.description ?
-				null
-				: <div className='nu-feature-info'><InfoFeature feature={props.feature} hero={props.hero} sourcebooks={props.sourcebooks ?? []} /></div>;
+		default: {
+			// Mechanical features with no text of their own say what they grant: a short line for the common ones,
+			// else the shared details renderer, so nothing goes missing in the editor
+			if (props.feature.description) {
+				return null;
+			}
+			return getSummary(props.feature) ?? <div className='nu-feature-info'><InfoFeature feature={props.feature} hero={props.hero} sourcebooks={props.sourcebooks ?? []} /></div>;
+		}
 	}
 };
 

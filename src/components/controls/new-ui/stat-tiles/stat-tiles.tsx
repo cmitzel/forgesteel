@@ -1,5 +1,6 @@
 import { ReactNode } from 'react';
 
+import '@/components/controls/new-ui/glyph/glyph.scss';
 import './stat-tiles.scss';
 
 export interface StatTile {

@@ -10,6 +10,7 @@ import { HeroVitals } from '@/components/panels/new-ui/hero-sheet/hero-vitals';
 import { SectionHead } from '@/components/controls/new-ui/section-head/section-head';
 import { useLayout } from '@/hooks/use-layout';
 
+import '@/components/controls/new-ui/scroll-page/scroll-page.scss';
 import './hero-sheet.scss';
 
 interface Props extends HeroSheetContext {

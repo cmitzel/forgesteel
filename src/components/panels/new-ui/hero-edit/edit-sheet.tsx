@@ -34,7 +34,7 @@ import { TutorialMode } from '@/enums/tutorial-mode';
 import { Utils } from '@/utils/utils';
 import { useLayout } from '@/hooks/use-layout';
 
-import '@/components/panels/new-ui/hero-sheet/hero-sheet.scss';
+import '@/components/controls/new-ui/scroll-page/scroll-page.scss';
 import './edit-sheet.scss';
 
 // Each section's heading and prompt, and its pick's dialog title

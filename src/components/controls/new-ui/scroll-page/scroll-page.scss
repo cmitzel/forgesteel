@@ -1,0 +1,331 @@
+// The scrolling page shared by the hero sheet and the hero editor: the pinned block, the current-section bar, the
+// rail, sections and their sticky headings, dividers and group headings. Reference: docs/new-ui/PLAN.md → Phase 6e.
+html[data-ui='new'] {
+	.nu-hero-sheet {
+		--nu-pinned-h: 0px;
+		position: relative;
+	}
+
+	.nu-hero-pinned {
+		position: sticky;
+		top: 0;
+		z-index: 5;
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-2);
+		padding: var(--nu-space-3) var(--nu-space-6);
+		background: var(--fs-surface);
+		border-bottom: 2px solid var(--nu-gold);
+	}
+
+	.nu-hero-sheet--stacked .nu-hero-pinned {
+		gap: 0;
+		padding: var(--nu-space-2) var(--nu-space-4) 0;
+	}
+
+	// #region Current section bar, Jump, section menu (phone and tablet)
+
+	.nu-hero-current {
+		appearance: none;
+		display: flex;
+		align-items: center;
+		gap: var(--nu-space-2);
+		margin: 0 calc(-1 * var(--nu-space-4));
+		padding: 10px var(--nu-space-4);
+		border: 0;
+		border-top: 1px solid var(--nu-hairline);
+		background: var(--fs-surface);
+		color: var(--fs-text);
+		font-family: var(--nu-font-chapter);
+		font-size: 14px;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-align: left;
+		text-transform: uppercase;
+		cursor: pointer;
+
+		&:focus-visible {
+			outline: 2px solid var(--nu-focus);
+			outline-offset: -2px;
+		}
+	}
+
+	// #endregion
+
+	// #region Rail and sections
+	.nu-hero-body {
+		// Own stacking context, under the pinned block: shared panels inside set their own z-index
+		// (ability-info-panel puts its action type at z-index 10), which would otherwise paint over the pinned vitals
+		position: relative;
+		z-index: 0;
+		isolation: isolate;
+		display: flex;
+		align-items: flex-start;
+		gap: var(--nu-space-6);
+		padding: var(--nu-space-4) var(--nu-space-6) var(--nu-space-12);
+	}
+
+	.nu-hero-sheet--stacked .nu-hero-body {
+		display: block;
+		// Room for the Jump button over the last section
+		padding: var(--nu-space-3) var(--nu-space-4) 96px;
+	}
+
+	.nu-hero-rail {
+		position: sticky;
+		top: calc(var(--nu-pinned-h) + var(--nu-space-4));
+		flex: 0 0 172px;
+		display: flex;
+		flex-direction: column;
+		max-height: calc(100dvh - var(--nu-pinned-h) - 120px);
+		overflow-y: auto;
+	}
+
+	.nu-hero-rail-caption {
+		margin-bottom: var(--nu-space-2);
+		color: var(--nu-gold-text);
+		font-family: var(--nu-font-chapter);
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: 0.18em;
+		text-transform: uppercase;
+	}
+
+	.nu-hero-rail-link {
+		position: relative;
+		padding: 8px var(--nu-space-3) 8px 28px;
+		color: var(--nu-ink-muted);
+		font-family: var(--nu-font-chapter);
+		font-size: 14px;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		line-height: 1.25;
+		text-decoration: none;
+		text-transform: uppercase;
+
+		&:hover {
+			color: var(--fs-text);
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--nu-focus);
+			outline-offset: -2px;
+		}
+	}
+
+	.nu-hero-rail-link--current {
+		background: var(--nu-selected-wash);
+		color: var(--fs-text);
+
+		&::before {
+			content: '◆';
+			position: absolute;
+			left: 10px;
+			color: var(--nu-gold);
+			font-size: 9px;
+			line-height: 18px;
+		}
+	}
+
+	.nu-hero-rail-actions {
+		display: flex;
+		flex-direction: column;
+		margin-top: var(--nu-space-4);
+		padding-top: var(--nu-space-3);
+		border-top: 1px solid var(--nu-hairline);
+	}
+
+	.nu-hero-rail-action {
+		appearance: none;
+		margin: 0;
+		padding: 6px var(--nu-space-3) 6px 28px;
+		border: 0;
+		background: transparent;
+		color: var(--nu-ink-muted);
+		font: inherit;
+		font-size: 14px;
+		text-align: left;
+		cursor: pointer;
+
+		&:hover {
+			color: var(--fs-text);
+			text-decoration: underline;
+		}
+	}
+
+	.nu-hero-sections {
+		flex: 1 1 auto;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-8);
+	}
+
+	.nu-hero-section {
+		scroll-margin-top: calc(var(--nu-pinned-h) + var(--nu-space-2));
+	}
+
+	.nu-sheet-subheading {
+		margin: var(--nu-space-4) 0 var(--nu-space-2);
+		color: var(--nu-gold-text);
+		font-family: var(--nu-font-chapter);
+		font-size: 13px;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+
+		&:first-child {
+			margin-top: 0;
+		}
+	}
+	// #endregion
+
+	.nu-hero-sheet--stacked .nu-hero-pinned {
+		padding: 0;
+		background: var(--fs-surface);
+	}
+
+	// #region Notched rail
+
+	.nu-hero-sheet--wide .nu-hero-rail {
+		flex-basis: 180px;
+		padding-top: 6px;
+		overflow: visible;
+	}
+
+	.nu-notched {
+		--nu-notch: 12px;
+		padding: 1px;
+		background: var(--nu-gold);
+	}
+
+	.nu-notched,
+	.nu-notched-in {
+		clip-path: polygon(var(--nu-notch) 0, calc(100% - var(--nu-notch)) 0, 100% var(--nu-notch), 100% calc(100% - var(--nu-notch)), calc(100% - var(--nu-notch)) 100%, var(--nu-notch) 100%, 0 calc(100% - var(--nu-notch)), 0 var(--nu-notch));
+	}
+
+	.nu-notched-in {
+		--nu-notch: 11px;
+		padding: 18px 6px 16px;
+		background: var(--fs-surface);
+	}
+
+	.nu-ornament {
+		position: relative;
+		z-index: 1;
+		align-self: center;
+		height: 0;
+		color: var(--nu-gold);
+		font-size: 12px;
+		line-height: 0;
+	}
+
+	.nu-hero-rail .nu-hero-rail-caption {
+		text-align: center;
+	}
+
+	.nu-hero-rail .nu-hero-rail-link {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding: 7px 8px;
+		font-size: 13px;
+		letter-spacing: 0.06em;
+		white-space: nowrap;
+
+		.nu-hero-diamond {
+			width: 10px;
+			color: transparent;
+			font-size: 8px;
+		}
+	}
+
+	.nu-hero-rail .nu-hero-rail-link--current .nu-hero-diamond {
+		color: var(--nu-gold);
+	}
+
+	.nu-hero-rail-actions {
+		margin-top: var(--nu-space-4);
+	}
+
+	// #endregion
+
+	.nu-divider {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		margin: var(--nu-space-6) 0 var(--nu-space-4);
+		color: var(--nu-gold);
+
+		&::before,
+		&::after {
+			content: '';
+			flex: 1 1 0;
+			height: 1px;
+		}
+
+		&::before {
+			background: linear-gradient(to right, transparent, color-mix(in srgb, var(--nu-gold) 70%, transparent) 15%);
+		}
+
+		&::after {
+			background: linear-gradient(to left, transparent, color-mix(in srgb, var(--nu-gold) 70%, transparent) 15%);
+		}
+
+		> span {
+			font-size: 13px;
+			line-height: 1;
+		}
+	}
+
+	// An ability group's heading, with its "Standard" switch at the right
+	.nu-ability-group-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--nu-space-3);
+	}
+
+	.nu-group-rule {
+		padding-bottom: 4px;
+		background-image: linear-gradient(to right, transparent, color-mix(in srgb, var(--nu-gold) 65%, transparent) 10%, color-mix(in srgb, var(--nu-gold) 65%, transparent) 90%, transparent);
+		background-repeat: no-repeat;
+		background-position: bottom;
+		background-size: 100% 1px;
+	}
+}
+
+// Sticky headings: a section's heading stays under the pinned block while its section scrolls past, and an
+// ability group's heading (Main actions, Maneuvers…) stays under that. Each is pushed off when its section or
+// group ends, since sticky stays inside its parent.
+html[data-ui='new'] {
+	.nu-hero-sheet {
+		--nu-section-head-h: 52px;
+	}
+
+	.nu-hero-sheet--wide .nu-hero-section-head {
+		position: sticky;
+		top: var(--nu-pinned-h);
+		z-index: 20;
+		// A fixed height, with its spacing inside, so the group heading below can sit flush against it
+		box-sizing: border-box;
+		height: var(--nu-section-head-h);
+		margin-bottom: 0;
+		padding-bottom: var(--nu-space-2);
+		background: var(--fs-canvas);
+	}
+
+	// Phone and tablet: the current-section bar already names the section, so only group headings stick
+	.nu-ability-group-head {
+		position: sticky;
+		top: var(--nu-pinned-h);
+		z-index: 19;
+		margin-top: 0;
+		padding-top: var(--nu-space-2);
+		background-color: var(--fs-canvas);
+	}
+
+	.nu-hero-sheet--wide .nu-ability-group-head {
+		top: calc(var(--nu-pinned-h) + var(--nu-section-head-h));
+	}
+}

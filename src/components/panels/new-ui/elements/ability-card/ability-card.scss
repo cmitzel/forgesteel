@@ -35,21 +35,6 @@ html[data-ui='new'] {
 		}
 	}
 
-	.nu-glyph {
-		font-family: 'Draw Steel Glyphs', sans-serif;
-		font-weight: 400;
-		letter-spacing: 0;
-		text-transform: none;
-	}
-
-	// A characteristic letter as a small block (m a r i p)
-	.nu-glyph--chip {
-		color: var(--fs-text);
-		font-size: 20px;
-		line-height: 1;
-		vertical-align: -3px;
-	}
-
 	.nu-abl {
 		--nu-abl-colour: var(--nu-ink-muted);
 		min-width: 0;
