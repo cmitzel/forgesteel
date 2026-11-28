@@ -1,11 +1,12 @@
 import { AppFooter, FooterParams } from '@/components/panels/app-footer/app-footer';
-import { Button, Segmented, Select, Space } from 'antd';
+import { Button, Modal, Segmented, Select, Space } from 'antd';
 import { CloseOutlined, SaveOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import { CultureData, EnvironmentData, OrganizationData, UpbringingData } from '@/data/culture-data';
+import { EditFolderButton, EditPortrait, EditableName } from '@/components/panels/new-ui/hero-edit/edit-identity';
 import { Feature, FeatureClassAbilityData, FeatureData } from '@/models/feature';
 import { Hero, HeroEditTab } from '@/models/hero';
+import { useEffect, useMemo, useState } from 'react';
 import { useHeroes, useOptions } from '@/contexts/data-context';
-import { useMemo, useState } from 'react';
 import { Ancestry } from '@/models/ancestry';
 import { AncestrySection } from '@/components/pages/heroes/hero-edit/ancestry-section/ancestry-section';
 import { AppHeader } from '@/components/panels/app-header/app-header';
@@ -20,6 +21,8 @@ import { ComplicationSection } from '@/components/pages/heroes/hero-edit/complic
 import { Culture } from '@/models/culture';
 import { CultureSection } from '@/components/pages/heroes/hero-edit/culture-section/culture-section';
 import { DetailsSection } from '@/components/pages/heroes/hero-edit/details-section/details-section';
+import { EditSheet } from '@/components/panels/new-ui/hero-edit/edit-sheet';
+import { EditStatus } from '@/components/panels/new-ui/hero-edit/edit-marks';
 import { Element } from '@/models/element';
 import { ErrorBoundary } from '@/components/controls/error-boundary/error-boundary';
 import { ExtensionLogic } from '@/logic/extension-logic';
@@ -27,10 +30,14 @@ import { FeatureLogic } from '@/logic/feature-logic';
 import { FeatureType } from '@/enums/feature-type';
 import { Format } from '@/utils/format';
 import { HeroClass } from '@/models/class';
+import { HeroIdentityLine } from '@/components/panels/new-ui/hero-identity/hero-identity';
 import { HeroLogic } from '@/logic/hero-logic';
 import { HeroUpdateLogic } from '@/logic/update/hero-update-logic';
+import { PageState } from '@/enums/page-state';
 import { PageToolbar } from '@/components/panels/new-ui/page-toolbar/page-toolbar';
+import { Modal as PanelModal } from '@/components/modals/modal/modal';
 import { SearchBox } from '@/components/controls/text-input/text-input';
+import { Sheet } from '@/components/controls/new-ui/sheet/sheet';
 import { SkillsLanguagesSection } from '@/components/pages/heroes/hero-edit/skills-languages-section/skills-languages-section';
 import { Sourcebook } from '@/models/sourcebook';
 import { SourcebookLogic } from '@/logic/sourcebook-logic';
@@ -39,20 +46,14 @@ import { SubClass } from '@/models/subclass';
 import { TutorialMode } from '@/enums/tutorial-mode';
 import { Utils } from '@/utils/utils';
 import { useIsSmall } from '@/hooks/use-is-small';
+import { useLayout } from '@/hooks/use-layout';
 import { useNavigation } from '@/hooks/use-navigation';
 import { useNewUI } from '@/hooks/use-new-ui';
+import { usePageChrome } from '@/components/main/new-ui/page-chrome-context';
 import { useParams } from 'react-router';
 import { useTitle } from '@/hooks/use-title';
 
 import './hero-edit-page.scss';
-
-enum PageState {
-	Blank = '',
-	Optional = 'Optional',
-	NotStarted = 'Not Started',
-	InProgress = 'In Progress',
-	Completed = 'Completed'
-}
 
 interface Props {
 	sourcebooks: Sourcebook[];
@@ -61,15 +62,33 @@ interface Props {
 	importSourcebook: (sourcebook: Sourcebook) => void;
 }
 
+// The classic editor's eight tabs, so a new UI URL still opens there
+const toClassicTab = (tab: HeroEditTab): HeroEditTab => {
+	switch (tab) {
+		case 'background':
+			return 'culture';
+		case 'finish':
+			return 'selections';
+		default:
+			return tab;
+	}
+};
+
 export const HeroEditPage = (props: Props) => {
 	const isSmall = useIsSmall();
 	const options = useOptions();
 	const heroes = useHeroes();
 	const navigation = useNavigation();
 	const newUI = useNewUI();
-	const { heroID, page } = useParams<{ heroID: string; page: HeroEditTab }>();
+	const { heroID, page: urlPage } = useParams<{ heroID: string; page: HeroEditTab }>();
+	// The classic editor's tabs. The new UI's sheet reads the URL page itself, so its old part URLs still open the right place
+	const page: HeroEditTab = toClassicTab(urlPage!);
 	const originalHero = useMemo(() => heroes.find(h => h.id === heroID)!, [ heroID, heroes ]);
 	const [ hero, setHero ] = useState<Hero>(Utils.copy(originalHero));
+	// A hero with nothing picked when the editor opened is being created rather than edited
+	// On phones the portrait, name and folder sit at the top of the sheet, to keep the top of the screen clear
+	const phone = useLayout() === 'compact';
+	const isNewHero = !originalHero.name && !originalHero.ancestry && !originalHero.culture && !originalHero.career && !originalHero.class;
 	const [ dirty, setDirty ] = useState<boolean>(false);
 	const [ searchTerm, setSearchTerm ] = useState<string>('');
 	useTitle('Hero Builder');
@@ -84,7 +103,34 @@ export const HeroEditPage = (props: Props) => {
 		[ props.sourcebooks, sourcebookKey, extensionKey ]
 	);
 
-	const getPageState = (page: HeroEditTab) => {
+	// Every feature the class gives at the hero's level, including the selected subclasses'
+	const getClassFeatures = (heroClass: HeroClass) => {
+		const level = heroClass.level;
+		const features: Feature[] = [];
+		heroClass.featuresByLevel
+			.filter(lvl => lvl.level <= level)
+			.forEach(lvl => features.push(...lvl.features));
+		heroClass.subclasses
+			.filter(sc => sc.selected)
+			.forEach(sc => {
+				sc.featuresByLevel
+					.filter(lvl => lvl.level <= level)
+					.forEach(lvl => features.push(...lvl.features));
+			});
+		return features;
+	};
+
+	const countUnchosen = (features: Feature[]) => features.filter(f => FeatureLogic.isChoice(f) && !FeatureLogic.isChosen(f, hero, heroSourcebooks)).length;
+
+	// The skill and language choices made when the hero is built, which Finish (and the classic Selections tab) asks for
+	const getSelectionChoices = () => {
+		return HeroLogic.getFeatures(hero)
+			.map(f => f.feature)
+			.filter(f => f.type === FeatureType.SkillChoice || f.type === FeatureType.LanguageChoice)
+			.filter(f => f.data.selectAt === 'build');
+	};
+
+	const getPageState = (page: HeroEditTab): PageState => {
 		switch (page) {
 			case 'start':
 				return PageState.Blank;
@@ -130,19 +176,7 @@ export const HeroEditPage = (props: Props) => {
 					if (hero.class.subclasses.filter(sc => sc.selected).length < hero.class.subclassCount) {
 						return PageState.InProgress;
 					}
-					const level = hero.class.level;
-					const features: Feature[] = [];
-					hero.class.featuresByLevel
-						.filter(lvl => lvl.level <= level)
-						.forEach(lvl => features.push(...lvl.features));
-					hero.class.subclasses
-						.filter(sc => sc.selected)
-						.forEach(sc => {
-							sc.featuresByLevel
-								.filter(lvl => lvl.level <= level)
-								.forEach(lvl => features.push(...lvl.features));
-						});
-					return features.filter(f => FeatureLogic.isChoice(f)).filter(f => !FeatureLogic.isChosen(f, hero, heroSourcebooks)).length > 0 ? PageState.InProgress : PageState.Completed;
+					return countUnchosen(getClassFeatures(hero.class)) > 0 ? PageState.InProgress : PageState.Completed;
 				} else {
 					return PageState.NotStarted;
 				}
@@ -153,10 +187,7 @@ export const HeroEditPage = (props: Props) => {
 					return PageState.Optional;
 				}
 			case 'selections': {
-				const choices = HeroLogic.getFeatures(hero)
-					.map(f => f.feature)
-					.filter(f => f.type === FeatureType.SkillChoice || f.type === FeatureType.LanguageChoice)
-					.filter(f => f.data.selectAt === 'build');
+				const choices = getSelectionChoices();
 				if (choices.length === 0) {
 					return PageState.Optional;
 				}
@@ -168,7 +199,85 @@ export const HeroEditPage = (props: Props) => {
 				} else {
 					return PageState.NotStarted;
 				}
+			case 'background':
+				if (!hero.culture && !hero.career) {
+					return PageState.NotStarted;
+				}
+				return getPageState('culture') === PageState.Completed && getPageState('career') === PageState.Completed ? PageState.Completed : PageState.InProgress;
+			case 'finish':
+				return getPageState('selections');
 		}
+	};
+
+	// How many choices the step still needs: each unmet requirement and each unchosen choice counts 1
+	const getOpenChoices = (tab: HeroEditTab): number => {
+		switch (tab) {
+			case 'start':
+			case 'details':
+				return 0;
+			case 'ancestry':
+				return hero.ancestry ? countUnchosen(hero.ancestry.features) : 0;
+			case 'culture': {
+				if (!hero.culture) {
+					return 0;
+				}
+				const missing = [ hero.culture.environment, hero.culture.organization, hero.culture.upbringing ].filter(f => !f).length;
+				const features = [ hero.culture.language, hero.culture.environment, hero.culture.organization, hero.culture.upbringing ].filter((f): f is Feature => !!f);
+				return missing + countUnchosen(features);
+			}
+			case 'career':
+				if (!hero.career) {
+					return 0;
+				}
+				return countUnchosen(hero.career.features) + (hero.career.incitingIncidents.selected ? 0 : 1);
+			case 'class': {
+				if (!hero.class) {
+					return 0;
+				}
+				const characteristics = hero.class.characteristics.every(ch => ch.value === 0) ? 1 : 0;
+				const subclasses = Math.max(0, hero.class.subclassCount - hero.class.subclasses.filter(sc => sc.selected).length);
+				return characteristics + subclasses + countUnchosen(getClassFeatures(hero.class));
+			}
+			case 'complication':
+				return hero.complication ? countUnchosen(hero.complication.features) : 0;
+			case 'selections':
+				return countUnchosen(getSelectionChoices());
+			case 'background':
+				return getOpenChoices('culture') + getOpenChoices('career');
+			case 'finish':
+				return getOpenChoices('selections');
+		}
+	};
+
+	// The mark and open count for a section, part or class level, by the sheet's key
+	const getStatus = (key: string): EditStatus => {
+		const level = /^level-(\d+)$/.exec(key);
+		if (level) {
+			if (!hero.class) {
+				return { state: PageState.NotStarted, open: 0 };
+			}
+			const n = Number(level[1]);
+			const open = countUnchosen(FeatureLogic.getFeaturesFromClass(hero.class, hero.class.level, TutorialMode.Complete).filter(f => f.level === n).map(f => f.feature));
+			return { state: open > 0 ? PageState.InProgress : PageState.Completed, open };
+		}
+		switch (key) {
+			case 'class-basics': {
+				if (!hero.class) {
+					return { state: PageState.NotStarted, open: 0 };
+				}
+				const characteristics = hero.class.characteristics.every(ch => ch.value === 0) ? 1 : 0;
+				const subclasses = Math.max(0, hero.class.subclassCount - hero.class.subclasses.filter(sc => sc.selected).length);
+				const open = characteristics + subclasses;
+				return { state: open > 0 ? PageState.InProgress : PageState.Completed, open };
+			}
+			case 'think':
+			case 'hero':
+			case 'options':
+				return { state: PageState.Blank, open: 0 };
+			case 'skills':
+				return { state: getPageState('selections'), open: getOpenChoices('selections') };
+		}
+		return { state: getPageState(key as HeroEditTab), open: getOpenChoices(key as HeroEditTab) };
 	};
 
 	const clearRedundantSelections = (hero: Hero, features: Feature[]) => {
@@ -402,6 +511,13 @@ export const HeroEditPage = (props: Props) => {
 		setDirty(true);
 	};
 
+	const setNotes = (value: string) => {
+		const heroCopy = Utils.copy(hero);
+		heroCopy.state.notes = value;
+		setHero(heroCopy);
+		setDirty(true);
+	};
+
 	const setName = (value: string) => {
 		const heroCopy = Utils.copy(hero);
 		heroCopy.name = value;
@@ -453,10 +569,85 @@ export const HeroEditPage = (props: Props) => {
 		setDirty(false);
 	};
 
-	const selectRandom = () => {
+	// Leaving with unsaved changes asks first: save, discard, or keep editing
+	const [ pendingLeave, setPendingLeave ] = useState<(() => void) | null>(null);
+	const confirmLeave = (leave: () => void) => {
+		if (dirty) {
+			setPendingLeave(() => leave);
+		} else {
+			leave();
+		}
+	};
+
+	const chrome = usePageChrome();
+	const stacked = useLayout() !== 'wide';
+	useEffect(() => {
+		if (!newUI) {
+			return;
+		}
+		chrome.setBackHandler(() => confirmLeave(() => navigation.goToHeroView(heroID!)));
+		return () => chrome.setBackHandler(null);
+	});
+
+	const leaveDiscard = () => {
+		const leave = pendingLeave;
+		setDirty(false);
+		setPendingLeave(null);
+		leave?.();
+	};
+
+	const leaveSave = () => {
+		setPendingLeave(null);
+		saveChanges();
+	};
+
+	const leaveMessage = `${hero.name || 'This hero'} has changes that haven't been saved.`;
+
+	// Phones: a bottom sheet with full-width choices, Save first; elsewhere a small dialog
+	const getLeaveDialog = () => {
+		if (phone) {
+			return (
+				<Sheet open={!!pendingLeave} onClose={() => setPendingLeave(null)}>
+					{
+						pendingLeave ?
+							<PanelModal
+								toolbar={<div className='nu-leave-title'>Save your changes?</div>}
+								content={
+									<div className='nu-leave-sheet'>
+										<p>{leaveMessage}</p>
+										<Button type='primary' block={true} onClick={leaveSave}>Save</Button>
+										<Button danger={true} block={true} onClick={leaveDiscard}>Discard changes</Button>
+										<Button block={true} onClick={() => setPendingLeave(null)}>Keep editing</Button>
+									</div>
+								}
+								onClose={() => setPendingLeave(null)}
+							/>
+							: null
+					}
+				</Sheet>
+			);
+		}
+
+		return (
+			<Modal
+				open={!!pendingLeave}
+				title='Save your changes?'
+				onCancel={() => setPendingLeave(null)}
+				footer={[
+					<Button key='keep' onClick={() => setPendingLeave(null)}>Keep editing</Button>,
+					<Button key='discard' danger={true} onClick={leaveDiscard}>Discard</Button>,
+					<Button key='save' type='primary' onClick={leaveSave}>Save</Button>
+				]}
+			>
+				<p>{leaveMessage}</p>
+			</Modal>
+		);
+	};
+
+	const selectRandom = (kind: HeroEditTab) => {
 		const sourcebooks = heroSourcebooks;
 
-		switch (page) {
+		switch (kind) {
 			case 'ancestry':
 				setAncestry(Collections.draw(SourcebookLogic.getAncestries(sourcebooks).filter(a => Utils.textMatches([ a.name, a.description ], searchTerm))));
 				break;
@@ -475,35 +666,29 @@ export const HeroEditPage = (props: Props) => {
 		}
 	};
 
-	const getTabLabel = (tab: HeroEditTab) => {
-		return Format.capitalize(tab, '-');
+	const getTabLabel = (tab: HeroEditTab) => Format.capitalize(tab, '-');
+
+	// The five steps where one element is picked from a list
+	const getPick = () => {
+		switch (page) {
+			case 'ancestry':
+				return { pickable: true, picked: !!hero.ancestry, name: hero.ancestry?.name, unselect: hero.ancestry ? () => setAncestry(null) : undefined };
+			case 'culture':
+				return { pickable: true, picked: !!hero.culture, name: hero.culture?.name, unselect: hero.culture ? () => setCulture(null) : undefined };
+			case 'career':
+				return { pickable: true, picked: !!hero.career, name: hero.career?.name, unselect: hero.career ? () => setCareer(null) : undefined };
+			case 'class':
+				return { pickable: true, picked: !!hero.class, name: hero.class?.name, unselect: hero.class ? () => setClass(null) : undefined };
+			case 'complication':
+				return { pickable: true, picked: !!hero.complication, name: hero.complication?.name, unselect: hero.complication ? () => setComplication(null) : undefined };
+		}
+		return { pickable: false, picked: false, name: undefined, unselect: undefined };
 	};
 
 	const getControls = () => {
-		let allowRandom = false;
-		let unselect = undefined;
-		switch (page) {
-			case 'ancestry':
-				allowRandom = !hero.ancestry;
-				unselect = hero.ancestry ? () => setAncestry(null) : undefined;
-				break;
-			case 'culture':
-				allowRandom = !hero.culture;
-				unselect = hero.culture ? () => setCulture(null) : undefined;
-				break;
-			case 'career':
-				allowRandom = !hero.career;
-				unselect = hero.career ? () => setCareer(null) : undefined;
-				break;
-			case 'class':
-				allowRandom = !hero.class;
-				unselect = hero.class ? () => setClass(null) : undefined;
-				break;
-			case 'complication':
-				allowRandom = !hero.complication;
-				unselect = hero.complication ? () => setComplication(null) : undefined;
-				break;
-		}
+		const pick = getPick();
+		const allowRandom = pick.pickable && !pick.picked;
+		const unselect = pick.unselect;
 
 		return (
 			<div className='page-controls'>
@@ -555,7 +740,7 @@ export const HeroEditPage = (props: Props) => {
 						/>
 				}
 				<Space orientation='vertical' size={4}>
-					{!isSmall ? <Button disabled={!allowRandom || !!searchTerm} icon={<ThunderboltOutlined />} onClick={selectRandom}>Random</Button> : null}
+					{!isSmall ? <Button disabled={!allowRandom || !!searchTerm} icon={<ThunderboltOutlined />} onClick={() => selectRandom(page)}>Random</Button> : null}
 					<Button disabled={!unselect} icon={<CloseOutlined />} onClick={unselect}>Unselect</Button>
 				</Space>
 			</div>
@@ -570,6 +755,8 @@ export const HeroEditPage = (props: Props) => {
 				return !hero.culture;
 			case 'career':
 				return !hero.career;
+			case 'background':
+				return !hero.culture || !hero.career;
 			case 'class':
 				return !hero.class;
 			case 'complication':
@@ -681,11 +868,32 @@ export const HeroEditPage = (props: Props) => {
 						<PageToolbar
 							eyebrow='Heroes · Edit'
 							title={hero.name || 'Unnamed Hero'}
-							secondary={[
-								{ key: 'cancel', label: 'Cancel', icon: <CloseOutlined />, onClick: () => navigation.goToHeroView(heroID!) }
-							]}
-							primary={{ key: 'save', label: 'Save Changes', icon: <SaveOutlined />, disabled: !dirty, onClick: saveChanges }}
-							extra={<SearchBox disabled={!allowSearch()} searchTerm={searchTerm} setSearchTerm={setSearchTerm} />}
+							leading={phone ? undefined : <EditPortrait hero={hero} size={isSmall ? 48 : 64} setPicture={setPicture} />}
+							titleEditor={phone ? undefined : <EditableName hero={hero} setName={setName} />}
+							barTitle={isNewHero ? 'New Hero' : 'Edit Hero'}
+							details={
+								// On phones the identity line and folder are at the top of the sheet instead
+								phone ?
+									undefined
+									:
+									<div className='nu-edit-header-details'>
+										<HeroIdentityLine
+											hero={hero}
+											onSelectAncestry={() => navigation.goToHeroEdit(heroID!, 'ancestry')}
+											onSelectClass={() => navigation.goToHeroEdit(heroID!, 'class')}
+											onSelectCareer={() => navigation.goToHeroEdit(heroID!, 'career')}
+										/>
+										<EditFolderButton hero={hero} setFolder={setFolder} />
+									</div>
+							}
+							// Phone and tablet: Save sits top right and the header's Back asks about unsaved changes, so there's no Cancel
+							secondary={
+								stacked ?
+									[]
+									: [ { key: 'cancel', label: 'Cancel', icon: <CloseOutlined />, onClick: () => confirmLeave(() => navigation.goToHeroView(heroID!)) } ]
+							}
+							primary={{ key: 'save', label: stacked ? 'Save' : 'Save Changes', icon: <SaveOutlined />, disabled: !dirty, onClick: saveChanges }}
+							primaryInHeader={true}
 						/>
 						:
 						<AppHeader subheader='Hero Builder'>
@@ -700,10 +908,48 @@ export const HeroEditPage = (props: Props) => {
 				}
 				<ErrorBoundary>
 					<div className={isSmall ? 'hero-edit-page-content small' : 'hero-edit-page-content'}>
-						{getControls()}
-						{getContent()}
+						{
+							newUI ?
+								<EditSheet
+									hero={hero}
+									sourcebooks={props.sourcebooks}
+									heroSourcebooks={heroSourcebooks}
+									urlPage={urlPage}
+									getStatus={getStatus}
+									setName={setName}
+									setPicture={setPicture}
+									setFolder={setFolder}
+									setNotes={setNotes}
+									setAncestry={setAncestry}
+									setCulture={setCulture}
+									setEnvironment={setEnvironment}
+									setOrganization={setOrganization}
+									setUpbringing={setUpbringing}
+									setCareer={setCareer}
+									setIncitingIncident={setIncitingIncident}
+									setClass={setClass}
+									setLevel={setLevel}
+									setPrimaryCharacteristics={setPrimaryCharacteristics}
+									setCharacteristics={setCharacteristics}
+									addSubclass={addSubclass}
+									removeSubclass={removeSubclass}
+									setComplication={setComplication}
+									setFeatureData={setFeatureData}
+									setFeaturesData={setFeaturesData}
+									setTutorialMode={setTutorialMode}
+									setExtensionIDs={setExtensionIDs}
+									setSourcebookIDs={setSettingIDs}
+									importSourcebook={props.importSourcebook}
+								/>
+								:
+								<>
+									{getControls()}
+									{getContent()}
+								</>
+						}
 					</div>
 				</ErrorBoundary>
+				{newUI ? getLeaveDialog() : null}
 				<AppFooter
 					page='heroes'
 					hero={hero}

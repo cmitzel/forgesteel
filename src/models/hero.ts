@@ -57,4 +57,4 @@ export interface HeroOverview {
 	isActive: boolean;
 }
 
-export type HeroEditTab = 'start' | 'ancestry' | 'culture' | 'career' | 'class' | 'complication' | 'selections' | 'details';
+export type HeroEditTab = 'start' | 'ancestry' | 'culture' | 'career' | 'background' | 'class' | 'complication' | 'selections' | 'finish' | 'details';

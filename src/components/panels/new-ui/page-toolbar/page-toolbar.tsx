@@ -26,6 +26,12 @@ interface Props {
 	// On compact and medium they sit at the top of the page.
 	leading?: ReactNode;
 	details?: ReactNode;
+	// Replaces the title text with a control, e.g. an inline name field. On compact and medium it sits with the identity
+	titleEditor?: ReactNode;
+	// The header bar's title on compact and medium, when the title itself is shown below it (e.g. "Edit Hero" above the name field)
+	barTitle?: string;
+	// Compact and medium: the primary action sits at the right of the header bar, as a text button, instead of in the foot
+	primaryInHeader?: boolean;
 }
 
 export const PageToolbar = (props: Props) => {
@@ -122,8 +128,20 @@ export const PageToolbar = (props: Props) => {
 
 	const headerContent = (
 		<>
-			<h1 className='nu-header-title'>{props.title}</h1>
+			<h1 className='nu-header-title'>{props.barTitle ?? props.title}</h1>
 			<div className='nu-header-actions'>
+				{
+					props.primaryInHeader && props.primary ?
+						<button
+							type='button'
+							className='nu-header-action nu-header-primary'
+							disabled={props.primary.disabled}
+							onClick={() => actions.run(props.primary!)}
+						>
+							{props.primary.label}
+						</button>
+						: null
+				}
 				{
 					iconActions.map(action => (
 						<button key={action.key} type='button' className='nu-header-action' aria-label={action.label} title={action.label} disabled={action.disabled} onClick={() => actions.run(action)}>
@@ -156,16 +174,17 @@ export const PageToolbar = (props: Props) => {
 			<>
 				{headerNode ? createPortal(headerContent, headerNode) : null}
 				{
-					props.leading || props.details ?
+					props.leading || props.details || props.titleEditor ?
 						<div className='nu-page-toolbar-identity'>
 							{props.leading ? <div className='nu-page-toolbar-leading'>{props.leading}</div> : null}
+							{props.titleEditor ? <div className='nu-page-toolbar-title-editor'>{props.titleEditor}</div> : null}
 							{props.details ? <div className='nu-page-toolbar-details'>{props.details}</div> : null}
 						</div>
 						: null
 				}
 				{props.extra ? <div className='nu-page-toolbar-extra'>{props.extra}</div> : null}
 				{
-					footNode && props.primary ?
+					footNode && props.primary && !props.primaryInHeader ?
 						createPortal(<div className='nu-page-toolbar-foot'>{renderPrimary()}</div>, footNode)
 						: null
 				}
@@ -181,7 +200,11 @@ export const PageToolbar = (props: Props) => {
 				{props.leading ? <div className='nu-page-toolbar-leading'>{props.leading}</div> : null}
 				<div className='nu-page-toolbar-heading'>
 					<span className='nu-page-toolbar-eyebrow'>{props.eyebrow}</span>
-					<h1 className='nu-page-toolbar-title'>{props.title}</h1>
+					{
+						props.titleEditor ?
+							<div className='nu-page-toolbar-title-row'>{props.titleEditor}</div>
+							: <h1 className='nu-page-toolbar-title'>{props.title}</h1>
+					}
 					{props.details ? <div className='nu-page-toolbar-details'>{props.details}</div> : null}
 				</div>
 				<div className='nu-page-toolbar-actions'>

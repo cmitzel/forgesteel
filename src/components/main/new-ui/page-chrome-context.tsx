@@ -9,6 +9,8 @@ export class PageChromeStore {
 	private pages = 0;
 	private header: HTMLElement | null = null;
 	private foot: HTMLElement | null = null;
+	// A page can take over the header bar's Back, e.g. to ask about unsaved changes before leaving
+	private backHandler: (() => void) | null = null;
 	private listeners = new Set<Listener>();
 
 	subscribe = (listener: Listener): (() => void) => {
@@ -22,6 +24,11 @@ export class PageChromeStore {
 	getPageActive = (): boolean => this.pages > 0;
 	getHeader = (): HTMLElement | null => this.header;
 	getFoot = (): HTMLElement | null => this.foot;
+	getBackHandler = (): (() => void) | null => this.backHandler;
+
+	setBackHandler = (handler: (() => void) | null) => {
+		this.backHandler = handler;
+	};
 
 	addPage = () => {
 		this.pages++;

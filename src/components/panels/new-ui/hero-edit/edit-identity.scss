@@ -1,0 +1,136 @@
+// The editor header's portrait and name/folder controls. Reference: docs/new-ui/PLAN.md → Phase 6b.
+html[data-ui='new'] {
+	.nu-edit-portrait {
+		position: relative;
+		display: block;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		background: none;
+		cursor: pointer;
+	}
+
+	.nu-edit-portrait:focus-visible {
+		outline: 2px solid var(--nu-focus);
+		outline-offset: 2px;
+	}
+
+	.nu-edit-portrait-badge {
+		position: absolute;
+		right: -2px;
+		bottom: -2px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 24px;
+		height: 24px;
+		border: 1px solid var(--nu-hairline);
+		border-radius: 50%;
+		background: var(--fs-surface);
+		color: var(--nu-ink-mid);
+		font-size: 12px;
+	}
+
+	.nu-edit-portrait:hover .nu-edit-portrait-badge {
+		color: var(--nu-gold-text);
+		border-color: var(--nu-gold);
+	}
+
+	.nu-edit-details {
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-3);
+		width: 300px;
+		max-width: calc(100vw - 48px);
+	}
+
+	.nu-edit-details-label {
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-1);
+		color: var(--nu-gold-text);
+		font-family: var(--nu-font-chapter);
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+	}
+
+	.nu-edit-details-helper {
+		color: var(--nu-ink-muted);
+		font-size: 13px;
+	}
+
+	.nu-edit-portrait-menu {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.nu-edit-name {
+		display: flex;
+		align-items: center;
+		gap: var(--nu-space-2);
+		min-width: 0;
+		width: 100%;
+	}
+
+	// The name field: a bordered field with the title's lettering, and the suggestions button inside it
+	.nu-edit-name-field {
+		flex: 0 1 520px;
+		min-width: 0;
+		display: flex;
+		align-items: center;
+		gap: var(--nu-space-1);
+		padding: 2px 2px 2px var(--nu-space-3);
+		border: 1px solid var(--nu-control-border);
+		border-radius: 4px;
+		background: var(--fs-surface);
+	}
+
+	.nu-edit-name-field:focus-within {
+		border-color: var(--nu-gold);
+	}
+
+	.nu-edit-name-field .ant-btn {
+		flex: 0 0 auto;
+		border: 0;
+		background: none;
+		box-shadow: none;
+	}
+
+	.nu-edit-name-input {
+		flex: 1 1 auto;
+		min-width: 0;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		outline: none;
+		background: none;
+		color: var(--fs-text);
+		font-family: var(--nu-font-chapter);
+		font-size: 26px;
+		font-weight: 700;
+		letter-spacing: 0.03em;
+		line-height: 1.2;
+		text-transform: uppercase;
+	}
+
+	.nu-edit-name-input::placeholder {
+		color: var(--nu-gold-text);
+		opacity: 1;
+	}
+
+	.nu-edit-folder-button {
+		color: var(--nu-ink-muted);
+	}
+
+	// Sits after the identity line, separated like its parts
+	.nu-edit-header-details {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--nu-space-2);
+	}
+
+}

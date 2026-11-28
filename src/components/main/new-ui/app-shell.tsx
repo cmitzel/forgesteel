@@ -158,6 +158,11 @@ export const AppShell = (props: Props) => {
 
 	const topLevel = isTopLevel(segments);
 	const onBack = () => {
+		const handler = chrome.getBackHandler();
+		if (handler) {
+			handler();
+			return;
+		}
 		// React Router stores the history index in the state; index 0 is the first page of the session
 		if ((window.history.state?.idx ?? 0) > 0) {
 			navigate(-1);

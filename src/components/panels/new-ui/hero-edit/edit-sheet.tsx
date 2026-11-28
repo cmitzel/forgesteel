@@ -1,0 +1,529 @@
+import { Button, Input } from 'antd';
+import { EditFolderButton, EditPortrait, EditableName } from '@/components/panels/new-ui/hero-edit/edit-identity';
+import { HeroSheetMenuAction, JumpSection, SectionJump } from '@/components/panels/new-ui/hero-sheet/section-jump';
+import { PickDialog, PickPrompt } from '@/components/panels/new-ui/hero-edit/pick-prompt';
+import { PickKey, PickSetters, getPickGroups } from '@/components/panels/new-ui/hero-edit/edit-pick-groups';
+import { ReactNode, useEffect, useRef, useState } from 'react';
+import { usePinnedHeight, useScrollSpy } from '@/components/panels/new-ui/hero-sheet/use-scroll-spy';
+import { Ancestry } from '@/models/ancestry';
+import { BackgroundParts } from '@/components/panels/new-ui/hero-edit/edit-background';
+import { Career } from '@/models/career';
+import { Characteristic } from '@/enums/characteristic';
+import { ClassParts } from '@/components/panels/new-ui/hero-edit/edit-class';
+import { Complication } from '@/models/complication';
+import { Culture } from '@/models/culture';
+import { EditStatus } from '@/components/panels/new-ui/hero-edit/edit-marks';
+import { Element } from '@/models/element';
+import { ElementFlow } from '@/components/panels/new-ui/hero-edit/element-flow';
+import { EmptyMessage } from '@/components/pages/heroes/hero-edit/empty-message/empty-message';
+import { FeatureData } from '@/models/feature';
+import { FeatureLogic } from '@/logic/feature-logic';
+import { FindSheet } from '@/components/panels/new-ui/hero-sheet/find-sheet';
+import { Hero } from '@/models/hero';
+import { HeroClass } from '@/models/class';
+import { HeroExtensionsPanel } from '@/components/panels/hero-extensions/hero-extensions-panel';
+import { HeroSourcebooksPanel } from '@/components/panels/hero-sourcebooks/hero-sourcebooks-panel';
+import { HeroTutorialPanel } from '@/components/panels/hero-tutorial/hero-tutorial-panel';
+import { PickerGroup } from '@/components/panels/new-ui/hero-edit/element-picker';
+import { SkillsLanguagesSection } from '@/components/pages/heroes/hero-edit/skills-languages-section/skills-languages-section';
+import { Sourcebook } from '@/models/sourcebook';
+import { StatusMark } from '@/components/panels/new-ui/hero-edit/edit-part';
+import { SubClass } from '@/models/subclass';
+import { TutorialMode } from '@/enums/tutorial-mode';
+import { Utils } from '@/utils/utils';
+import { useLayout } from '@/hooks/use-layout';
+
+import './edit-sheet.scss';
+
+// Each section's heading and prompt, and its pick's dialog title
+const PICK_TITLES: Record<PickKey, string> = {
+	ancestry: 'Choose an ancestry',
+	culture: 'Choose a culture',
+	career: 'Choose a career',
+	class: 'Choose a class',
+	complication: 'Choose a complication'
+};
+
+const ANCESTRY_TEXT = 'Your ancestry is the people you come from. It gives you traits that every hero of that ancestry shares.';
+const CLASS_TEXT = 'Your class is what your hero does in a fight and beyond. It gives you characteristics, Stamina, abilities, and features as you level up.';
+const COMPLICATION_TEXT = 'An optional complication gives your hero a benefit and a drawback: a trouble that follows them into play.';
+const THINK_QUESTIONS = [
+	'Do you fight with weapons, magic, psionics, or some combination of these?',
+	'Outside of combat, what do you want your hero to do well?',
+	'What did you do before becoming a hero?',
+	'Why did you choose to become a hero?',
+	'What is your personality like?',
+	'What people, places, and objects are important to you?',
+	'How will your hero complement the other heroes in your party?'
+];
+
+// Which section or part each URL page opens, scrolled to its heading
+const URL_TARGETS: Record<string, string> = {
+	ancestry: 'ancestry',
+	background: 'background',
+	culture: 'culture',
+	career: 'career',
+	class: 'class',
+	complication: 'complication',
+	selections: 'skills',
+	finish: 'skills',
+	details: 'options'
+};
+
+interface SectionDef {
+	id: string;
+	label: string;
+	// The pick's name, shown after the label
+	pick?: string;
+	status?: EditStatus;
+	onChange?: () => void;
+	// Parts listed under the section in the rail and the jump menu
+	parts?: { id: string, label: string, status: EditStatus }[];
+	content: ReactNode;
+}
+
+interface Props {
+	hero: Hero;
+	// The hero's sourcebooks, and those with the hero's approved extensions applied
+	sourcebooks: Sourcebook[];
+	heroSourcebooks: Sourcebook[];
+	// The page from the URL, which scrolls the sheet to its section or part
+	urlPage: string | undefined;
+	// The status of a section, part or level, by key, from the page
+	getStatus: (key: string) => EditStatus;
+	setName: (value: string) => void;
+	setPicture: (value: string | null) => void;
+	setFolder: (value: string) => void;
+	setNotes: (value: string) => void;
+	setAncestry: (ancestry: Ancestry | null) => void;
+	setCulture: (culture: Culture | null) => void;
+	setEnvironment: (id: string | null) => void;
+	setOrganization: (id: string | null) => void;
+	setUpbringing: (id: string | null) => void;
+	setCareer: (career: Career | null) => void;
+	setIncitingIncident: (value: Element | null) => void;
+	setClass: (heroClass: HeroClass | null) => void;
+	setLevel: (level: number) => void;
+	setPrimaryCharacteristics: (characteristics: Characteristic[]) => void;
+	setCharacteristics: (array: { characteristic: Characteristic, value: number }[]) => void;
+	addSubclass: (subclass: SubClass) => void;
+	removeSubclass: (subclassID: string) => void;
+	setComplication: (complication: Complication | null) => void;
+	setFeatureData: (featureID: string, data: FeatureData) => void;
+	setFeaturesData: (updates: { featureID: string, data: FeatureData }[]) => void;
+	setTutorialMode: (value: TutorialMode) => void;
+	setExtensionIDs: (extensionIDs: string[]) => void;
+	setSourcebookIDs: (sourcebookIDs: string[]) => void;
+	importSourcebook: (sourcebook: Sourcebook) => void;
+}
+
+/**
+ * The hero editor's page body: every part of the hero in book order, as one scrolling sheet.
+ * It reads and navigates like the hero sheet, so the rail, the sticky headings and the Jump menu are shared with it.
+ * Reference: docs/new-ui/PLAN.md → Phase 6b (Revision 2).
+ */
+export const EditSheet = (props: Props) => {
+	const { hero, heroSourcebooks } = props;
+	const layout = useLayout();
+	const wide = layout === 'wide';
+	const phone = layout === 'compact';
+	const rootRef = useRef<HTMLDivElement>(null);
+	const pinnedRef = useRef<HTMLDivElement>(null);
+	const lastOpenRef = useRef<HTMLElement | null>(null);
+	const contentRef = useRef<HTMLDivElement>(null);
+	const [ menuOpen, setMenuOpen ] = useState<boolean>(false);
+	const [ findOpen, setFindOpen ] = useState<boolean>(false);
+	const [ pickKey, setPickKey ] = useState<PickKey>('ancestry');
+	const [ pickOpen, setPickOpen ] = useState<boolean>(false);
+	// The lists as they were when the dialog opened, so they don't empty while it closes
+	const [ pickGroups, setPickGroups ] = useState<PickerGroup[]>([]);
+
+	usePinnedHeight(rootRef, pinnedRef);
+	const currentID = useScrollSpy(rootRef, pinnedRef, [ wide ]);
+
+	// The URL's section or part is scrolled to once per URL, after the sheet has rendered
+	useEffect(() => {
+		const root = rootRef.current;
+		if (!root) {
+			return;
+		}
+		const frame = window.requestAnimationFrame(() => {
+			const target = props.urlPage ? URL_TARGETS[props.urlPage] : undefined;
+			const el = target ? root.querySelector<HTMLElement>(`[data-section='${target}'], #nu-part-${target}`) : null;
+			if (el) {
+				el.scrollIntoView({ block: 'start' });
+			} else {
+				root.closest('.nu-hero-scroll')?.scrollTo({ top: 0 });
+			}
+		});
+		return () => window.cancelAnimationFrame(frame);
+	}, [ props.urlPage ]);
+
+	const setters: PickSetters = {
+		setAncestry: props.setAncestry,
+		setCulture: props.setCulture,
+		setCareer: props.setCareer,
+		setClass: props.setClass,
+		setComplication: props.setComplication
+	};
+	const getGroups = (key: PickKey): PickerGroup[] => getPickGroups(key, hero, heroSourcebooks, setters);
+	const openPick = (key: PickKey) => {
+		setPickKey(key);
+		setPickGroups(getGroups(key));
+		setPickOpen(true);
+	};
+
+	// A pick with nothing chosen: its prompt, or the no-match message if there are no elements to offer
+	const renderPrompt = (key: PickKey, label: string, text: string) => {
+		const groups = getGroups(key);
+		if (groups.every(group => group.items.length === 0)) {
+			return <EmptyMessage hero={hero} />;
+		}
+		return <PickPrompt label={label} text={text} chooseLabel={PICK_TITLES[key]} groups={groups} />;
+	};
+
+	const setCultureName = (value: string) => {
+		const copy = Utils.copy(hero.culture)!;
+		if (value !== copy.name) {
+			copy.name = value;
+			props.setCulture(copy);
+		}
+	};
+
+	const getFeatures = (kind: 'ancestry' | 'complication'): ReactNode => {
+		const level = hero.class?.level || 1;
+		if (kind === 'ancestry' && hero.ancestry) {
+			const features = FeatureLogic.getFeaturesFromAncestry(hero.ancestry, level, TutorialMode.Complete).map(f => f.feature);
+			return <ElementFlow description={hero.ancestry.description} features={features} hero={hero} sourcebooks={heroSourcebooks} setFeatureData={props.setFeatureData} />;
+		}
+		if (kind === 'complication' && hero.complication) {
+			const features = FeatureLogic.getFeaturesFromComplication(hero.complication, level, TutorialMode.Complete).map(f => f.feature);
+			return <ElementFlow description={hero.complication.description} features={features} hero={hero} sourcebooks={heroSourcebooks} setFeatureData={props.setFeatureData} />;
+		}
+		return null;
+	};
+
+	const sections: SectionDef[] = [];
+
+	if (phone) {
+		sections.push({
+			id: 'hero',
+			label: 'Name & portrait',
+			content: (
+				<div className='nu-flow nu-start-identity'>
+					<EditPortrait hero={hero} size={64} setPicture={props.setPicture} />
+					<div className='nu-start-identity-text'>
+						<EditableName hero={hero} setName={props.setName} />
+						<EditFolderButton hero={hero} setFolder={props.setFolder} />
+					</div>
+				</div>
+			)
+		});
+	}
+
+	sections.push({
+		id: 'think',
+		label: 'Think',
+		content: (
+			<div className='nu-flow'>
+				<p className='nu-think-intro'>Before you choose anything, think about the hero you want to make.</p>
+				<ul className='nu-think-questions'>
+					{THINK_QUESTIONS.map(question => <li key={question}>{question}</li>)}
+				</ul>
+				<div className='nu-think-notes'>
+					<label className='nu-think-label' htmlFor='nu-hero-notes'>Notes</label>
+					<Input.TextArea
+						id='nu-hero-notes'
+						autoSize={{ minRows: 4 }}
+						value={hero.state.notes}
+						onChange={e => props.setNotes(e.target.value)}
+					/>
+					<div className='nu-think-helper'>Saved to your hero's notes.</div>
+				</div>
+			</div>
+		)
+	});
+
+	sections.push({
+		id: 'ancestry',
+		label: 'Ancestry',
+		pick: hero.ancestry?.name,
+		status: props.getStatus('ancestry'),
+		onChange: hero.ancestry ? () => openPick('ancestry') : undefined,
+		content: <div className='nu-flow'>{hero.ancestry ? getFeatures('ancestry') : renderPrompt('ancestry', 'Ancestry', ANCESTRY_TEXT)}</div>
+	});
+
+	sections.push({
+		id: 'background',
+		label: 'Background',
+		status: props.getStatus('background'),
+		parts: [
+			{ id: 'culture', label: 'Culture', status: props.getStatus('culture') },
+			{ id: 'career', label: 'Career', status: props.getStatus('career') }
+		],
+		content: (
+			<div className='nu-flow'>
+				<BackgroundParts
+					hero={hero}
+					sourcebooks={heroSourcebooks}
+					cultureStatus={props.getStatus('culture')}
+					careerStatus={props.getStatus('career')}
+					cultureGroups={hero.culture ? [] : getGroups('culture')}
+					careerGroups={hero.career ? [] : getGroups('career')}
+					onChangeCulture={() => openPick('culture')}
+					onChangeCareer={() => openPick('career')}
+					setEnvironment={props.setEnvironment}
+					setOrganization={props.setOrganization}
+					setUpbringing={props.setUpbringing}
+					setCultureName={setCultureName}
+					setIncitingIncident={props.setIncitingIncident}
+					setFeatureData={props.setFeatureData}
+				/>
+			</div>
+		)
+	});
+
+	sections.push({
+		id: 'class',
+		label: 'Class',
+		pick: hero.class?.name,
+		status: props.getStatus('class'),
+		onChange: hero.class ? () => openPick('class') : undefined,
+		content: (
+			<div className='nu-flow'>
+				{
+					hero.class ?
+						<ClassParts
+							hero={hero}
+							sourcebooks={heroSourcebooks}
+							getStatus={props.getStatus}
+							setLevel={props.setLevel}
+							setPrimaryCharacteristics={props.setPrimaryCharacteristics}
+							setCharacteristics={props.setCharacteristics}
+							addSubclass={props.addSubclass}
+							removeSubclass={props.removeSubclass}
+							setFeatureData={props.setFeatureData}
+						/>
+						: renderPrompt('class', 'Class', CLASS_TEXT)
+				}
+			</div>
+		)
+	});
+
+	sections.push({
+		id: 'complication',
+		label: 'Complication',
+		pick: hero.complication?.name,
+		status: props.getStatus('complication'),
+		onChange: hero.complication ? () => openPick('complication') : undefined,
+		content: (
+			<div className='nu-flow'>
+				{hero.complication ? getFeatures('complication') : renderPrompt('complication', 'Complication · Optional', COMPLICATION_TEXT)}
+			</div>
+		)
+	});
+
+	sections.push({
+		id: 'skills',
+		label: 'Skills & languages',
+		status: props.getStatus('skills'),
+		content: (
+			<div className='nu-flow nu-skills-part'>
+				<div className='nu-skills-intro'>
+					The skills and languages your hero can pick, from every step, in one place, so you can see what you already have before you choose.
+				</div>
+				<SkillsLanguagesSection
+					hero={hero}
+					sourcebooks={heroSourcebooks}
+					setFeaturesData={props.setFeaturesData}
+					setFeatureData={props.setFeatureData}
+				/>
+			</div>
+		)
+	});
+
+	sections.push({
+		id: 'options',
+		label: 'Options',
+		content: (
+			<div className='nu-flow nu-options-part'>
+				<div className='nu-sheet-subheading'>Sourcebooks</div>
+				<HeroSourcebooksPanel
+					sourcebooks={props.sourcebooks}
+					sourcebookIDs={hero.sourcebookIDs}
+					onImportSourcebook={props.importSourcebook}
+					onChange={props.setSourcebookIDs}
+				/>
+				<HeroTutorialPanel value={hero.state.tutorialMode} onChange={props.setTutorialMode} />
+				<HeroExtensionsPanel hero={hero} sourcebooks={heroSourcebooks} setExtensionIDs={props.setExtensionIDs} />
+			</div>
+		)
+	});
+
+	// Choices still open anywhere in the sheet, for the Next open choice action
+	const totalOpen = sections.reduce((sum, s) => sum + (s.status?.open ?? 0), 0);
+	const current = sections.find(s => s.id === currentID) ?? sections[0];
+
+	// Moves to the next open choice below the top of the screen, wrapping to the first. Never the one just reached.
+	const nextOpen = () => {
+		const root = rootRef.current;
+		const scroller = root?.closest<HTMLElement>('.nu-hero-scroll');
+		if (!root || !scroller) {
+			return;
+		}
+		const targets = Array.from(root.querySelectorAll<HTMLElement>('.nu-flow-mark--open, .nu-pick-prompt, .nu-edit-part-head .nu-edit-status--open'));
+		if (targets.length === 0) {
+			return;
+		}
+		// Below the pinned headings
+		const line = scroller.getBoundingClientRect().top + (pinnedRef.current?.offsetHeight ?? 0) + 96;
+		const last = lastOpenRef.current;
+		const next = targets.find(el => el !== last && el.getBoundingClientRect().top > line)
+			?? targets.find(el => el !== last)
+			?? targets[0];
+		lastOpenRef.current = next;
+		next.scrollIntoView({ behavior: 'smooth', block: 'center' });
+	};
+
+	const jumpTo = (id: string) => {
+		setMenuOpen(false);
+		const el = rootRef.current?.querySelector<HTMLElement>(`[data-section='${id}'], #nu-part-${id}`);
+		el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		el?.querySelector<HTMLElement>('.nu-hero-section-heading')?.focus({ preventScroll: true });
+	};
+
+	const renderHead = (s: SectionDef) => (
+		<div className='nu-hero-section-head'>
+			<h2 id={`nu-section-${s.id}-heading`} className='nu-hero-section-heading' tabIndex={-1}>
+				<span className='nu-hero-diamond' aria-hidden='true'>◆</span>
+				<span className='nu-edit-head-label'>{s.label}</span>
+				{s.pick ? <span className='nu-edit-head-pick'>· {s.pick}</span> : null}
+			</h2>
+			{s.status ? <StatusMark status={s.status} /> : null}
+			{s.onChange ? <Button size='small' onClick={s.onChange}>Change</Button> : null}
+		</div>
+	);
+
+	const rootClassName = wide ? 'nu-hero-sheet nu-edit-sheet nu-hero-sheet--wide' : 'nu-hero-sheet nu-edit-sheet nu-hero-sheet--stacked';
+	const nextAction: HeroSheetMenuAction[] = totalOpen > 0 ? [ { key: 'next', label: `Next open choice (${totalOpen})`, onClick: nextOpen } ] : [];
+
+	// The jump list: each section, and a section's parts beneath it
+	const navItems: JumpSection[] = sections.flatMap(s => [
+		{ id: s.id, label: s.label, extra: s.status ? <StatusMark status={s.status} /> : undefined },
+		...(s.parts ?? []).map(p => ({ id: p.id, label: p.label, extra: <StatusMark status={p.status} />, indent: true }))
+	]);
+
+	// The rail: the same sections, with each section's parts indented beneath it (the phone sections are not on it)
+	const getRail = () => (
+		<nav className='nu-hero-rail' aria-label='Sections'>
+			<span className='nu-ornament nu-ornament--top' aria-hidden='true'>◆</span>
+			<div className='nu-notched'>
+				<div className='nu-notched-in'>
+					<div className='nu-hero-rail-caption'>Building</div>
+					{
+						sections.filter(s => s.id !== 'hero').map(s => (
+							<div key={s.id}>
+								<a
+									href={`#nu-section-${s.id}`}
+									className={s.id === current?.id ? 'nu-hero-rail-link nu-hero-rail-link--current' : 'nu-hero-rail-link'}
+									aria-current={s.id === current?.id ? 'location' : undefined}
+									onClick={e => {
+										e.preventDefault();
+										jumpTo(s.id);
+									}}
+								>
+									<span className='nu-hero-diamond' aria-hidden='true'>◆</span>
+									<span className='nu-edit-rail-label'>{s.label}</span>
+									{s.status ? <StatusMark status={s.status} /> : null}
+								</a>
+								{
+									(s.parts ?? []).map(p => (
+										<a
+											key={p.id}
+											href={`#nu-part-${p.id}`}
+											className='nu-hero-rail-link nu-edit-rail-part'
+											onClick={e => {
+												e.preventDefault();
+												jumpTo(p.id);
+											}}
+										>
+											<span className='nu-edit-rail-label'>{p.label}</span>
+											<StatusMark status={p.status} />
+										</a>
+									))
+								}
+							</div>
+						))
+					}
+				</div>
+			</div>
+			<span className='nu-ornament nu-ornament--bottom' aria-hidden='true'>◆</span>
+			{
+				totalOpen > 0 ?
+					<div className='nu-hero-rail-actions'>
+						<button type='button' className='nu-hero-rail-action' onClick={nextOpen}>Next open choice ({totalOpen})</button>
+					</div>
+					: null
+			}
+		</nav>
+	);
+
+	return (
+		<div className='nu-hero-scroll nu-edit-scroll'>
+			<div ref={rootRef} className={rootClassName}>
+				{/* The pinned block is the same element in both layouts, so its height stays observed; wide has none */}
+				<div ref={pinnedRef} className={wide ? 'nu-edit-pinned-line' : 'nu-hero-pinned'}>
+					{
+						wide ?
+							null
+							: (
+								<button type='button' className='nu-hero-current' aria-label={`Current section: ${current?.label}. Jump to a section`} onClick={() => setMenuOpen(true)}>
+									<span className='nu-hero-diamond' aria-hidden='true'>◆</span>
+									<span>{current?.label}</span>
+								</button>
+							)
+					}
+				</div>
+				<div className='nu-hero-body'>
+					{wide ? getRail() : null}
+					<div ref={contentRef} className='nu-hero-sections'>
+						{
+							sections.map((s, n) => (
+								<section
+									key={s.id}
+									id={`nu-section-${s.id}`}
+									data-section={s.id}
+									className='nu-hero-section'
+									aria-labelledby={`nu-section-${s.id}-heading`}
+								>
+									{n > 0 ? <div className='nu-divider' role='separator'><span aria-hidden='true'>◇</span></div> : null}
+									{renderHead(s)}
+									{s.content}
+								</section>
+							))
+						}
+					</div>
+				</div>
+				{
+					wide ?
+						null
+						: (
+							<SectionJump
+								open={menuOpen}
+								onOpen={() => setMenuOpen(true)}
+								onClose={() => setMenuOpen(false)}
+								caption='Building'
+								sections={navItems}
+								currentID={current?.id}
+								onJump={jumpTo}
+								actions={nextAction}
+								onFind={() => setFindOpen(true)}
+							/>
+						)
+				}
+				{wide ? null : <FindSheet open={findOpen} onClose={() => setFindOpen(false)} root={contentRef} />}
+				<PickDialog open={pickOpen} title={PICK_TITLES[pickKey]} groups={pickGroups} onClose={() => setPickOpen(false)} />
+			</div>
+		</div>
+	);
+};

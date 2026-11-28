@@ -109,3 +109,39 @@
 		}
 	}
 }
+
+// The new UI editor: the sheet fills the page and scrolls inside it, with its own gutters
+html[data-ui='new'] {
+	.hero-edit-page .hero-edit-page-content {
+		min-height: 0;
+		gap: 0;
+		padding: 0;
+		overflow: hidden;
+	}
+}
+
+// The leave-with-unsaved-changes sheet on phones
+html[data-ui='new'] {
+	.nu-leave-title {
+		font-family: var(--nu-font-chapter);
+		font-size: 18px;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+
+	.nu-leave-sheet {
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-3);
+		padding: var(--nu-space-2) var(--nu-space-4) var(--nu-space-4);
+
+		p {
+			margin: 0 0 var(--nu-space-2);
+		}
+
+		.ant-btn {
+			min-height: var(--nu-touch-min);
+		}
+	}
+}

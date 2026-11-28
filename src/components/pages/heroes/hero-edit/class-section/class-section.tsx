@@ -273,7 +273,7 @@ interface CharacteristicsProps {
 	selectCharacteristics: (array: { characteristic: Characteristic, value: number }[]) => void;
 }
 
-const Characteristics = (props: CharacteristicsProps) => {
+export const Characteristics = (props: CharacteristicsProps) => {
 	const getArray = () => {
 		let currentArray: number[] = [];
 
