@@ -6,7 +6,7 @@ import { AbilityDistanceType } from '@/enums/ability-distance-type';
 import { AbilityLogic } from '@/logic/ability-logic';
 import { Characteristic } from '@/enums/characteristic';
 import { DieRollPanel } from '@/components/panels/die-roll/die-roll-panel';
-import { HeroAbilityCard } from '@/components/panels/new-ui/hero-sheet/ability-card';
+import { HeroAbilityCard } from '@/components/panels/new-ui/elements/ability-card/ability-card';
 import { HeroLogic } from '@/logic/hero-logic';
 import { MarkdownEditor } from '@/components/controls/markdown/markdown';
 import { Modal } from '@/components/modals/modal/modal';
@@ -16,6 +16,8 @@ import { Sheet } from '@/components/controls/new-ui/sheet/sheet';
 import { Sourcebook } from '@/models/sourcebook';
 import { Utils } from '@/utils/utils';
 import { useState } from 'react';
+
+import './ability-sheet.scss';
 
 interface Props {
 	// The ability as the sheet showed it; the sheet looks it up again on the hero, so customizing shows straight away.

@@ -1,0 +1,127 @@
+// Find on page (find-sheet.tsx): the search field, its results and the highlight of matches.
+html[data-ui='new'] {
+	.nu-find-sheet {
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-2);
+		padding: var(--nu-space-3) var(--nu-space-4) var(--nu-space-4);
+	}
+
+	.nu-find-field {
+		display: flex;
+		align-items: center;
+		gap: var(--nu-space-2);
+		height: 44px;
+		padding: 0 var(--nu-space-3);
+		border: 1px solid var(--nu-control-border);
+		border-radius: var(--nu-radius-sm);
+		background: var(--fs-surface-raised);
+		color: var(--nu-ink-muted);
+
+		&:focus-within {
+			border-color: var(--nu-gold);
+		}
+	}
+
+	.nu-find-input {
+		flex: 1 1 auto;
+		min-width: 0;
+		height: 100%;
+		padding: 0;
+		border: 0;
+		outline: none;
+		background: none;
+		color: var(--fs-text);
+		font: inherit;
+		font-size: 16px;
+
+		// The field's border shows focus, so the input doesn't draw a ring of its own inside it
+		&:focus,
+		&:focus-visible {
+			outline: none;
+		}
+	}
+
+	.nu-find-status {
+		color: var(--nu-ink-muted);
+		font-size: 13px;
+	}
+
+	.nu-find-results {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.nu-find-result {
+		appearance: none;
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		min-height: var(--nu-touch-min);
+		margin: 0;
+		padding: var(--nu-space-2) 0;
+		border: 0;
+		border-bottom: 1px solid var(--nu-hairline);
+		background: none;
+		color: var(--fs-text);
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
+
+		&:focus-visible {
+			outline: 2px solid var(--nu-focus);
+			outline-offset: -2px;
+		}
+
+		mark {
+			padding: 0 1px;
+			border-radius: 2px;
+			background: rgb(212 175 55 / 35%);
+			color: inherit;
+		}
+	}
+
+	.nu-find-result-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: var(--nu-space-2);
+	}
+
+	.nu-find-result-title {
+		font-family: var(--nu-font-chapter);
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+
+	.nu-find-result-section,
+	.nu-find-result-count {
+		color: var(--nu-ink-muted);
+		font-size: 12px;
+		white-space: nowrap;
+	}
+
+	.nu-find-result-snippet {
+		color: var(--nu-ink-mid);
+		font-size: 14px;
+		line-height: 1.4;
+	}
+
+	// The card a result scrolled to, briefly outlined
+	.nu-find-flash {
+		outline: 2px solid var(--nu-gold);
+		outline-offset: 2px;
+		transition: outline-color 600ms ease-out;
+	}
+
+	::highlight(nu-find) {
+		background-color: rgb(212 175 55 / 35%);
+		color: inherit;
+	}
+
+	::highlight(nu-find-current) {
+		background-color: var(--nu-gold);
+		color: #141210;
+	}
+}

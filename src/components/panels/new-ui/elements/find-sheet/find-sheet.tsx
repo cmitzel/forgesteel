@@ -3,6 +3,8 @@ import { Modal } from '@/components/modals/modal/modal';
 import { SearchOutlined } from '@ant-design/icons';
 import { Sheet } from '@/components/controls/new-ui/sheet/sheet';
 
+import './find-sheet.scss';
+
 // Something searchable that isn't on the page, such as the standard abilities (they open in a sheet of their own)
 export interface FindSource {
 	title: string;

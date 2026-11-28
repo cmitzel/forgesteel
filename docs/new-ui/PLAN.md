@@ -166,6 +166,30 @@ Added 2026-11-27. Abilities on the new hero sheet (cards, Roll buttons, the stan
 - **Card** view: "From <source>", the hero sheet's ability card (plain, no Roll button), and the roller under it; the tier rolled is picked out on the card. The roller is the classic `DieRollPanel` until Phase 7 replaces it.
 - **Customize** view: name, description, notes, cost / distance / damage modifiers, power roll characteristic, and **Reset to the book**. Changes apply as you make them (same `abilityCustomizations` as the classic dialog), and the card reflects them straight away.
 
+## Phase 6d — Structure
+
+Added 2026-11-27, after the hero sheet and editor grew shared pieces inside the hero-sheet folder.
+
+**Where things stand.**
+
+```
+App shell (main/new-ui): AppShell → Sidebar | HeaderBar + BottomNav + MoreDrawer; PageChromeContext; new-ui-theme.ts
+Page layer (panels/new-ui): PageToolbar (ActionSheet, useToolbarActions), HeroIdentityLine
+Controls (controls/new-ui): Sheet, Stepper → ValuePrompt, StatTiles, ConditionIcon
+Hero sheet (panels/new-ui/hero-sheet): HeroSheet → HeroVitals, HeroConditions, hero-sheet-sections
+  shared with the editor, but living here: AbilityCard, FeatureCard, AbilitySheet, FindSheet, SectionJump, useScrollSpy
+Hero editor (panels/new-ui/hero-edit): EditSheet → EditPart, ClassParts, BackgroundParts; ElementFlow → FeatureCard;
+  PickPrompt/PickDialog → ElementPicker; EditPortrait / EditableName / EditFolderButton
+```
+
+Problems: shared components sit in the hero-sheet folder and all depend on one 2,260-line `hero-sheet.scss`; `hero-sheet-sections.tsx` defines the layout primitives (`Card`, `Link`, `Empty`, `SheetGrid`) beside ~15 sections; the section heading markup is written out twice (sheet and editor). Design-system components not yet in code: Tag (antd `Tag` still used), ChapterHeader, ListRow, TabStrip (antd `Segmented` still used), Roll button (inline in the ability card). Classic code still underneath: the editor's choice pickers (`FeatureConfigPanel`), pick-dialog previews (element panels, select modals), `SkillsLanguagesSection`, `class-section`, the sourcebooks / tutorial / extensions panels; on the sheet, the retinue section, the ability sheet's roller, and the dialogs it opens (hero state, elements, characteristic, reference); `InfoFeature` as the fallback for text-less features.
+
+**Order.**
+1. Move the shared components to `panels/new-ui/elements/<name>/` (ability-card, ability-sheet, feature-card, find-sheet, section-jump) and `useScrollSpy` / `usePinnedHeight` to `src/hooks/`, each with its own SCSS split out of `hero-sheet.scss`. No visual change.
+2. `controls/new-ui/sheet-card/` (Card, Link, Empty, SheetGrid) and `controls/new-ui/section-head/` (SectionHead: the ◆ heading, its rule and the controls after it, used by the sheet and the editor), with their styles. No visual change.
+3. Tag and TabStrip.
+4. Classic pieces, most used first: hero state dialogs, choice pickers, pick previews.
+
 ## Phase 7 — Dice dialog
 
 A new roll dialog for the new UI that reuses `RollModal`'s logic (characteristics, `RollState` edges/banes, condition warnings). Extract the maths into a pure function in `src/logic/` and test it.

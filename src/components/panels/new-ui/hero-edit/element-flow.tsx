@@ -1,6 +1,6 @@
 import { Feature, FeatureData } from '@/models/feature';
 import { Ability } from '@/models/ability';
-import { FeatureCard } from '@/components/panels/new-ui/hero-sheet/feature-card';
+import { FeatureCard } from '@/components/panels/new-ui/elements/feature-card/feature-card';
 import { FeatureConfigPanel } from '@/components/panels/feature-config-panel/feature-config-panel';
 import { FeatureLogic } from '@/logic/feature-logic';
 import { Hero } from '@/models/hero';

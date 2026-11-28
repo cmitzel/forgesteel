@@ -1,0 +1,115 @@
+// The section jump (section-jump.tsx): the Find and Jump buttons, the section menu and the vitals sheet title.
+html[data-ui='new'] {
+	// Find above Jump, bottom right above the bottom nav
+	.nu-hero-fabs {
+		position: fixed;
+		right: var(--nu-space-4);
+		bottom: calc(60px + env(safe-area-inset-bottom) + var(--nu-space-4));
+		z-index: 20;
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-2);
+	}
+
+	.nu-hero-jump {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 2px;
+		width: 56px;
+		height: 56px;
+		margin: 0;
+		padding: 0;
+		border: 1px solid var(--nu-gold);
+		border-radius: var(--nu-radius-sm);
+		background: var(--nu-rust-fill);
+		box-shadow: var(--nu-shadow-pop);
+		color: var(--nu-on-rust);
+		font-family: var(--nu-font-chapter);
+		font-size: 10px;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		cursor: pointer;
+
+		.anticon {
+			font-size: 20px;
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--nu-focus);
+			outline-offset: 2px;
+		}
+	}
+
+	.nu-hero-jump--find {
+		border-color: var(--nu-control-border);
+		background: var(--fs-surface-raised);
+		color: var(--fs-text);
+	}
+
+	.nu-hero-menu {
+		display: flex;
+		flex-direction: column;
+		padding: var(--nu-space-3) var(--nu-space-4) var(--nu-space-4);
+	}
+
+	.nu-hero-menu-item,
+	.nu-hero-menu-action {
+		appearance: none;
+		display: flex;
+		align-items: center;
+		gap: var(--nu-space-2);
+		min-height: var(--nu-touch-min);
+		margin: 0;
+		padding: 0 var(--nu-space-2);
+		border: 0;
+		border-bottom: 1px solid var(--nu-hairline);
+		background: transparent;
+		color: var(--fs-text);
+		font-family: var(--nu-font-chapter);
+		font-size: 16px;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-align: left;
+		text-transform: uppercase;
+		cursor: pointer;
+	}
+
+	.nu-hero-menu-item--current {
+		background: var(--nu-selected-wash);
+	}
+
+	// A part within a section: indented, smaller, and with no diamond
+	.nu-hero-menu-item--indent {
+		padding-left: var(--nu-space-6);
+		font-size: 14px;
+	}
+
+	.nu-hero-menu-extra {
+		margin-left: auto;
+		color: var(--nu-gold-text);
+		font-size: 13px;
+		letter-spacing: 0.04em;
+	}
+
+	.nu-hero-menu-actions {
+		display: flex;
+		flex-direction: column;
+		margin-top: var(--nu-space-4);
+	}
+
+	.nu-hero-menu-action {
+		color: var(--nu-ink-muted);
+		font-size: 14px;
+	}
+
+	.nu-vsheet-name {
+		font-family: var(--nu-font-chapter);
+		font-size: 20px;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+}

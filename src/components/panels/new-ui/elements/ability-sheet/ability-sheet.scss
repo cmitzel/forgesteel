@@ -1,0 +1,44 @@
+// The ability sheet (ability-sheet.tsx): its tabs, cards, form fields and labels.
+html[data-ui='new'] {
+	.nu-ability-sheet-tabs {
+		display: flex;
+		justify-content: center;
+		width: 100%;
+	}
+
+	.nu-ability-sheet {
+		padding: var(--nu-space-3) var(--nu-space-4) var(--nu-space-4);
+	}
+
+	.nu-ability-sheet-card {
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-3);
+	}
+
+	.nu-ability-sheet-source {
+		color: var(--nu-ink-muted);
+		font-size: 13px;
+	}
+
+	.nu-ability-sheet-form {
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-4);
+	}
+
+	.nu-ability-sheet-field {
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-2);
+	}
+
+	.nu-ability-sheet-label {
+		color: var(--nu-gold-text);
+		font-family: var(--nu-font-chapter);
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+	}
+}

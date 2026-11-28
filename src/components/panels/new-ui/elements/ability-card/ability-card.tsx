@@ -15,6 +15,8 @@ import { Markdown } from '@/components/controls/markdown/markdown';
 import { getAbilityWarnings } from '@/components/panels/elements/ability-panel/ability-panel';
 import { useState } from 'react';
 
+import './ability-card.scss';
+
 // Warnings labelled with a condition get its icon; others ("Dying") don't
 const conditionTypes: string[] = Object.values(ConditionType);
 

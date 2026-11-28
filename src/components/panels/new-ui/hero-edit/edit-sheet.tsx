@@ -1,10 +1,10 @@
 import { Button, Input } from 'antd';
 import { EditFolderButton, EditPortrait, EditableName } from '@/components/panels/new-ui/hero-edit/edit-identity';
-import { HeroSheetMenuAction, JumpSection, SectionJump } from '@/components/panels/new-ui/hero-sheet/section-jump';
+import { HeroSheetMenuAction, JumpSection, SectionJump } from '@/components/panels/new-ui/elements/section-jump/section-jump';
 import { PickDialog, PickPrompt } from '@/components/panels/new-ui/hero-edit/pick-prompt';
 import { PickKey, PickSetters, getPickGroups } from '@/components/panels/new-ui/hero-edit/edit-pick-groups';
 import { ReactNode, useEffect, useRef, useState } from 'react';
-import { usePinnedHeight, useScrollSpy } from '@/components/panels/new-ui/hero-sheet/use-scroll-spy';
+import { usePinnedHeight, useScrollSpy } from '@/hooks/use-scroll-spy';
 import { Ancestry } from '@/models/ancestry';
 import { BackgroundParts } from '@/components/panels/new-ui/hero-edit/edit-background';
 import { Career } from '@/models/career';
@@ -18,13 +18,14 @@ import { ElementFlow } from '@/components/panels/new-ui/hero-edit/element-flow';
 import { EmptyMessage } from '@/components/pages/heroes/hero-edit/empty-message/empty-message';
 import { FeatureData } from '@/models/feature';
 import { FeatureLogic } from '@/logic/feature-logic';
-import { FindSheet } from '@/components/panels/new-ui/hero-sheet/find-sheet';
+import { FindSheet } from '@/components/panels/new-ui/elements/find-sheet/find-sheet';
 import { Hero } from '@/models/hero';
 import { HeroClass } from '@/models/class';
 import { HeroExtensionsPanel } from '@/components/panels/hero-extensions/hero-extensions-panel';
 import { HeroSourcebooksPanel } from '@/components/panels/hero-sourcebooks/hero-sourcebooks-panel';
 import { HeroTutorialPanel } from '@/components/panels/hero-tutorial/hero-tutorial-panel';
 import { PickerGroup } from '@/components/panels/new-ui/hero-edit/element-picker';
+import { SectionHead } from '@/components/controls/new-ui/section-head/section-head';
 import { SkillsLanguagesSection } from '@/components/pages/heroes/hero-edit/skills-languages-section/skills-languages-section';
 import { Sourcebook } from '@/models/sourcebook';
 import { StatusMark } from '@/components/panels/new-ui/hero-edit/edit-part';
@@ -33,6 +34,7 @@ import { TutorialMode } from '@/enums/tutorial-mode';
 import { Utils } from '@/utils/utils';
 import { useLayout } from '@/hooks/use-layout';
 
+import '@/components/panels/new-ui/hero-sheet/hero-sheet.scss';
 import './edit-sheet.scss';
 
 // Each section's heading and prompt, and its pick's dialog title
@@ -393,15 +395,18 @@ export const EditSheet = (props: Props) => {
 	};
 
 	const renderHead = (s: SectionDef) => (
-		<div className='nu-hero-section-head'>
-			<h2 id={`nu-section-${s.id}-heading`} className='nu-hero-section-heading' tabIndex={-1}>
-				<span className='nu-hero-diamond' aria-hidden='true'>◆</span>
-				<span className='nu-edit-head-label'>{s.label}</span>
-				{s.pick ? <span className='nu-edit-head-pick'>· {s.pick}</span> : null}
-			</h2>
+		<SectionHead
+			id={s.id}
+			label={
+				<>
+					<span className='nu-edit-head-label'>{s.label}</span>
+					{s.pick ? <span className='nu-edit-head-pick'>· {s.pick}</span> : null}
+				</>
+			}
+		>
 			{s.status ? <StatusMark status={s.status} /> : null}
 			{s.onChange ? <Button size='small' onClick={s.onChange}>Change</Button> : null}
-		</div>
+		</SectionHead>
 	);
 
 	const rootClassName = wide ? 'nu-hero-sheet nu-edit-sheet nu-hero-sheet--wide' : 'nu-hero-sheet nu-edit-sheet nu-hero-sheet--stacked';

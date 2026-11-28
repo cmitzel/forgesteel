@@ -1,0 +1,277 @@
+// Book-style ability cards (ability-card.tsx): the ability card, its roll and tiers, and the Glyph letters it uses.
+html[data-ui='new'] {
+	.nu-ability-roll-btn {
+		appearance: none;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--nu-space-2);
+		width: 100%;
+		min-height: var(--nu-touch-min);
+		margin: var(--nu-space-2) 0;
+		border: 1px solid var(--nu-control-border);
+		border-radius: var(--nu-radius-sm);
+		background: var(--fs-surface-raised);
+		color: var(--nu-rust);
+		font-family: var(--nu-font-chapter);
+		font-size: 15px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		cursor: pointer;
+
+		.nu-d10 {
+			width: 18px;
+			height: 18px;
+		}
+
+		&:hover {
+			border-color: var(--nu-rust);
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--nu-focus);
+			outline-offset: 2px;
+		}
+	}
+
+	.nu-glyph {
+		font-family: 'Draw Steel Glyphs', sans-serif;
+		font-weight: 400;
+		letter-spacing: 0;
+		text-transform: none;
+	}
+
+	// A characteristic letter as a small block (m a r i p)
+	.nu-glyph--chip {
+		color: var(--fs-text);
+		font-size: 20px;
+		line-height: 1;
+		vertical-align: -3px;
+	}
+
+	.nu-abl {
+		--nu-abl-colour: var(--nu-ink-muted);
+		min-width: 0;
+		border: 1px solid var(--nu-hairline);
+		background: var(--fs-surface-raised);
+		color: var(--fs-text);
+		cursor: pointer;
+
+		&:hover {
+			border-color: var(--nu-gold);
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--nu-focus);
+			outline-offset: 2px;
+		}
+	}
+
+	.nu-abl--main {
+		--nu-abl-colour: var(--nu-ability-main);
+	}
+
+	.nu-abl--maneuver {
+		--nu-abl-colour: var(--nu-ability-maneuver);
+	}
+
+	.nu-abl--triggered {
+		--nu-abl-colour: var(--nu-ability-triggered);
+	}
+
+	.nu-abl--move {
+		--nu-abl-colour: var(--nu-ability-move);
+	}
+
+	.nu-abl--perform {
+		--nu-abl-colour: var(--nu-ability-perform);
+	}
+
+	.nu-abl-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: var(--nu-space-2);
+		padding: 8px 12px;
+		background: var(--fs-chrome);
+		border-bottom: 3px solid var(--nu-abl-colour);
+		color: var(--nu-chrome-text-active);
+	}
+
+	.nu-abl-name {
+		margin: 0;
+		padding: 0;
+		border: 0;
+		color: inherit;
+		font-family: var(--nu-font-chapter);
+		font-size: 18px;
+		font-weight: 700;
+		letter-spacing: 0.03em;
+		text-transform: uppercase;
+	}
+
+	.nu-abl-cost {
+		color: var(--nu-gold-soft);
+		font-family: var(--nu-font-chapter);
+		font-size: 13px;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		white-space: nowrap;
+	}
+
+	.nu-abl-body {
+		padding: 8px 12px 12px;
+		font-size: 15px;
+		line-height: 1.4;
+
+		p {
+			margin: 0;
+		}
+	}
+
+	.nu-abl-kind {
+		margin: 0 0 6px;
+		color: var(--nu-abl-colour);
+		font-family: var(--nu-font-chapter);
+		font-size: 13px;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+
+	.nu-abl-flavour {
+		margin: 2px 0 8px;
+		color: var(--nu-ink-mid);
+		font-style: italic;
+	}
+
+	.nu-abl-warning {
+		margin: 0 0 6px;
+		padding: 4px 8px;
+		border-left: 3px solid var(--nu-rust);
+		background: var(--nu-selected-wash);
+		font-size: 14px;
+
+		.nu-condition-icon {
+			width: 18px;
+			height: 18px;
+			margin-right: 6px;
+			color: var(--nu-rust);
+			vertical-align: -4px;
+		}
+	}
+
+	.nu-abl-kw,
+	.nu-abl-dt {
+		display: flex;
+		justify-content: space-between;
+		gap: var(--nu-space-3);
+		padding: 6px 0;
+		border-top: 1px solid var(--nu-hairline);
+	}
+
+	.nu-abl-kw {
+		font-weight: 600;
+	}
+
+	.nu-abl-type,
+	.nu-abl-target {
+		text-align: right;
+	}
+
+	.nu-abl-type {
+		white-space: nowrap;
+	}
+
+	.nu-abl-dt .nu-glyph {
+		font-size: 18px;
+		line-height: 1;
+		vertical-align: -2px;
+	}
+
+	.nu-abl-text {
+		margin: 8px 0 0;
+	}
+
+	.nu-abl-foot {
+		margin-top: 12px;
+	}
+
+	.nu-abl-roll-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--nu-space-2);
+		margin: 8px 0 2px;
+		font-weight: 600;
+	}
+
+	.nu-abl-modes {
+		display: inline-flex;
+		border: 1px solid var(--nu-control-border);
+		border-radius: var(--nu-radius-sm);
+	}
+
+	.nu-abl-mode {
+		appearance: none;
+		min-height: 32px;
+		padding: 0 10px;
+		border: 0;
+		background: transparent;
+		color: var(--nu-ink-muted);
+		font: inherit;
+		font-size: 14px;
+		font-weight: 400;
+		cursor: pointer;
+
+		&:focus-visible {
+			outline: 2px solid var(--nu-focus);
+			outline-offset: -2px;
+		}
+	}
+
+	.nu-abl-mode--on {
+		background: var(--nu-selected-wash);
+		color: var(--fs-text);
+		font-weight: 600;
+	}
+
+	.nu-abl-tier {
+		display: grid;
+		grid-template-columns: 54px 1fr;
+		align-items: center;
+		gap: 8px;
+		padding: 5px 0;
+	}
+
+	// The tier a roll landed on (ability sheet)
+	.nu-abl-tier--hit {
+		margin: 0 -6px;
+		padding: 5px 6px;
+		border-radius: var(--nu-radius-sm);
+		background: color-mix(in srgb, var(--nu-gold) 22%, transparent);
+	}
+
+	// In the ability sheet the card isn't a button
+	.nu-abl--static {
+		cursor: default;
+
+		&:hover {
+			border-color: var(--nu-hairline);
+		}
+	}
+
+	.nu-abl-tier-glyph {
+		color: var(--fs-text);
+		font-size: 28px;
+		line-height: 1;
+	}
+
+	// Distance and target: the glyph and its text on one line
+	.nu-abl-dt p,
+	.nu-abl-kw p {
+		display: inline;
+	}
+}

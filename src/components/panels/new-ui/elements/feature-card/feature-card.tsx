@@ -3,13 +3,15 @@ import { Ability } from '@/models/ability';
 import { AbilityLogic } from '@/logic/ability-logic';
 import { FeatureType } from '@/enums/feature-type';
 import { Hero } from '@/models/hero';
-import { HeroAbilityCard } from '@/components/panels/new-ui/hero-sheet/ability-card';
+import { HeroAbilityCard } from '@/components/panels/new-ui/elements/ability-card/ability-card';
 import { HeroLogic } from '@/logic/hero-logic';
 import { InfoFeature } from '@/components/features/feature';
 import { Markdown } from '@/components/controls/markdown/markdown';
 import { Perk } from '@/models/perk';
 import { ResourceGainFrequency } from '@/enums/resource-gain-frequency';
 import { Sourcebook } from '@/models/sourcebook';
+
+import './feature-card.scss';
 
 interface Props {
 	feature: Feature | Perk;

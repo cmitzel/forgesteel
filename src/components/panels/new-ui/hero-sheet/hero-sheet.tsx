@@ -1,12 +1,13 @@
 import { HeroCharacteristicChips, HeroSheetContext, getHeroSheetSections, getStandardAbilityFindSources } from '@/components/panels/new-ui/hero-sheet/hero-sheet-sections';
-import { HeroSheetMenuAction, SectionJump } from '@/components/panels/new-ui/hero-sheet/section-jump';
+import { HeroSheetMenuAction, SectionJump } from '@/components/panels/new-ui/elements/section-jump/section-jump';
 import { ReactNode, useRef, useState } from 'react';
-import { usePinnedHeight, useScrollSpy } from '@/components/panels/new-ui/hero-sheet/use-scroll-spy';
+import { usePinnedHeight, useScrollSpy } from '@/hooks/use-scroll-spy';
 import { Ability } from '@/models/ability';
-import { AbilitySheet } from '@/components/panels/new-ui/hero-sheet/ability-sheet';
+import { AbilitySheet } from '@/components/panels/new-ui/elements/ability-sheet/ability-sheet';
 import { EditOutlined } from '@ant-design/icons';
-import { FindSheet } from '@/components/panels/new-ui/hero-sheet/find-sheet';
+import { FindSheet } from '@/components/panels/new-ui/elements/find-sheet/find-sheet';
 import { HeroVitals } from '@/components/panels/new-ui/hero-sheet/hero-vitals';
+import { SectionHead } from '@/components/controls/new-ui/section-head/section-head';
 import { useLayout } from '@/hooks/use-layout';
 
 import './hero-sheet.scss';
@@ -143,11 +144,7 @@ export const HeroSheet = (props: Props) => {
 									s.bare ?
 										null
 										: (
-											<div className='nu-hero-section-head'>
-												<h2 id={`nu-section-${s.id}-heading`} className='nu-hero-section-heading' tabIndex={-1}>
-													<span className='nu-hero-diamond' aria-hidden='true'>◆</span>
-													{s.label}
-												</h2>
+											<SectionHead id={s.id} label={s.label}>
 												{s.headExtra}
 												{
 													(s.edits ?? []).map(e => (
@@ -162,7 +159,7 @@ export const HeroSheet = (props: Props) => {
 														</button>
 													))
 												}
-											</div>
+											</SectionHead>
 										)
 								}
 								{s.content}

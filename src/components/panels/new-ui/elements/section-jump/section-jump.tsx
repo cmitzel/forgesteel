@@ -3,7 +3,7 @@ import { Modal } from '@/components/modals/modal/modal';
 import { ReactNode } from 'react';
 import { Sheet } from '@/components/controls/new-ui/sheet/sheet';
 
-import './hero-sheet.scss';
+import './section-jump.scss';
 
 export interface HeroSheetMenuAction {
 	key: string;

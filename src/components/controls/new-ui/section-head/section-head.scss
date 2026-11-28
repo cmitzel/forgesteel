@@ -1,0 +1,78 @@
+// Section headings (section-head.tsx): the diamond heading, its rule and the edit buttons at its end.
+html[data-ui='new'] {
+	.nu-hero-diamond {
+		color: var(--nu-gold);
+		font-size: 0.7em;
+	}
+
+	// Heading, its rule, then any edit buttons at the end of the rule
+	.nu-hero-section-head {
+		display: flex;
+		align-items: center;
+		gap: var(--nu-space-2);
+		margin: 0 0 var(--nu-space-3);
+
+		.nu-hero-section-heading {
+			flex: 1 1 auto;
+			min-width: 0;
+			margin: 0;
+		}
+	}
+
+	.nu-hero-section-edit {
+		appearance: none;
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		gap: 6px;
+		min-height: 32px;
+		margin: 0;
+		padding: 0 12px;
+		border: 1px solid var(--nu-control-border);
+		border-radius: var(--nu-radius-sm);
+		background: transparent;
+		color: var(--nu-gold-text);
+		font-family: var(--nu-font-chapter);
+		font-size: 12px;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		cursor: pointer;
+
+		&:hover {
+			background: var(--fs-hover-fill);
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--nu-focus);
+			outline-offset: 2px;
+		}
+	}
+
+	.nu-hero-section-heading {
+		display: flex;
+		align-items: center;
+		gap: var(--nu-space-2);
+		margin: 0 0 var(--nu-space-3);
+		padding: 0;
+		border: 0;
+		color: var(--fs-text);
+		font-family: var(--nu-font-chapter);
+		font-size: 22px;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+
+		&::after {
+			content: '';
+			flex: 1 1 auto;
+			height: 1px;
+			margin-left: var(--nu-space-2);
+			background: var(--nu-hairline);
+		}
+
+		&:focus {
+			outline: none;
+		}
+	}
+}

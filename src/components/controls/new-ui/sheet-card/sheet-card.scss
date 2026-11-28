@@ -1,0 +1,72 @@
+// Sheet cards (sheet-card.tsx): the masonry SheetGrid, its Card, the name links and the empty state.
+html[data-ui='new'] {
+	// Cards: masonry runs (SheetGrid, Ant Masonry), with any wide card between them
+	.nu-sheet-grid {
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-2);
+		min-width: 0;
+	}
+
+	.nu-sheet-card {
+		box-sizing: border-box;
+		min-width: 0;
+		padding: var(--nu-space-3);
+		border: 1px solid var(--nu-hairline);
+		border-radius: var(--nu-radius-sm);
+		background: var(--fs-surface);
+	}
+
+	.nu-sheet-card-title {
+		margin-bottom: var(--nu-space-2);
+		color: var(--nu-ink-muted);
+		font-family: var(--nu-font-chapter);
+		font-size: 12px;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+
+		.nu-sheet-link {
+			letter-spacing: inherit;
+			text-transform: inherit;
+		}
+	}
+
+	.nu-sheet-card-name {
+		font-family: var(--nu-font-chapter);
+		font-size: 20px;
+		font-weight: 600;
+	}
+
+	.nu-sheet-card-sub {
+		color: var(--nu-ink-muted);
+	}
+
+	.nu-sheet-link {
+		appearance: none;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: inherit;
+		font: inherit;
+		text-align: inherit;
+		text-decoration: underline;
+		text-decoration-color: var(--nu-hairline);
+		text-underline-offset: 3px;
+		cursor: pointer;
+
+		&:hover {
+			text-decoration-color: var(--nu-rust);
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--nu-focus);
+			outline-offset: 2px;
+		}
+	}
+
+	.nu-sheet-empty {
+		color: var(--nu-ink-muted);
+	}
+}
