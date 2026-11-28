@@ -14,6 +14,8 @@ export interface Options {
 	// Hero: Modern Sheet
 	singlePage: boolean;
 	showSkillsInGroups: boolean;
+	// New UI hero sheet: the Skills section also lists skills the hero doesn't have
+	showUnknownSkills: boolean;
 	showSources: boolean;
 	compactView: boolean;
 	abilityWidth: PanelWidth;

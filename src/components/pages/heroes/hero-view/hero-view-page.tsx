@@ -1,6 +1,6 @@
 import { Alert, Button, Divider, Segmented } from 'antd';
 import { AppFooter, FooterParams } from '@/components/panels/app-footer/app-footer';
-import { ArrowUpOutlined, CloseOutlined, CopyOutlined, DeleteOutlined, EditOutlined, SearchOutlined, UploadOutlined } from '@ant-design/icons';
+import { ArrowUpOutlined, CloseOutlined, CopyOutlined, DeleteOutlined, EditOutlined, UploadOutlined } from '@ant-design/icons';
 import { ReactNode, useMemo, useState } from 'react';
 import { useHeroes, useOptions } from '@/contexts/data-context';
 import { Ability } from '@/models/ability';
@@ -213,6 +213,7 @@ export const HeroViewPage = (props: Props) => {
 			onSelectAbility={ability => props.showAbility(ability, hero)}
 			onSetNotes={value => props.setNotes(hero, value)}
 			findOpen={findOpen}
+			onOpenFind={() => setFindOpen(true)}
 			onCloseFind={() => setFindOpen(false)}
 			actions={[
 				{ key: 'pdf', label: 'Export · PDF sheet', onClick: () => exportPdf('standard') },
@@ -283,7 +284,7 @@ export const HeroViewPage = (props: Props) => {
 				primary={levelUp}
 				menu={
 					stacked ?
-						[ editAction, ...(useSheet ? [ { key: 'find', label: 'Find on page', icon: <SearchOutlined />, onClick: () => setFindOpen(true) } ] : []), viewMenuAction, ...otherActions ]
+						[ editAction, viewMenuAction, ...otherActions ]
 						: otherActions
 				}
 				leading={<HeroToken hero={hero} size={isSmall ? 48 : 64} />}

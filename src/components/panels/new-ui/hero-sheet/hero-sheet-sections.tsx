@@ -19,14 +19,17 @@ import { Culture } from '@/models/culture';
 import { FeatureLogic } from '@/logic/feature-logic';
 import { FeaturePanel } from '@/components/panels/elements/feature-panel/feature-panel';
 import { FeatureType } from '@/enums/feature-type';
+import { FindSource } from '@/components/panels/new-ui/hero-sheet/find-sheet';
 import { Fixture } from '@/models/fixture';
 import { Follower } from '@/models/follower';
 import { FormatLogic } from '@/logic/format-logic';
 import { HeroClass } from '@/models/class';
 import { HeroLogic } from '@/logic/hero-logic';
 import { HeroModalType } from '@/enums/hero-modal-type';
+import { InfoCircleOutlined } from '@ant-design/icons';
 import { Kit } from '@/models/kit';
 import { Markdown } from '@/components/controls/markdown/markdown';
+import { Modal } from '@/components/modals/modal/modal';
 import { Monster } from '@/models/monster';
 import { PanelMode } from '@/enums/panel-mode';
 import { RetinuePanel } from '@/components/panels/hero/retinue/retinue-panel';
@@ -34,12 +37,12 @@ import { RollModifierMarker } from '@/components/controls/roll-modifier-marker/r
 import { RollType } from '@/enums/roll-type';
 import { RulesData } from '@/data/rules-data';
 import { RulesPage } from '@/enums/rules-page';
+import { Sheet } from '@/components/controls/new-ui/sheet/sheet';
 import { SkillList } from '@/enums/skill-list';
 import { Sourcebook } from '@/models/sourcebook';
 import { SourcebookLogic } from '@/logic/sourcebook-logic';
 import { SummoningInfo } from '@/models/summon';
 import { Title } from '@/models/title';
-import { Utils } from '@/utils/utils';
 
 export interface HeroSheetContext {
 	hero: Hero;
@@ -72,6 +75,8 @@ export interface HeroSheetSection {
 	bare?: boolean;
 	// Buttons at the end of the heading, opening wherever this section is edited
 	edits?: { label: string, onClick: () => void }[];
+	// A control in the heading, before the edit buttons (e.g. the Skills "Show unknown" switch)
+	headExtra?: ReactNode;
 	content: ReactNode;
 }
 
@@ -523,11 +528,25 @@ const CareerSection = (props: { ctx: HeroSheetContext }) => {
 	);
 };
 
+// In the Skills heading. Saved in the app options, so it stays the same across heroes and visits
+const SkillsKnownToggle = () => {
+	const options = useOptions();
+	const dataManager = useDataManager();
+
+	return (
+		<label className='nu-skills-toggle'>
+			<span>Show unknown</span>
+			<Switch size='small' checked={options.showUnknownSkills} onChange={value => dataManager.saveOptions({ ...options, showUnknownSkills: value })} />
+		</label>
+	);
+};
+
 const SkillsSection = (props: { ctx: HeroSheetContext }) => {
 	const hero = props.ctx.hero;
 	const heroSkills = HeroLogic.getSkills(hero, props.ctx.sourcebooks);
 	const heroSkillNames = heroSkills.map(s => s.name);
 	const cancelled = HeroLogic.getCancelledSkills(hero, props.ctx.sourcebooks).map(s => s.name);
+	const showUnknown = useOptions().showUnknownSkills;
 
 	const lists = new Map<string, string[]>();
 	SourcebookLogic.getSkills(props.ctx.sourcebooks).forEach(skill => {
@@ -540,35 +559,46 @@ const SkillsSection = (props: { ctx: HeroSheetContext }) => {
 		lists.set(SkillList.Custom, custom);
 	}
 
+	const shown = [ ...lists.entries() ]
+		.map(([ list, skills ]) => [ list, Collections.distinct(skills, s => s).filter(s => showUnknown || heroSkillNames.includes(s)).sort() ] as const)
+		.filter(([ , skills ]) => skills.length > 0);
+
 	return (
-		<div className='nu-skills'>
+		<>
 			{
-				[ ...lists.entries() ].map(([ list, skills ]) => (
-					<div key={list} className='nu-skills-list'>
-						<div className='nu-sheet-card-title'>{list}</div>
-						{
-							Collections.distinct(skills, s => s).sort().map(skill => {
-								const has = heroSkillNames.includes(skill);
-								const lost = cancelled.includes(skill);
-								const modifiers = has ? HeroLogic.getRollModifiersForSkill(hero, heroSkills.find(s => s.name === skill)!).map(f => f.data.modifier) : [];
-								return (
-									<div
-										key={skill}
-										className={has ? 'nu-skill nu-skill--on' : (lost ? 'nu-skill nu-skill--lost' : 'nu-skill')}
-										title={lost ? `${skill} (lost)` : undefined}
-									>
-										<span className='nu-sr-only'>{has ? 'Known: ' : (lost ? 'Lost: ' : '')}</span>
-										<span className='nu-skill-mark' aria-hidden='true'>{has ? '◆' : '◇'}</span>
-										<span>{skill}</span>
-										{modifiers.length > 0 ? <RollModifierMarker modifier={modifiers[0]} multiple={modifiers.length > 1} /> : null}
-									</div>
-								);
-							})
-						}
-					</div>
-				))
+				shown.length === 0 ?
+					<p className='nu-ability-group-empty'>No skills yet.</p>
+					: null
 			}
-		</div>
+			<div className='nu-skills'>
+				{
+					shown.map(([ list, skills ]) => (
+						<div key={list} className='nu-skills-list'>
+							<div className='nu-sheet-card-title'>{list}</div>
+							{
+								skills.map(skill => {
+									const has = heroSkillNames.includes(skill);
+									const lost = cancelled.includes(skill);
+									const modifiers = has ? HeroLogic.getRollModifiersForSkill(hero, heroSkills.find(s => s.name === skill)!).map(f => f.data.modifier) : [];
+									return (
+										<div
+											key={skill}
+											className={has ? 'nu-skill nu-skill--on' : (lost ? 'nu-skill nu-skill--lost' : 'nu-skill')}
+											title={lost ? `${skill} (lost)` : undefined}
+										>
+											<span className='nu-sr-only'>{has ? 'Known: ' : (lost ? 'Lost: ' : '')}</span>
+											<span className='nu-skill-mark' aria-hidden='true'>{has ? '◆' : '◇'}</span>
+											<span>{skill}</span>
+											{modifiers.length > 0 ? <RollModifierMarker modifier={modifiers[0]} multiple={modifiers.length > 1} /> : null}
+										</div>
+									);
+								})
+							}
+						</div>
+					))
+				}
+			</div>
+		</>
 	);
 };
 
@@ -598,44 +628,72 @@ const AncestrySection = (props: { ctx: HeroSheetContext }) => {
 	);
 };
 
-const usageGroups: { label: string, usages: AbilityUsage[] }[] = [
-	{ label: 'Main actions', usages: [ AbilityUsage.MainAction ] },
-	{ label: 'Maneuvers', usages: [ AbilityUsage.Maneuver ] },
-	{ label: 'Move actions', usages: [ AbilityUsage.Move ] },
-	{ label: 'Triggered actions', usages: [ AbilityUsage.Trigger ] },
-	{ label: 'Other abilities', usages: [ AbilityUsage.Other, AbilityUsage.NoAction ] }
+// many: for the "Standard Maneuvers" buttons
+const usageGroups: { label: string, many: string, usages: AbilityUsage[] }[] = [
+	{ label: 'Main actions', many: 'Main Actions', usages: [ AbilityUsage.MainAction ] },
+	{ label: 'Maneuvers', many: 'Maneuvers', usages: [ AbilityUsage.Maneuver ] },
+	{ label: 'Move actions', many: 'Move Actions', usages: [ AbilityUsage.Move ] },
+	{ label: 'Triggered actions', many: 'Triggered Actions', usages: [ AbilityUsage.Trigger ] },
+	{ label: 'Other abilities', many: 'Other Abilities', usages: [ AbilityUsage.Other, AbilityUsage.NoAction ] }
 ];
 
 const standardIDs = new Set(AbilityData.standardAbilities.map(a => a.id));
 
+// The standard abilities aren't on the page (they open in a sheet), so Find on page searches them from here;
+// picking one opens it
+export const getStandardAbilityFindSources = (ctx: HeroSheetContext): FindSource[] => HeroLogic.getAbilities(ctx.hero, ctx.sourcebooks, [ ...standardIDs ])
+	.map(a => a.ability)
+	.filter(a => standardIDs.has(a.id))
+	.map(a => {
+		const group = usageGroups.find(g => g.usages.includes(a.type.usage));
+		const sections = (a.sections || []).map(s => {
+			switch (s.type) {
+				case 'text':
+					return s.text;
+				case 'field':
+					return `${s.name}: ${s.effect}`;
+				case 'roll':
+					return [ s.roll.tier1, s.roll.tier2, s.roll.tier3 ].join(' ');
+				default:
+					return '';
+			}
+		});
+		return {
+			title: a.name,
+			section: group ? `Standard ${group.many.toLowerCase()}` : 'Standard abilities',
+			text: [ a.description, a.keywords.join(', '), a.type.trigger ?? '', ...sections ].filter(t => !!t).join(' · '),
+			onPick: () => ctx.onSelectAbility(HeroLogic.applyAbilityCustomization(ctx.hero, a))
+		};
+	});
+
 const AbilitiesSection = (props: { ctx: HeroSheetContext }) => {
 	const hero = props.ctx.hero;
-	const options = useOptions();
-	const dataManager = useDataManager();
-	const abilities = HeroLogic.getAbilities(hero, props.ctx.sourcebooks, options.shownStandardAbilities).map(a => a.ability);
+	// The group whose standard abilities are open in the sheet
+	const [ standardOpen, setStandardOpen ] = useState<string | null>(null);
+	// The hero's own abilities only; each group's standard abilities (Charge, Grab, Hide…) open in a sheet instead
+	const abilities = HeroLogic.getAbilities(hero, props.ctx.sourcebooks, []).map(a => a.ability).filter(a => !standardIDs.has(a.id));
+	const standard = HeroLogic.getAbilities(hero, props.ctx.sourcebooks, [ ...standardIDs ]).map(a => a.ability).filter(a => standardIDs.has(a.id));
 	const freeStrikes = [ AbilityData.freeStrikeMelee, AbilityData.freeStrikeRanged ].map(a => HeroLogic.applyAbilityCustomization(hero, a));
-	// Signature abilities first, then by cost; standard abilities after the hero's own
-	const order = (a: Ability) => (standardIDs.has(a.id) ? 1000 : 0) + (a.cost === 'signature' ? -1 : a.cost);
-
-	// Each group has its own switch for its standard abilities (Charge, Grab, Hide…), stored in the same
-	// app setting as Settings → Heroes → Show standard abilities
-	const standardFor = (usages: AbilityUsage[]) => AbilityData.standardAbilities.filter(a => usages.includes(a.type.usage)).map(a => a.id);
-	const isShown = (ids: string[]) => ids.length > 0 && ids.every(id => options.shownStandardAbilities.includes(id));
-	const setShown = (ids: string[], show: boolean) => {
-		const copy = Utils.copy(options);
-		const others = copy.shownStandardAbilities.filter(id => !ids.includes(id));
-		copy.shownStandardAbilities = show ? [ ...others, ...ids ] : others;
-		dataManager.saveOptions(copy);
-	};
+	// Signature abilities first, then by cost
+	const order = (a: Ability) => (a.cost === 'signature' ? -1 : a.cost);
 
 	const groups = [
 		...usageGroups.map(g => ({
 			label: g.label,
-			standard: standardFor(g.usages),
+			many: g.many,
+			standard: standard.filter(a => g.usages.includes(a.type.usage)),
 			abilities: abilities.filter(a => g.usages.includes(a.type.usage)).sort((a, b) => order(a) - order(b))
 		})),
-		{ label: 'Free strikes', standard: [], abilities: freeStrikes }
+		{ label: 'Free strikes', many: '', standard: [], abilities: freeStrikes }
 	].filter(g => (g.abilities.length > 0) || (g.standard.length > 0));
+
+	const open = groups.find(g => g.label === standardOpen);
+
+	// Opening an ability closes the sheet first, so its dialog isn't stacked behind it
+	const select = (a: Ability) => {
+		setStandardOpen(null);
+		props.ctx.onSelectAbility(a);
+	};
 
 	return (
 		<>
@@ -646,14 +704,9 @@ const AbilitiesSection = (props: { ctx: HeroSheetContext }) => {
 							<span>{g.label}</span>
 							{
 								g.standard.length > 0 ?
-									<label className='nu-standard-switch'>
-										<span>Show standard {g.label.toLowerCase()}</span>
-										<Switch
-											size='small'
-											checked={isShown(g.standard)}
-											onChange={checked => setShown(g.standard, checked)}
-										/>
-									</label>
+									<button type='button' className='nu-standard-open' aria-haspopup='dialog' onClick={() => setStandardOpen(g.label)}>
+										Standard {g.many} <InfoCircleOutlined aria-hidden='true' />
+									</button>
 									: null
 							}
 						</div>
@@ -666,18 +719,45 @@ const AbilitiesSection = (props: { ctx: HeroSheetContext }) => {
 												key={a.id}
 												ability={a}
 												hero={hero}
-												className={standardIDs.has(a.id) ? 'nu-abl--standard' : undefined}
 												onOpen={() => props.ctx.onSelectAbility(a)}
 												onRoll={() => props.ctx.onSelectAbility(a)}
 											/>
 										))
 									}
 								</SheetGrid>
-								: <p className='nu-ability-group-empty'>Only standard {g.label.toLowerCase()}; switch them on to see them.</p>
+								: <p className='nu-ability-group-empty'>Only the standard {g.label.toLowerCase()}.</p>
 						}
 					</div>
 				))
 			}
+			<Sheet open={!!open} onClose={() => setStandardOpen(null)}>
+				{
+					open ?
+						<Modal
+							toolbar={<span className='nu-vsheet-name'>Standard {open.label.toLowerCase()}</span>}
+							content={
+								<div className='nu-standard-sheet'>
+									<p className='nu-standard-sheet-intro'>Every hero can use these.</p>
+									<SheetGrid minWidth={260} className='nu-abl-grid'>
+										{
+											open.standard.map(a => (
+												<HeroAbilityCard
+													key={a.id}
+													ability={a}
+													hero={hero}
+													onOpen={() => select(a)}
+													onRoll={() => select(a)}
+												/>
+											))
+										}
+									</SheetGrid>
+								</div>
+							}
+							onClose={() => setStandardOpen(null)}
+						/>
+						: null
+				}
+			</Sheet>
 		</>
 	);
 };
@@ -822,7 +902,7 @@ export const getHeroSheetSections = (ctx: HeroSheetContext, stacked: boolean): H
 	const heroClass: HeroSheetSection = { id: 'class', label: 'Class features', edits: editTab('class'), content: <ClassSection ctx={ctx} /> };
 	const culture: HeroSheetSection = { id: 'culture', label: 'Culture', edits: editTab('culture'), content: <CultureSection ctx={ctx} /> };
 	const career: HeroSheetSection = { id: 'career', label: 'Career & complication', navLabel: 'Career', edits: [ ...edit('Career', () => ctx.onEditHero('career')), ...edit('Complication', () => ctx.onEditHero('complication')) ], content: <CareerSection ctx={ctx} /> };
-	const skills: HeroSheetSection = { id: 'skills', label: 'Skills', edits: editTab('selections'), content: <SkillsSection ctx={ctx} /> };
+	const skills: HeroSheetSection = { id: 'skills', label: 'Skills', edits: editTab('selections'), headExtra: <SkillsKnownToggle />, content: <SkillsSection ctx={ctx} /> };
 	const ancestry: HeroSheetSection = { id: 'ancestry', label: 'Ancestry traits & perks', navLabel: 'Ancestry & perks', edits: editTab('ancestry'), content: <AncestrySection ctx={ctx} /> };
 	const abilities: HeroSheetSection = { id: 'abilities', label: 'Abilities', edits: editTab('class'), content: <AbilitiesSection ctx={ctx} /> };
 	const titles: HeroSheetSection = { id: 'titles', label: 'Titles & treasures', edits: [ ...edit('Titles', () => ctx.onShowState(HeroModalType.Titles)), ...edit('Treasures', () => ctx.onShowState(HeroModalType.Inventory)) ], content: <TitlesSection ctx={ctx} /> };

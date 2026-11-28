@@ -1089,6 +1089,7 @@ export class FactoryLogic {
 			// Hero: Modern Sheet
 			singlePage: false,
 			showSkillsInGroups: false,
+			showUnknownSkills: false,
 			showSources: true,
 			compactView: false,
 			abilityWidth: PanelWidth.Medium,

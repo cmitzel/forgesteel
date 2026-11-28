@@ -28,6 +28,14 @@ describe('updateOptions', () => {
 		expect(options.sidebarCollapsed).toBe(false);
 	});
 
+	it('lists only known skills by default when updating existing options', () => {
+		const options = {} as Options;
+
+		UpdateLogic.updateOptions(options);
+
+		expect(options.showUnknownSkills).toBe(false);
+	});
+
 	it('keeps the new UI setting when updating options that already have it', () => {
 		const options = { newUI: true } as Options;
 

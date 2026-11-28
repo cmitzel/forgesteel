@@ -784,6 +784,10 @@ ${encounter.objective.victories}`
 			options.sidebarCollapsed = false;
 		}
 
+		if (options.showUnknownSkills === undefined) {
+			options.showUnknownSkills = false;
+		}
+
 		if (options.xpPerLevel === undefined) {
 			options.xpPerLevel = 16;
 		}

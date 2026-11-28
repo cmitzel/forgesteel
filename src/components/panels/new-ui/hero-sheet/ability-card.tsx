@@ -21,9 +21,12 @@ const conditionTypes: string[] = Object.values(ConditionType);
 interface Props {
 	ability: Ability;
 	hero: Hero;
-	// The card opens the ability's details; the roll button rolls it
-	onOpen: () => void;
-	onRoll: () => void;
+	// The card opens the ability's details; the roll button rolls it. Without them (in the ability sheet), the card is
+	// plain and has no Roll button
+	onOpen?: () => void;
+	onRoll?: () => void;
+	// The tier a roll landed on, picked out (1-3)
+	highlightTier?: number;
 	className?: string;
 }
 
@@ -104,24 +107,11 @@ export const HeroAbilityCard = (props: Props) => {
 	};
 
 	const getRoll = (section: AbilitySectionRoll, index: number) => {
-		const bonus = AbilityLogic.getPowerRollBonusValue(ability, hero);
 		const characteristics = AbilityLogic.getPowerRollCharacteristics(ability, hero);
 		const values = [ section.roll.tier1, section.roll.tier2, section.roll.tier3 ];
 
 		return (
 			<div key={index} className='nu-abl-roll'>
-				<button
-					type='button'
-					className='nu-ability-roll-btn'
-					aria-label={`Roll ${ability.name}: 2d10 ${bonus < 0 ? 'minus' : 'plus'} ${Math.abs(bonus)}`}
-					onClick={e => {
-						e.stopPropagation();
-						props.onRoll();
-					}}
-				>
-					<D10Glyph />
-					Roll 2d10 {bonus < 0 ? '−' : '+'} {Math.abs(bonus)}
-				</button>
 				<div className='nu-abl-roll-head'>
 					<span>
 						Power Roll
@@ -166,13 +156,33 @@ export const HeroAbilityCard = (props: Props) => {
 				</div>
 				{
 					tiers.map((t, n) => (
-						<div key={t.glyph} className='nu-abl-tier'>
+						<div key={t.glyph} className={props.highlightTier === n + 1 ? 'nu-abl-tier nu-abl-tier--hit' : 'nu-abl-tier'}>
 							<span className='nu-glyph nu-abl-tier-glyph' role='img' aria-label={t.label}>{t.glyph}</span>
 							<Markdown useSpan={true} text={AbilityLogic.getTierEffectCreature(values[n], n + 1, ability, distance, hero)} />
 						</div>
 					))
 				}
 			</div>
+		);
+	};
+
+	// One Roll button at the foot of the card, after the tiers and any text below them
+	const hasRoll = !!props.onRoll && (ability.sections || []).some(s => s.type === 'roll');
+	const getRollButton = () => {
+		const bonus = AbilityLogic.getPowerRollBonusValue(ability, hero);
+		return (
+			<button
+				type='button'
+				className='nu-ability-roll-btn'
+				aria-label={`Roll ${ability.name}: 2d10 ${bonus < 0 ? 'minus' : 'plus'} ${Math.abs(bonus)}`}
+				onClick={e => {
+					e.stopPropagation();
+					props.onRoll?.();
+				}}
+			>
+				<D10Glyph />
+				Roll 2d10 {bonus < 0 ? '−' : '+'} {Math.abs(bonus)}
+			</button>
 		);
 	};
 
@@ -208,13 +218,13 @@ export const HeroAbilityCard = (props: Props) => {
 
 	return (
 		<article
-			className={[ 'nu-abl', `nu-abl--${getUsageClass(ability)}`, props.className ?? '' ].filter(c => c).join(' ')}
-			role='button'
-			tabIndex={0}
-			aria-label={`${ability.name}: show details`}
+			className={[ 'nu-abl', `nu-abl--${getUsageClass(ability)}`, props.onOpen ? '' : 'nu-abl--static', props.className ?? '' ].filter(c => c).join(' ')}
+			role={props.onOpen ? 'button' : undefined}
+			tabIndex={props.onOpen ? 0 : undefined}
+			aria-label={props.onOpen ? `${ability.name}: show details` : undefined}
 			onClick={props.onOpen}
 			onKeyDown={e => {
-				if ((e.key === 'Enter') && (e.target === e.currentTarget)) {
+				if (props.onOpen && (e.key === 'Enter') && (e.target === e.currentTarget)) {
 					props.onOpen();
 				}
 			}}
@@ -248,6 +258,7 @@ export const HeroAbilityCard = (props: Props) => {
 				}
 				{ability.type.trigger ? <Markdown className='nu-abl-text' text={`**Trigger:** ${ability.type.trigger}`} /> : null}
 				{(ability.sections || []).map(getSection)}
+				{hasRoll ? <div className='nu-abl-foot'>{getRollButton()}</div> : null}
 			</div>
 		</article>
 	);

@@ -352,11 +352,18 @@ html[data-ui='new'] {
 		font-size: 0.7em;
 	}
 
-	.nu-hero-jump {
+	// Find above Jump, bottom right above the bottom nav
+	.nu-hero-fabs {
 		position: fixed;
 		right: var(--nu-space-4);
 		bottom: calc(60px + env(safe-area-inset-bottom) + var(--nu-space-4));
 		z-index: 20;
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-2);
+	}
+
+	.nu-hero-jump {
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -386,6 +393,12 @@ html[data-ui='new'] {
 			outline: 2px solid var(--nu-focus);
 			outline-offset: 2px;
 		}
+	}
+
+	.nu-hero-jump--find {
+		border-color: var(--nu-control-border);
+		background: var(--fs-surface-raised);
+		color: var(--fs-text);
 	}
 
 	.nu-hero-menu {
@@ -420,6 +433,19 @@ html[data-ui='new'] {
 		background: var(--nu-selected-wash);
 	}
 
+	// A part within a section: indented, smaller, and with no diamond
+	.nu-hero-menu-item--indent {
+		padding-left: var(--nu-space-6);
+		font-size: 14px;
+	}
+
+	.nu-hero-menu-extra {
+		margin-left: auto;
+		color: var(--nu-gold-text);
+		font-size: 13px;
+		letter-spacing: 0.04em;
+	}
+
 	.nu-hero-menu-actions {
 		display: flex;
 		flex-direction: column;
@@ -435,47 +461,119 @@ html[data-ui='new'] {
 
 	// #region Find on page
 
-	.nu-find-bar {
+	.nu-find-sheet {
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-2);
+		padding: var(--nu-space-3) var(--nu-space-4) var(--nu-space-4);
+	}
+
+	.nu-find-field {
 		display: flex;
 		align-items: center;
-		gap: var(--nu-space-1);
-		margin: 0 0 var(--nu-space-2);
+		gap: var(--nu-space-2);
+		height: 44px;
+		padding: 0 var(--nu-space-3);
+		border: 1px solid var(--nu-control-border);
+		border-radius: var(--nu-radius-sm);
+		background: var(--fs-surface-raised);
+		color: var(--nu-ink-muted);
+
+		&:focus-within {
+			border-color: var(--nu-gold);
+		}
 	}
 
 	.nu-find-input {
 		flex: 1 1 auto;
 		min-width: 0;
-		height: 40px;
-		padding: 0 var(--nu-space-2);
-		border: 1px solid var(--nu-control-border);
-		border-radius: var(--nu-radius-sm);
-		background: var(--fs-surface-raised);
+		height: 100%;
+		padding: 0;
+		border: 0;
+		outline: none;
+		background: none;
 		color: var(--fs-text);
 		font: inherit;
+		font-size: 16px;
+
+		// The field's border shows focus, so the input doesn't draw a ring of its own inside it
+		&:focus,
+		&:focus-visible {
+			outline: none;
+		}
 	}
 
-	.nu-find-count {
+	.nu-find-status {
+		color: var(--nu-ink-muted);
+		font-size: 13px;
+	}
+
+	.nu-find-results {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.nu-find-result {
+		appearance: none;
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		min-height: var(--nu-touch-min);
+		margin: 0;
+		padding: var(--nu-space-2) 0;
+		border: 0;
+		border-bottom: 1px solid var(--nu-hairline);
+		background: none;
+		color: var(--fs-text);
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
+
+		&:focus-visible {
+			outline: 2px solid var(--nu-focus);
+			outline-offset: -2px;
+		}
+
+		mark {
+			padding: 0 1px;
+			border-radius: 2px;
+			background: rgb(212 175 55 / 35%);
+			color: inherit;
+		}
+	}
+
+	.nu-find-result-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: var(--nu-space-2);
+	}
+
+	.nu-find-result-title {
+		font-family: var(--nu-font-chapter);
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+
+	.nu-find-result-section,
+	.nu-find-result-count {
 		color: var(--nu-ink-muted);
 		font-size: 12px;
 		white-space: nowrap;
 	}
 
-	.nu-find-btn {
-		appearance: none;
-		width: 40px;
-		height: 40px;
-		margin: 0;
-		padding: 0;
-		border: 1px solid var(--nu-control-border);
-		border-radius: var(--nu-radius-sm);
-		background: transparent;
-		color: var(--fs-text);
-		cursor: pointer;
+	.nu-find-result-snippet {
+		color: var(--nu-ink-mid);
+		font-size: 14px;
+		line-height: 1.4;
+	}
 
-		&:disabled {
-			opacity: 0.4;
-			cursor: default;
-		}
+	// The card a result scrolled to, briefly outlined
+	.nu-find-flash {
+		outline: 2px solid var(--nu-gold);
+		outline-offset: 2px;
+		transition: outline-color 600ms ease-out;
 	}
 
 	::highlight(nu-find) {
@@ -859,6 +957,19 @@ html[data-ui='new'] {
 			outline: 2px solid var(--nu-focus);
 			outline-offset: 2px;
 		}
+	}
+
+	.nu-skills-toggle {
+		display: inline-flex;
+		flex: 0 0 auto;
+		align-items: center;
+		gap: 8px;
+		margin: 0 var(--nu-space-2) 0 0;
+		color: var(--nu-ink-muted);
+		font-size: 11px;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		cursor: pointer;
 	}
 
 	.nu-skills {
@@ -1601,14 +1712,29 @@ html[data-ui='new'] {
 		gap: var(--nu-space-3);
 	}
 
-	.nu-standard-switch {
-		display: inline-flex;
-		align-items: center;
-		gap: 8px;
+	// Opens the group's standard abilities in a sheet
+	.nu-standard-open {
+		appearance: none;
+		margin: 0;
+		padding: 4px 8px;
+		border: 1px solid var(--nu-hairline);
+		border-radius: var(--nu-radius-sm);
+		background: transparent;
 		color: var(--nu-ink-muted);
+		font: inherit;
 		font-size: 11px;
 		letter-spacing: 0.14em;
 		cursor: pointer;
+
+		&:hover {
+			border-color: var(--nu-gold);
+			color: var(--nu-gold-text);
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--nu-focus);
+			outline-offset: 2px;
+		}
 	}
 
 	.nu-ability-group-empty {
@@ -1618,22 +1744,17 @@ html[data-ui='new'] {
 		font-style: italic;
 	}
 
-	// Standard abilities ease in when their group's switch is turned on
-	.nu-abl--standard {
-		animation: nu-standard-in 280ms ease-out both;
+	.nu-standard-sheet {
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-3);
+		padding: var(--nu-space-3) var(--nu-space-4) var(--nu-space-4);
 	}
 
-	@keyframes nu-standard-in {
-		from {
-			opacity: 0;
-			transform: translateY(8px) scale(0.98);
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.nu-abl--standard {
-			animation: none;
-		}
+	.nu-standard-sheet-intro {
+		margin: 0;
+		color: var(--nu-ink-muted);
+		font-size: 14px;
 	}
 
 	.nu-group-rule {
@@ -1793,8 +1914,8 @@ html[data-ui='new'] {
 		margin: 8px 0 0;
 	}
 
-	.nu-abl-roll .nu-ability-roll-btn {
-		margin: 8px 0 2px;
+	.nu-abl-foot {
+		margin-top: 12px;
 	}
 
 	.nu-abl-roll-head {
@@ -1843,6 +1964,69 @@ html[data-ui='new'] {
 		gap: 8px;
 		padding: 5px 0;
 	}
+
+	// The tier a roll landed on (ability sheet)
+	.nu-abl-tier--hit {
+		margin: 0 -6px;
+		padding: 5px 6px;
+		border-radius: var(--nu-radius-sm);
+		background: color-mix(in srgb, var(--nu-gold) 22%, transparent);
+	}
+
+	// In the ability sheet the card isn't a button
+	.nu-abl--static {
+		cursor: default;
+
+		&:hover {
+			border-color: var(--nu-hairline);
+		}
+	}
+
+	// #region Ability sheet
+
+	.nu-ability-sheet-tabs {
+		display: flex;
+		justify-content: center;
+		width: 100%;
+	}
+
+	.nu-ability-sheet {
+		padding: var(--nu-space-3) var(--nu-space-4) var(--nu-space-4);
+	}
+
+	.nu-ability-sheet-card {
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-3);
+	}
+
+	.nu-ability-sheet-source {
+		color: var(--nu-ink-muted);
+		font-size: 13px;
+	}
+
+	.nu-ability-sheet-form {
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-4);
+	}
+
+	.nu-ability-sheet-field {
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-2);
+	}
+
+	.nu-ability-sheet-label {
+		color: var(--nu-gold-text);
+		font-family: var(--nu-font-chapter);
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+	}
+
+	// #endregion
 
 	.nu-abl-tier-glyph {
 		color: var(--fs-text);

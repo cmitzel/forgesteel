@@ -1,32 +1,26 @@
-import { EditOutlined, UnorderedListOutlined } from '@ant-design/icons';
-import { HeroCharacteristicChips, HeroSheetContext, getHeroSheetSections } from '@/components/panels/new-ui/hero-sheet/hero-sheet-sections';
-import { ReactNode, useEffect, useRef, useState } from 'react';
-import { FindBar } from '@/components/panels/new-ui/hero-sheet/find-bar';
+import { HeroCharacteristicChips, HeroSheetContext, getHeroSheetSections, getStandardAbilityFindSources } from '@/components/panels/new-ui/hero-sheet/hero-sheet-sections';
+import { HeroSheetMenuAction, SectionJump } from '@/components/panels/new-ui/hero-sheet/section-jump';
+import { ReactNode, useRef, useState } from 'react';
+import { usePinnedHeight, useScrollSpy } from '@/components/panels/new-ui/hero-sheet/use-scroll-spy';
+import { Ability } from '@/models/ability';
+import { AbilitySheet } from '@/components/panels/new-ui/hero-sheet/ability-sheet';
+import { EditOutlined } from '@ant-design/icons';
+import { FindSheet } from '@/components/panels/new-ui/hero-sheet/find-sheet';
 import { HeroVitals } from '@/components/panels/new-ui/hero-sheet/hero-vitals';
-import { Modal } from '@/components/modals/modal/modal';
-import { Sheet } from '@/components/controls/new-ui/sheet/sheet';
 import { useLayout } from '@/hooks/use-layout';
 
 import './hero-sheet.scss';
 
-export interface HeroSheetMenuAction {
-	key: string;
-	label: string;
-	onClick: () => void;
-}
-
 interface Props extends HeroSheetContext {
-	// Phone and tablet: the header's ⋯ menu opens Find on page
+	// Phone and tablet: the Find button above Jump opens Find on page
 	findOpen: boolean;
+	onOpenFind: () => void;
 	onCloseFind: () => void;
 	// At the foot of the section rail (desktop) and the section menu (phone): Export, Hero options...
 	actions: HeroSheetMenuAction[];
 	// Desktop: the page's header (portrait, name, identity line, actions), the first row of the top bar
 	header?: ReactNode;
 }
-
-// The section a scroll position is in: the last one whose top has reached the bottom of the pinned block
-const SPY_OFFSET = 24;
 
 /**
  * The hero view as one scrolling page that reads like the printed character sheet (docs/new-ui/DESIGN.md → Hero sheet).
@@ -39,62 +33,17 @@ export const HeroSheet = (props: Props) => {
 	const rootRef = useRef<HTMLDivElement>(null);
 	const pinnedRef = useRef<HTMLDivElement>(null);
 	const contentRef = useRef<HTMLDivElement>(null);
-	const [ currentID, setCurrentID ] = useState<string>('');
 	const [ menuOpen, setMenuOpen ] = useState<boolean>(false);
+	// Abilities open in the new UI's own ability sheet, not the classic dialog
+	const [ ability, setAbility ] = useState<Ability | null>(null);
+	const ctx: HeroSheetContext = { ...props, onSelectAbility: setAbility };
 
-	const sections = getHeroSheetSections(props, !wide);
-	const current = sections.find(s => s.id === currentID) ?? sections[0];
+	const sections = getHeroSheetSections(ctx, !wide);
 
 	// Sections scroll to just under the pinned block, so its height is kept in a CSS variable
-	useEffect(() => {
-		const root = rootRef.current;
-		const pinned = pinnedRef.current;
-		if (!root || !pinned) {
-			return;
-		}
-		const observer = new ResizeObserver(() => root.style.setProperty('--nu-pinned-h', `${pinned.offsetHeight}px`));
-		observer.observe(pinned);
-		return () => observer.disconnect();
-	}, []);
-
-	// Scroll-spy: which section is under the pinned block
-	useEffect(() => {
-		const root = rootRef.current;
-		const scroller = root?.closest('.nu-hero-scroll');
-		if (!root || !scroller) {
-			return;
-		}
-
-		let frame = 0;
-		const update = () => {
-			frame = 0;
-			const line = (pinnedRef.current?.getBoundingClientRect().bottom ?? 0) + SPY_OFFSET;
-			const elements = Array.from(root.querySelectorAll<HTMLElement>('.nu-hero-section'));
-			let id = elements[0]?.dataset.section ?? '';
-			elements.forEach(el => {
-				if (el.getBoundingClientRect().top <= line) {
-					id = el.dataset.section ?? id;
-				}
-			});
-			// At the very bottom, the last section is current even if it's too short to reach the line
-			if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2) {
-				id = elements[elements.length - 1]?.dataset.section ?? id;
-			}
-			setCurrentID(id);
-		};
-		const onScroll = () => {
-			if (!frame) {
-				frame = window.requestAnimationFrame(update);
-			}
-		};
-
-		update();
-		scroller.addEventListener('scroll', onScroll, { passive: true });
-		return () => {
-			scroller.removeEventListener('scroll', onScroll);
-			window.cancelAnimationFrame(frame);
-		};
-	}, [ wide ]);
+	usePinnedHeight(rootRef, pinnedRef);
+	const currentID = useScrollSpy(rootRef, pinnedRef, [ wide ]);
+	const current = sections.find(s => s.id === currentID) ?? sections[0];
 
 	const jumpTo = (id: string) => {
 		setMenuOpen(false);
@@ -153,61 +102,6 @@ export const HeroSheet = (props: Props) => {
 		</nav>
 	);
 
-	const getMenu = () => (
-		<>
-			<button type='button' className='nu-hero-jump' aria-label='Jump to a section' onClick={() => setMenuOpen(true)}>
-				<UnorderedListOutlined aria-hidden='true' />
-				<span>Jump</span>
-			</button>
-			<Sheet open={menuOpen} onClose={() => setMenuOpen(false)}>
-				{
-					menuOpen ?
-						<Modal
-							toolbar={<span className='nu-vsheet-name'>Jump to</span>}
-							content={
-								<nav className='nu-hero-menu' aria-label='Sections'>
-									<div className='nu-hero-rail-caption'>Sections</div>
-									{
-										sections.map(s => (
-											<button
-												key={s.id}
-												type='button'
-												className={s.id === current?.id ? 'nu-hero-menu-item nu-hero-menu-item--current' : 'nu-hero-menu-item'}
-												aria-current={s.id === current?.id ? 'location' : undefined}
-												onClick={() => jumpTo(s.id)}
-											>
-												<span className='nu-hero-diamond' aria-hidden='true'>◆</span>
-												{s.label}
-											</button>
-										))
-									}
-									<div className='nu-hero-menu-actions'>
-										{
-											props.actions.map(a => (
-												<button
-													key={a.key}
-													type='button'
-													className='nu-hero-menu-action'
-													onClick={() => {
-														setMenuOpen(false);
-														a.onClick();
-													}}
-												>
-													{a.label}
-												</button>
-											))
-										}
-									</div>
-								</nav>
-							}
-							onClose={() => setMenuOpen(false)}
-						/>
-						: null
-				}
-			</Sheet>
-		</>
-	);
-
 	return (
 		<div ref={rootRef} className={rootClassName}>
 			{!wide ? <div className='nu-hero-top'>{vitals}</div> : null}
@@ -218,12 +112,11 @@ export const HeroSheet = (props: Props) => {
 							{props.header ? <div className='nu-hero-bar-header'>{props.header}</div> : null}
 							<div className='nu-hero-ledger'>
 								{vitals}
-								<HeroCharacteristicChips ctx={props} />
+								<HeroCharacteristicChips ctx={ctx} />
 							</div>
 						</>
 						: (
 							<>
-								{props.findOpen ? <FindBar root={contentRef} onClose={props.onCloseFind} /> : null}
 								<button type='button' className='nu-hero-current' aria-label={`Current section: ${current?.label}. Jump to a section`} onClick={() => setMenuOpen(true)}>
 									<span className='nu-hero-diamond' aria-hidden='true'>◆</span>
 									<span>{current?.label}</span>
@@ -255,6 +148,7 @@ export const HeroSheet = (props: Props) => {
 													<span className='nu-hero-diamond' aria-hidden='true'>◆</span>
 													{s.label}
 												</h2>
+												{s.headExtra}
 												{
 													(s.edits ?? []).map(e => (
 														<button
@@ -277,7 +171,27 @@ export const HeroSheet = (props: Props) => {
 					}
 				</div>
 			</div>
-			{!wide ? getMenu() : null}
+			{
+				!wide ?
+					<SectionJump
+						open={menuOpen}
+						onOpen={() => setMenuOpen(true)}
+						onClose={() => setMenuOpen(false)}
+						caption='Sections'
+						sections={sections.map(s => ({ id: s.id, label: s.label }))}
+						currentID={current?.id}
+						onJump={jumpTo}
+						actions={props.actions}
+						onFind={props.onOpenFind}
+					/>
+					: null
+			}
+			{
+				!wide ?
+					<FindSheet open={props.findOpen} onClose={props.onCloseFind} root={contentRef} sources={props.findOpen ? getStandardAbilityFindSources(ctx) : undefined} />
+					: null
+			}
+			<AbilitySheet ability={ability} hero={props.hero} sourcebooks={props.sourcebooks} onChangeHero={props.onChangeHero} onClose={() => setAbility(null)} />
 		</div>
 	);
 };
