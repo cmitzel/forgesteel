@@ -3,7 +3,6 @@ import { Card, Empty, Link, SheetGrid } from '@/components/controls/new-ui/sheet
 import { D10Glyph, StatTiles } from '@/components/controls/new-ui/stat-tiles/stat-tiles';
 import { Feature, FeatureSkillChoice } from '@/models/feature';
 import { Hero, HeroEditTab } from '@/models/hero';
-import { HeroAbilityCard, characteristicGlyph } from '@/components/panels/new-ui/elements/ability-card/ability-card';
 import { HeroConditionDefences, HeroConditionsTable } from '@/components/panels/new-ui/hero-sheet/hero-conditions';
 import { ReactNode, useLayoutEffect, useRef, useState } from 'react';
 import { useDataManager, useOptions } from '@/contexts/data-context';
@@ -24,6 +23,7 @@ import { FindSource } from '@/components/panels/new-ui/elements/find-sheet/find-
 import { Fixture } from '@/models/fixture';
 import { Follower } from '@/models/follower';
 import { FormatLogic } from '@/logic/format-logic';
+import { HeroAbilityCard } from '@/components/panels/new-ui/elements/ability-card/ability-card';
 import { HeroClass } from '@/models/class';
 import { HeroLogic } from '@/logic/hero-logic';
 import { HeroModalType } from '@/enums/hero-modal-type';
@@ -42,6 +42,7 @@ import { Sourcebook } from '@/models/sourcebook';
 import { SourcebookLogic } from '@/logic/sourcebook-logic';
 import { SummoningInfo } from '@/models/summon';
 import { Title } from '@/models/title';
+import { characteristicGlyph } from '@/components/controls/new-ui/glyph/characteristic-mark';
 
 export interface HeroSheetContext {
 	hero: Hero;

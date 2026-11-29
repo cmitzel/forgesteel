@@ -77,9 +77,33 @@ html[data-ui='new'] {
 		}
 	}
 
+	// Already picked: greyed out, with a check before the name
+	.nu-picker-row--picked {
+		.nu-picker-row-name,
+		.nu-picker-row-summary {
+			opacity: 0.55;
+		}
+	}
+
+	// At the right end of the row
+	.nu-picker-row-check {
+		margin-left: auto;
+		color: var(--nu-success);
+	}
+
+	// The check (when picked) and the name or drawn label, on one line
 	.nu-picker-row-name {
-		overflow: hidden;
+		display: flex;
+		align-items: center;
+		gap: var(--nu-space-2);
+		min-width: 0;
 		font-weight: 700;
+	}
+
+	// A long name is cut short rather than wrapping
+	.nu-picker-row-text {
+		min-width: 0;
+		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
@@ -104,30 +128,71 @@ html[data-ui='new'] {
 		align-self: flex-start;
 	}
 
-	.nu-picker-sheet {
-		display: flex;
-		flex-direction: column;
-		gap: var(--nu-space-4);
-		padding-bottom: var(--nu-space-4);
+	// A line about the whole list, above the search
+	.nu-picker-description {
+		color: var(--nu-ink-mid);
+	}
 
-		> button {
-			min-height: var(--nu-touch-min);
+	// Search and Random side by side
+	.nu-picker-tools {
+		display: flex;
+		gap: var(--nu-space-2);
+
+		> :first-child {
+			flex: 1 1 auto;
+			min-width: 0;
 		}
 	}
 
-	// Smaller screens: a row's preview in place of the list, with Back
+	// Smaller screens (a sheet): the tools stay at the top while the list scrolls, and the list runs edge to edge with
+	// its rows lined up with the tools
+	.nu-element-picker--compact {
+		.nu-picker-description {
+			padding: var(--nu-space-3) var(--nu-space-4) 0;
+		}
+
+		.nu-picker-tools {
+			position: sticky;
+			top: 0;
+			z-index: 1;
+			padding: var(--nu-space-3) var(--nu-space-4);
+			border-bottom: 1px solid var(--nu-hairline);
+			background: var(--fs-surface-raised);
+		}
+
+		.nu-picker-list {
+			border: 0;
+			background: transparent;
+		}
+
+		.nu-picker-row,
+		.nu-picker-group-label {
+			padding-right: var(--nu-space-4);
+			padding-left: var(--nu-space-4);
+		}
+	}
+
+	// A row's preview in place of the list (tablets), or in its own sheet (phones)
 	.nu-picker-inline {
 		display: flex;
 		flex-direction: column;
-		gap: var(--nu-space-4);
-		padding-bottom: var(--nu-space-4);
+		min-height: 100%;
+	}
 
-		> button {
-			min-height: var(--nu-touch-min);
-		}
+	.nu-picker-back {
+		padding: var(--nu-space-2) var(--nu-space-2) 0;
+	}
 
-		> button:first-child {
-			align-self: flex-start;
-		}
+	.nu-picker-preview-body {
+		flex: 1 1 auto;
+		padding: var(--nu-space-3) var(--nu-space-4) var(--nu-space-4);
+	}
+
+	.nu-picker-choose {
+		position: sticky;
+		bottom: 0;
+		padding: var(--nu-space-3) var(--nu-space-4) calc(var(--nu-space-3) + env(safe-area-inset-bottom));
+		border-top: 1px solid var(--nu-hairline);
+		background: var(--fs-surface-raised);
 	}
 }

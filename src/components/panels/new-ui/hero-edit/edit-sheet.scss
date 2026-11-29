@@ -174,11 +174,16 @@ html[data-ui='new'] {
 	}
 
 	// Class: the level, then its characteristics and subclasses
+	// Level: the stepper at a usable width (it has none of its own in a row), then XP and Advance beside it
 	.nu-class-level {
 		display: flex;
 		flex-wrap: wrap;
-		align-items: flex-end;
+		align-items: center;
 		gap: var(--nu-space-3);
+
+		.nu-stepper {
+			flex: 0 1 240px;
+		}
 	}
 
 	.nu-class-subclasses {
@@ -190,19 +195,6 @@ html[data-ui='new'] {
 	.nu-class-xp {
 		align-self: center;
 		color: var(--nu-ink-muted);
-	}
-
-	// A chosen subclass: its name and first sentence
-	.nu-class-subclass {
-		flex: 1 1 0;
-		display: flex;
-		flex-direction: column;
-		min-width: 0;
-	}
-
-	.nu-class-subclass-text {
-		color: var(--nu-ink-muted);
-		font-size: 14px;
 	}
 
 	// Skills and languages: the classic section flows in the part instead of filling and scrolling its own box

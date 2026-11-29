@@ -50,7 +50,7 @@ const Text = (props: { feature: Feature, hero: Hero }) => {
 
 // Features inside a feature (a Multiple's parts, a choice's options or picks): each under its own bold name, split by
 // hairlines; an ability among them is its card. A cost, when given, follows the name ("2 pts")
-const Parts = (props: { features: Feature[], costs?: number[], hero: Hero, sourcebooks?: Sourcebook[], onSelectAbility?: (ability: Ability) => void }) => (
+const Parts = (props: { features: Feature[], costs?: number[], parentName?: string, hero: Hero, sourcebooks?: Sourcebook[], onSelectAbility?: (ability: Ability) => void }) => (
 	<div className='nu-feature-parts'>
 		{
 			props.features.map((f, n) => {
@@ -66,12 +66,19 @@ const Parts = (props: { features: Feature[], costs?: number[], hero: Hero, sourc
 					);
 				}
 				const cost = props.costs ? props.costs[n] : undefined;
+				const name = getName(f, props.hero);
+				// A part named the same as the feature it belongs to doesn't repeat the name (Perseverence > Perseverence)
+				const showName = (name !== props.parentName) || (cost !== undefined);
 				return (
 					<div key={f.id} className='nu-feature-part'>
-						<div className='nu-feature-part-name'>
-							{getName(f, props.hero)}
-							{cost !== undefined ? <span className='nu-feature-part-cost'>{cost} {cost === 1 ? 'pt' : 'pts'}</span> : null}
-						</div>
+						{
+							showName ?
+								<div className='nu-feature-part-name'>
+									{name}
+									{cost !== undefined ? <span className='nu-feature-part-cost'>{cost} {cost === 1 ? 'pt' : 'pts'}</span> : null}
+								</div>
+								: null
+						}
 						<Text feature={f} hero={props.hero} />
 						<Body feature={f} hero={props.hero} sourcebooks={props.sourcebooks} onSelectAbility={props.onSelectAbility} />
 					</div>
@@ -188,6 +195,14 @@ const getSummary = (feature: Feature) => {
 	switch (feature.type) {
 		case FeatureType.Bonus:
 			return <Stat label={feature.data.field} value={FormatLogic.getModifier(feature.data)} />;
+		case FeatureType.RollModifier:
+			// "Edge · Endurance", in the shared wording the classic UI uses
+			return (
+				<>
+					<Stat label={feature.data.modifier} value={FeatureLogic.getRollModifierScope(feature.data)} />
+					{feature.data.condition ? <Stat label='When' value={feature.data.condition} /> : null}
+				</>
+			);
 		case FeatureType.CharacteristicBonus:
 			return <Stat label={feature.data.characteristic} value={`${feature.data.value >= 0 ? '+' : ''}${feature.data.value}`} />;
 		case FeatureType.Speed:
@@ -218,13 +233,25 @@ const getSummary = (feature: Feature) => {
 const Body = (props: { feature: Feature, hero: Hero, sourcebooks?: Sourcebook[], onSelectAbility?: (ability: Ability) => void }) => {
 	switch (props.feature.type) {
 		case FeatureType.Multiple:
-			return <Parts features={props.feature.data.features} hero={props.hero} sourcebooks={props.sourcebooks} onSelectAbility={props.onSelectAbility} />;
+			return <Parts features={props.feature.data.features} parentName={getName(props.feature, props.hero)} hero={props.hero} sourcebooks={props.sourcebooks} onSelectAbility={props.onSelectAbility} />;
 		case FeatureType.Choice:
 			return <ChoiceBody feature={props.feature} hero={props.hero} sourcebooks={props.sourcebooks} onSelectAbility={props.onSelectAbility} />;
 		case FeatureType.ClassAbility:
 			return <ClassAbilityBody feature={props.feature} hero={props.hero} sourcebooks={props.sourcebooks} onSelectAbility={props.onSelectAbility} />;
 		case FeatureType.Perk:
 			return <PerkBody feature={props.feature} hero={props.hero} sourcebooks={props.sourcebooks} />;
+		case FeatureType.HeroicResourceThreshold: {
+			// At N or more of the heroic resource (and from a level), the hero gets an extra effect
+			const data = props.feature.data;
+			const resource = data.resource || HeroLogic.getHeroicResources(props.hero).find(r => r.type === 'heroic')?.name || 'Heroic resource';
+			return (
+				<>
+					<Stat label='At' value={`${resource} ${data.value}+${data.level > 1 ? ` (from level ${data.level})` : ''}`} />
+					<Text feature={data.feature} hero={props.hero} />
+					<Body feature={data.feature} hero={props.hero} sourcebooks={props.sourcebooks} onSelectAbility={props.onSelectAbility} />
+				</>
+			);
+		}
 		case FeatureType.SkillChoice:
 			return props.feature.data.selected.length > 0 ? <Stat label={props.feature.data.selected.length === 1 ? 'Skill' : 'Skills'} value={props.feature.data.selected.join(', ')} /> : null;
 		case FeatureType.LanguageChoice:

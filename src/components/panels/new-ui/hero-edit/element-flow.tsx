@@ -1,3 +1,4 @@
+import { ChoiceControl, isSupportedChoice } from '@/components/panels/new-ui/elements/choice-control/choice-control';
 import { Feature, FeatureData } from '@/models/feature';
 import { Ability } from '@/models/ability';
 import { FeatureCard } from '@/components/panels/new-ui/elements/feature-card/feature-card';
@@ -69,7 +70,11 @@ export const FeatureList = (props: FeatureListProps) => {
 							}
 							{
 								choice ?
-									<Placeholder inline={true} title={`Choice: ${feature.name}`} comesWith='the new choice controls' meanwhile='settings' />
+									(
+										isSupportedChoice(feature) ?
+											<ChoiceControl feature={feature} hero={props.hero} sourcebooks={props.sourcebooks} setData={props.setFeatureData} />
+											: <Placeholder inline={true} title={`Choice: ${feature.name}`} comesWith='the new choice controls' meanwhile='settings' />
+									)
 									: <FeatureCard feature={feature} hero={props.hero} sourcebooks={props.sourcebooks} bare={true} onSelectAbility={props.onSelectAbility} />
 							}
 						</div>

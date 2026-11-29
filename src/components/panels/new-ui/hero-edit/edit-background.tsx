@@ -14,12 +14,11 @@ import { FeatureLogic } from '@/logic/feature-logic';
 import { Hero } from '@/models/hero';
 import { Markdown } from '@/components/controls/markdown/markdown';
 import { NameSuggest } from '@/components/panels/new-ui/hero-edit/name-suggest';
+import { PickedRow } from '@/components/panels/new-ui/elements/choice-control/picked-row';
 import { Sourcebook } from '@/models/sourcebook';
 import { TutorialMode } from '@/enums/tutorial-mode';
 import { Utils } from '@/utils/utils';
 import { useState } from 'react';
-
-import './edit-background.scss';
 
 const CULTURE_TEXT = 'Choose or create your hero\'s culture: the community that raised you. It gives you a language and skills.';
 const CAREER_TEXT = 'What you did for a living before you became a hero. It gives you skills, a perk, and an inciting incident.';
@@ -31,16 +30,6 @@ const PICK_TITLES: Record<BackgroundPick, string> = {
 	organization: 'Choose organization',
 	upbringing: 'Choose upbringing',
 	incident: 'Choose an inciting incident'
-};
-
-// A pick shown in a block, with its name and a way to take it off
-const PickedRow = (props: { name: string, onRemove: () => void }) => {
-	return (
-		<div className='nu-flow-picked'>
-			<span className='nu-flow-picked-name'>{props.name}</span>
-			<Button type='text' onClick={props.onRemove}>Remove</Button>
-		</div>
-	);
 };
 
 interface Props {
@@ -81,6 +70,17 @@ export const BackgroundParts = (props: Props) => {
 		preview: <FeatureCard feature={feature} hero={hero} sourcebooks={sourcebooks} />,
 		onChoose: () => choose(feature.id)
 	});
+
+	// The current pick, which the picker shows as picked
+	const getPickedIDs = (key: BackgroundPick): string[] => {
+		const current = {
+			environment: hero.culture?.environment,
+			organization: hero.culture?.organization,
+			upbringing: hero.culture?.upbringing,
+			incident: hero.career?.incitingIncidents.selected
+		}[key];
+		return current ? [ current.id ] : [];
+	};
 
 	const getPickGroups = (key: BackgroundPick): PickerGroup[] => {
 		switch (key) {
@@ -123,21 +123,21 @@ export const BackgroundParts = (props: Props) => {
 			<FlowBlock title='Environment' done={!!culture.environment}>
 				{
 					culture.environment ?
-						<PickedRow name={culture.environment.name} onRemove={() => props.setEnvironment(null)} />
+						<PickedRow name={culture.environment.name} text={culture.environment.name} onChange={() => setPick('environment')} onRemove={() => props.setEnvironment(null)} />
 						: <Button block={true} onClick={() => setPick('environment')}>Choose environment</Button>
 				}
 			</FlowBlock>
 			<FlowBlock title='Organization' done={!!culture.organization}>
 				{
 					culture.organization ?
-						<PickedRow name={culture.organization.name} onRemove={() => props.setOrganization(null)} />
+						<PickedRow name={culture.organization.name} text={culture.organization.name} onChange={() => setPick('organization')} onRemove={() => props.setOrganization(null)} />
 						: <Button block={true} onClick={() => setPick('organization')}>Choose organization</Button>
 				}
 			</FlowBlock>
 			<FlowBlock title='Upbringing' done={!!culture.upbringing}>
 				{
 					culture.upbringing ?
-						<PickedRow name={culture.upbringing.name} onRemove={() => props.setUpbringing(null)} />
+						<PickedRow name={culture.upbringing.name} text={culture.upbringing.name} onChange={() => setPick('upbringing')} onRemove={() => props.setUpbringing(null)} />
 						: <Button block={true} onClick={() => setPick('upbringing')}>Choose upbringing</Button>
 				}
 			</FlowBlock>
@@ -145,9 +145,9 @@ export const BackgroundParts = (props: Props) => {
 	);
 
 	const culture = hero.culture;
-	const cultureFeatures = culture ? FeatureLogic.getFeaturesFromCulture(culture, level, TutorialMode.Complete).map(f => f.feature) : [];
+	const cultureFeatures = culture ? FeatureLogic.withoutNested(FeatureLogic.getFeaturesFromCulture(culture, level, TutorialMode.Complete), level, TutorialMode.Complete).map(f => f.feature) : [];
 	const career = hero.career;
-	const careerFeatures = career ? FeatureLogic.getFeaturesFromCareer(career, level, TutorialMode.Complete).map(f => f.feature) : [];
+	const careerFeatures = career ? FeatureLogic.withoutNested(FeatureLogic.getFeaturesFromCareer(career, level, TutorialMode.Complete), level, TutorialMode.Complete).map(f => f.feature) : [];
 	const incident = career?.incitingIncidents.selected;
 
 	return (
@@ -191,13 +191,9 @@ export const BackgroundParts = (props: Props) => {
 								<FlowBlock title='Inciting incident' done={!!incident}>
 									{
 										incident ?
-											<div className='nu-flow-picked-block'>
-												<div className='nu-flow-picked'>
-													<span className='nu-flow-picked-name'>{incident.name}</span>
-													<Button type='text' onClick={() => props.setIncitingIncident(null)}>Remove</Button>
-												</div>
+											<PickedRow name={incident.name} text={incident.name} onChange={() => setPick('incident')} onRemove={() => props.setIncitingIncident(null)}>
 												<Markdown text={incident.description} />
-											</div>
+											</PickedRow>
 											: <Button block={true} onClick={() => setPick('incident')}>Choose an inciting incident</Button>
 									}
 								</FlowBlock>
@@ -206,7 +202,7 @@ export const BackgroundParts = (props: Props) => {
 						: <PickPrompt label='Career' text={CAREER_TEXT} chooseLabel='Choose a career' groups={props.careerGroups} />
 				}
 			</EditPart>
-			<PickDialog open={!!pick} title={pick ? PICK_TITLES[pick] : ''} groups={pick ? getPickGroups(pick) : []} onClose={() => setPick(null)} />
+			<PickDialog open={!!pick} title={pick ? PICK_TITLES[pick] : ''} groups={pick ? getPickGroups(pick) : []} pickedIDs={pick ? getPickedIDs(pick) : []} onClose={() => setPick(null)} />
 		</>
 	);
 };

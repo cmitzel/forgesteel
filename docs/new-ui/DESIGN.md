@@ -242,6 +242,10 @@ A part of the new UI that isn't built yet (`controls/new-ui/placeholder`). It's 
 
 New-UI screens never fall back to classic dialogs or panels. Anything not built yet is a placeholder, so nothing classic slips through unnoticed. Remove the placeholder when the real piece lands.
 
+### CharacteristicMark
+
+A characteristic as its glyph block (`controls/new-ui/glyph/characteristic-mark`), alone or with its name beside it ("◼A Agility"), the way a condition shows as its icon alone or as a chip with its name. Alone, it's read out as the characteristic's name. Potencies in rules text use the same markup. Use it wherever a characteristic sits in text; StatTiles and the sheet's chips keep their own larger layouts.
+
 ### RollMark
 
 ▲ edge, ▲▲ double edge, ▼ bane, ▼▼ double bane, plus a trailing + when more than one modifier applies. Shown beside a characteristic or skill, in `success` or `danger`. Decorative: the surrounding text carries the meaning.

@@ -69,7 +69,7 @@ Card (the one card frame), Sheet, Placeholder, Portrait (from the shared `TokenL
 
 ### Hero sheet and editor (placeholders to replace)
 
-1. **Choice controls**: the editor's feature choices (skills, languages, perks, kits, class abilities, options, domains, and the rest), characteristics, and Skills & languages. One shared "pick N" block built on Card and PickDialog; level up, respite and conditional features use it too. Until it lands, the new editor can't complete a hero.
+1. **Choice controls**: done for skill, language, perk, kit, class ability and option choices (`ChoiceControl` on `ChoiceLogic`) and for characteristics. Still to do: the Skills & languages section and the rarer choice types (ancestry and ancestry feature choices, companion, complication, domain, domain feature, item, retainer, skill cancel, summon, tagged feature, title, toggle), which keep a placeholder. Level up, respite and conditional features will reuse them.
 2. **Dice roller** (below), for characteristic tests and the ability sheet.
 3. **Progress**: an XP stepper with victories and respite; wealth and renown as values on the sheet; a **level-up sheet** (one list, choices first, opened straight from Level Up). Hero tokens are a party resource: not on the hero sheet (they appear in the dice roller's after-roll cards).
 4. **Respite sheet**: its effects, the respite actions, choices made at a respite, then confirm.

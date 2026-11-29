@@ -1,0 +1,65 @@
+// PickedRow (picked-row.tsx): a pick that's been made.
+html[data-ui='new'] {
+	.nu-picked {
+		border-left: 3px solid var(--nu-gold);
+		background: var(--fs-surface-raised);
+	}
+
+	.nu-picked-row {
+		display: flex;
+		align-items: center;
+		gap: var(--nu-space-1);
+		padding: var(--nu-space-2) var(--nu-space-2) var(--nu-space-2) var(--nu-space-3);
+	}
+
+	.nu-picked-main {
+		flex: 1 1 auto;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		min-width: 0;
+	}
+
+	// Tap a pick for its full card
+	.nu-picked-main--open {
+		appearance: none;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: inherit;
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
+
+		&:hover .nu-picked-name {
+			text-decoration: underline;
+			text-decoration-color: var(--nu-rust);
+			text-underline-offset: 3px;
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--nu-focus);
+			outline-offset: 2px;
+		}
+	}
+
+	.nu-picked-name {
+		font-weight: 600;
+	}
+
+	.nu-picked-summary {
+		color: var(--nu-ink-muted);
+		font-size: 14px;
+	}
+
+	.nu-picked-warning {
+		color: var(--nu-danger);
+		font-size: 14px;
+	}
+
+	// The pick's own choices, or its full text
+	.nu-picked-below {
+		padding: 0 var(--nu-space-3) var(--nu-space-3);
+	}
+}

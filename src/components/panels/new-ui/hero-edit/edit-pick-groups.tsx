@@ -34,6 +34,18 @@ const toItem = <T extends ElementViewTarget>(target: T, hero: Hero, sourcebooks:
 	onChoose: () => choose(target.element)
 });
 
+// The hero's current pick for a key, so its picker shows it as picked (Change)
+export const getPickedIDs = (key: PickKey, hero: Hero): string[] => {
+	const current = {
+		ancestry: hero.ancestry,
+		culture: hero.culture,
+		career: hero.career,
+		class: hero.class,
+		complication: hero.complication
+	}[key];
+	return current ? [ current.id ] : [];
+};
+
 /**
  * The culture groups: the hero's ancestry culture first, then each type. Shared by the culture part's prompt and its dialog.
  */

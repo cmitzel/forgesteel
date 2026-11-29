@@ -1,11 +1,11 @@
 import { Modal as AntModal, Button, Input } from 'antd';
 import { ElementPicker, PickerGroup } from '@/components/panels/new-ui/hero-edit/element-picker';
+import { ReactNode, useState } from 'react';
 import { Analytics } from '@/utils/analytics';
 import { SearchOutlined } from '@ant-design/icons';
 import { Sheet } from '@/components/controls/new-ui/sheet/sheet';
 import { Utils } from '@/utils/utils';
 import { useLayout } from '@/hooks/use-layout';
-import { useState } from 'react';
 
 import './pick-prompt.scss';
 
@@ -13,6 +13,10 @@ interface PickDialogProps {
 	open: boolean;
 	title: string;
 	groups: PickerGroup[];
+	// Already picked, shown greyed out with a check (see ElementPicker)
+	pickedIDs?: string[];
+	// A line above the search about the whole list (see ElementPicker)
+	description?: ReactNode;
 	onClose: () => void;
 }
 
@@ -47,6 +51,8 @@ export const PickDialog = (props: PickDialogProps) => {
 		<div className='nu-pick-dialog'>
 			<ElementPicker
 				groups={groups}
+				pickedIDs={props.pickedIDs}
+				description={props.description}
 				inlinePreview={!wide}
 				search={<Input className='nu-pick-search' placeholder='Search' allowClear={true} prefix={<SearchOutlined />} value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />}
 			/>

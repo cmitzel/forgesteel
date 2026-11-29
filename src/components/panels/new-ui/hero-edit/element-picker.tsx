@@ -26,7 +26,10 @@ export const summarise = (text: string): string => {
 
 export interface PickerItem {
 	id: string;
+	// Plain text: searched, sorted, logged and read out
 	name: string;
+	// Shown in the row instead of the name, when the name reads better drawn (e.g. characteristic glyphs)
+	label?: ReactNode;
 	summary: string;
 	// What's being picked: searched by its name and description, and logged when chosen
 	element: Element;
@@ -48,6 +51,11 @@ interface Props {
 	inlinePreview?: boolean;
 	// Shown above the list (the dialog's search), and hidden while a preview is showing
 	search?: ReactNode;
+	// A line above the search about the whole list, e.g. what every option has in common
+	description?: ReactNode;
+	// What's already picked (the current pick, or a choice's picks so far): listed greyed out with a check, previewable
+	// but not chosen again, and skipped by Random
+	pickedIDs?: string[];
 }
 
 /**
@@ -80,10 +88,19 @@ export const ElementPicker = (props: Props) => {
 		}
 	};
 
-	// Random chooses from the rows shown, so a search narrows it too
+	// Random chooses from the rows shown (not ones already picked), so a search narrows it too
+	const isPicked = (item: PickerItem) => (props.pickedIDs ?? []).includes(item.id);
+	const choosable = items.filter(item => !isPicked(item));
 	const chooseRandom = () => {
-		Collections.draw(items)?.onChoose();
+		Collections.draw(choosable)?.onChoose();
 	};
+
+	// The preview's Choose button; a picked one can't be chosen again
+	const chooseButton = (item: PickerItem, onChoose: () => void, block: boolean) => (
+		<Button type='primary' block={block} disabled={isPicked(item)} onClick={onChoose}>
+			{isPicked(item) ? 'Already chosen' : `${chooseLabel} ${item.name}`}
+		</Button>
+	);
 
 	const moveHighlight = (event: KeyboardEvent<HTMLDivElement>) => {
 		if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
@@ -103,24 +120,32 @@ export const ElementPicker = (props: Props) => {
 
 	const renderRow = (item: PickerItem) => {
 		const isActive = wide && item.id === active?.id;
+		const className = [ 'nu-picker-row', isActive ? 'nu-picker-row--active' : '', isPicked(item) ? 'nu-picker-row--picked' : '' ].filter(c => !!c).join(' ');
 		return (
 			<button
 				key={item.id}
 				type='button'
-				className={isActive ? 'nu-picker-row nu-picker-row--active' : 'nu-picker-row'}
+				className={className}
 				aria-current={isActive ? 'true' : undefined}
+				aria-label={item.label ? `${item.name}${item.summary ? `. ${item.summary}` : ''}` : undefined}
 				onClick={() => pick(item)}
 			>
-				<span className='nu-picker-row-name'>{item.name}</span>
-				<span className='nu-picker-row-summary'>{item.summary}</span>
+				<span className='nu-picker-row-name'>
+					<span className='nu-picker-row-text'>{item.label ?? item.name}</span>
+					{isPicked(item) ? <span className='nu-picker-row-check' aria-label='Chosen'>✓</span> : null}
+				</span>
+				{item.summary ? <span className='nu-picker-row-summary'>{item.summary}</span> : null}
 			</button>
 		);
 	};
 
 	const list = (
 		<>
-			{props.search ?? null}
-			<Button icon={<ThunderboltOutlined />} disabled={items.length === 0} onClick={chooseRandom}>Random</Button>
+			{props.description ? <div className='nu-picker-description'>{props.description}</div> : null}
+			<div className='nu-picker-tools'>
+				{props.search ?? null}
+				<Button icon={<ThunderboltOutlined />} disabled={choosable.length === 0} onClick={chooseRandom}>Random</Button>
+			</div>
 			<div className='nu-picker-list' ref={listRef} onKeyDown={moveHighlight}>
 				{
 					props.groups.map((group, n) => (
@@ -145,9 +170,14 @@ export const ElementPicker = (props: Props) => {
 		return (
 			<div className='nu-element-picker nu-element-picker--compact'>
 				<div className='nu-picker-inline'>
-					<Button icon={<LeftOutlined />} onClick={() => setInlineID(null)}>Back</Button>
-					{inlineItem.preview}
-					<Button type='primary' block={true} onClick={inlineItem.onChoose}>{chooseLabel} {inlineItem.name}</Button>
+					<div className='nu-picker-back'>
+						<Button type='text' icon={<LeftOutlined />} onClick={() => setInlineID(null)}>All options</Button>
+					</div>
+					<div className='nu-picker-preview-body'>{inlineItem.preview}</div>
+					{/* Pinned at the bottom of the sheet while the preview scrolls */}
+					<div className='nu-picker-choose'>
+						{chooseButton(inlineItem, inlineItem.onChoose, true)}
+					</div>
 				</div>
 			</div>
 		);
@@ -157,24 +187,20 @@ export const ElementPicker = (props: Props) => {
 		return (
 			<div className='nu-element-picker nu-element-picker--compact'>
 				{list}
-				<Sheet open={!!sheetItem} onClose={() => setSheetItem(null)} title={sheetItem?.name}>
-					{
+				<Sheet
+					open={!!sheetItem}
+					onClose={() => setSheetItem(null)}
+					title={sheetItem?.name}
+					foot={
 						sheetItem ?
-							<div className='nu-picker-sheet'>
-								{sheetItem.preview}
-								<Button
-									type='primary'
-									block={true}
-									onClick={() => {
-										setSheetItem(null);
-										sheetItem.onChoose();
-									}}
-								>
-									{chooseLabel} {sheetItem.name}
-								</Button>
-							</div>
-							: null
+							chooseButton(sheetItem, () => {
+								setSheetItem(null);
+								sheetItem.onChoose();
+							}, true)
+							: undefined
 					}
+				>
+					{sheetItem ? <div className='nu-picker-preview-body'>{sheetItem.preview}</div> : null}
 				</Sheet>
 			</div>
 		);
@@ -188,7 +214,7 @@ export const ElementPicker = (props: Props) => {
 			{
 				active ?
 					<div className='nu-picker-preview'>
-						<Button type='primary' onClick={active.onChoose}>{chooseLabel} {active.name}</Button>
+						{chooseButton(active, active.onChoose, false)}
 						{active.preview}
 					</div>
 					: null

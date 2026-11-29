@@ -3,7 +3,7 @@ import { CurrentSectionBar, ScrollPageRail } from '@/components/controls/new-ui/
 import { EditFolderButton, EditPortrait, EditableName } from '@/components/panels/new-ui/hero-edit/edit-identity';
 import { HeroSheetMenuAction, JumpSection, SectionJump } from '@/components/panels/new-ui/elements/section-jump/section-jump';
 import { PickDialog, PickPrompt } from '@/components/panels/new-ui/hero-edit/pick-prompt';
-import { PickKey, PickSetters, getPickGroups } from '@/components/panels/new-ui/hero-edit/edit-pick-groups';
+import { PickKey, PickSetters, getPickGroups, getPickedIDs } from '@/components/panels/new-ui/hero-edit/edit-pick-groups';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { usePinnedHeight, useScrollSpy } from '@/hooks/use-scroll-spy';
 import { Ancestry } from '@/models/ancestry';
@@ -104,10 +104,11 @@ interface Props {
 	setIncitingIncident: (value: Element | null) => void;
 	setClass: (heroClass: HeroClass | null) => void;
 	setLevel: (level: number) => void;
-	setPrimaryCharacteristics: (characteristics: Characteristic[]) => void;
-	setCharacteristics: (array: { characteristic: Characteristic, value: number }[]) => void;
+	// With primary, the class's primary characteristics are set in the same change
+	setCharacteristics: (array: { characteristic: Characteristic, value: number }[], primary?: Characteristic[]) => void;
 	addSubclass: (subclass: SubClass) => void;
 	removeSubclass: (subclassID: string) => void;
+	replaceSubclass: (subclassID: string, subclass: SubClass) => void;
 	setComplication: (complication: Complication | null) => void;
 	setFeatureData: (featureID: string, data: FeatureData) => void;
 	setFeaturesData: (updates: { featureID: string, data: FeatureData }[]) => void;
@@ -193,11 +194,11 @@ export const EditSheet = (props: Props) => {
 	const getFeatures = (kind: 'ancestry' | 'complication'): ReactNode => {
 		const level = hero.class?.level || 1;
 		if (kind === 'ancestry' && hero.ancestry) {
-			const features = FeatureLogic.getFeaturesFromAncestry(hero.ancestry, level, TutorialMode.Complete).map(f => f.feature);
+			const features = FeatureLogic.withoutNested(FeatureLogic.getFeaturesFromAncestry(hero.ancestry, level, TutorialMode.Complete), level, TutorialMode.Complete).map(f => f.feature);
 			return <ElementFlow description={hero.ancestry.description} features={features} hero={hero} sourcebooks={heroSourcebooks} setFeatureData={props.setFeatureData} />;
 		}
 		if (kind === 'complication' && hero.complication) {
-			const features = FeatureLogic.getFeaturesFromComplication(hero.complication, level, TutorialMode.Complete).map(f => f.feature);
+			const features = FeatureLogic.withoutNested(FeatureLogic.getFeaturesFromComplication(hero.complication, level, TutorialMode.Complete), level, TutorialMode.Complete).map(f => f.feature);
 			return <ElementFlow description={hero.complication.description} features={features} hero={hero} sourcebooks={heroSourcebooks} setFeatureData={props.setFeatureData} />;
 		}
 		return null;
@@ -298,10 +299,10 @@ export const EditSheet = (props: Props) => {
 							sourcebooks={heroSourcebooks}
 							getStatus={props.getStatus}
 							setLevel={props.setLevel}
-							setPrimaryCharacteristics={props.setPrimaryCharacteristics}
 							setCharacteristics={props.setCharacteristics}
 							addSubclass={props.addSubclass}
 							removeSubclass={props.removeSubclass}
+							replaceSubclass={props.replaceSubclass}
 							setFeatureData={props.setFeatureData}
 						/>
 						: renderPrompt('class', 'Class', CLASS_TEXT)
@@ -472,7 +473,7 @@ export const EditSheet = (props: Props) => {
 						)
 				}
 				{wide ? null : <FindSheet open={findOpen} onClose={() => setFindOpen(false)} root={contentRef} />}
-				<PickDialog open={pickOpen} title={PICK_TITLES[pickKey]} groups={pickGroups} onClose={() => setPickOpen(false)} />
+				<PickDialog open={pickOpen} title={PICK_TITLES[pickKey]} groups={pickGroups} pickedIDs={getPickedIDs(pickKey, hero)} onClose={() => setPickOpen(false)} />
 			</div>
 		</div>
 	);

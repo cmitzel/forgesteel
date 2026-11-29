@@ -1,4 +1,15 @@
+import { Characteristic } from '@/enums/characteristic';
 import { ConditionType } from '@/enums/condition-type';
+import { characteristicGlyph } from '@/components/controls/new-ui/glyph/characteristic-mark';
+
+// The characteristic a potency's letter stands for
+const characteristics = [ Characteristic.Might, Characteristic.Agility, Characteristic.Reason, Characteristic.Intuition, Characteristic.Presence ];
+
+// The same markup as CharacteristicMark (glyph alone), as HTML for rules text
+const characteristicMark = (letter: string) => {
+	const ch = characteristics.find(c => characteristicGlyph(c) === letter.toLowerCase());
+	return `<span class="nu-char-mark"><span class="nu-glyph nu-glyph--chip" role="img" aria-label="${ch ?? letter.toUpperCase()}">${letter.toLowerCase()}</span></span>`;
+};
 
 // Conditions with an icon (not Custom / Quick), as AbilityLogic.getTextEffect bolds them
 const conditions = Object.values(ConditionType).filter(c => (c !== ConditionType.Custom) && (c !== ConditionType.Quick));
@@ -15,7 +26,7 @@ export const withRulesGlyphs = (markdown: string) => markdown
 	.replace(
 		/`([MARIP])\s*<\s*([^`]+)`/gi,
 		(_match, characteristic: string, value: string) =>
-			`<span class="nu-potency"><span class="nu-glyph nu-glyph--chip" role="img" aria-label="${characteristic.toUpperCase()}">${characteristic.toLowerCase()}</span>&thinsp;&lt;&thinsp;${value.trim()}</span>`
+			`<span class="nu-potency">${characteristicMark(characteristic)}&thinsp;&lt;&thinsp;${value.trim()}</span>`
 	)
 	.replace(
 		conditionPattern,

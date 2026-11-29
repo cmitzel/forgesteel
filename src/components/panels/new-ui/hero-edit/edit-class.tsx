@@ -1,8 +1,9 @@
-import { Button, Flex } from 'antd';
-import { CloseOutlined, InfoCircleOutlined } from '@ant-design/icons';
 import { ElementSheet, ElementView } from '@/components/panels/new-ui/elements/element-view/element-view';
 import { PickerGroup, PickerItem, summarise } from '@/components/panels/new-ui/hero-edit/element-picker';
+import { Button } from 'antd';
 import { Characteristic } from '@/enums/characteristic';
+import { Collections } from '@/utils/collections';
+import { EditCharacteristics } from '@/components/panels/new-ui/hero-edit/edit-characteristics';
 import { EditPart } from '@/components/panels/new-ui/hero-edit/edit-part';
 import { EditStatus } from '@/components/panels/new-ui/hero-edit/edit-marks';
 import { FeatureData } from '@/models/feature';
@@ -14,7 +15,7 @@ import { HeroClass } from '@/models/class';
 import { HeroLogic } from '@/logic/hero-logic';
 import { Markdown } from '@/components/controls/markdown/markdown';
 import { PickDialog } from '@/components/panels/new-ui/hero-edit/pick-prompt';
-import { Placeholder } from '@/components/controls/new-ui/placeholder/placeholder';
+import { PickedRow } from '@/components/panels/new-ui/elements/choice-control/picked-row';
 import { Sourcebook } from '@/models/sourcebook';
 import { SourcebookLogic } from '@/logic/sourcebook-logic';
 import { Stepper } from '@/components/controls/new-ui/stepper/stepper';
@@ -29,10 +30,11 @@ interface Props {
 	// 'class-basics' and 'level-N' keys, from the page
 	getStatus: (key: string) => EditStatus;
 	setLevel: (level: number) => void;
-	setPrimaryCharacteristics: (characteristics: Characteristic[]) => void;
-	setCharacteristics: (array: { characteristic: Characteristic, value: number }[]) => void;
+	// With primary, the class's primary characteristics are set in the same change
+	setCharacteristics: (array: { characteristic: Characteristic, value: number }[], primary?: Characteristic[]) => void;
 	addSubclass: (subclass: SubClass) => void;
 	removeSubclass: (subclassID: string) => void;
+	replaceSubclass: (subclassID: string, subclass: SubClass) => void;
 	setFeatureData: (featureID: string, data: FeatureData) => void;
 }
 
@@ -45,6 +47,8 @@ export const ClassParts = (props: Props) => {
 	const appOptions = useOptions();
 	const [ selectedSubClass, setSelectedSubClass ] = useState<SubClass | null>(null);
 	const [ subclassSelectorOpen, setSubclassSelectorOpen ] = useState<boolean>(false);
+	// A chosen subclass being changed for another
+	const [ replacingSubclass, setReplacingSubclass ] = useState<string | null>(null);
 	// Levels the reader has opened or closed, by level
 	const [ expanded, setExpanded ] = useState<Record<number, boolean>>({});
 
@@ -54,7 +58,8 @@ export const ClassParts = (props: Props) => {
 	}
 
 	const level = heroClass.level;
-	const features = FeatureLogic.getFeaturesFromClass(heroClass, level, TutorialMode.Complete);
+	// Each feature once, as written; picks show inside their choice
+	const features = FeatureLogic.withoutNested(FeatureLogic.getFeaturesFromClass(heroClass, level, TutorialMode.Complete), level, TutorialMode.Complete);
 	const levels = Array.from({ length: level }, (_, n) => n + 1).filter(n => features.some(f => f.level === n));
 
 	// The subclasses to choose from: this class's first, then homebrew with no class, then other classes' (against the rules)
@@ -66,11 +71,12 @@ export const ClassParts = (props: Props) => {
 			name: sc.name,
 			summary: summarise(sc.description),
 			preview: <ElementView target={{ kind: 'subclass', element: sc, subclassName: heroClass.subclassName }} hero={hero} sourcebooks={sourcebooks} showName={true} />,
-			onChoose: () => props.addSubclass(sc)
+			onChoose: () => (replacingSubclass ? props.replaceSubclass(replacingSubclass, sc) : props.addSubclass(sc))
 		});
 		const options = SourcebookLogic.getSubclassOptions(heroClass, sourcebooks);
 		return [
-			{ items: options.own.map(item) },
+			// The subclasses already chosen stay in the list, shown as picked
+			{ items: Collections.sort([ ...options.own, ...heroClass.subclasses.filter(sc => sc.selected) ], sc => sc.name).map(item) },
 			{ label: 'Homebrew subclasses', items: options.homebrew.map(item) },
 			{ label: 'From other classes (usually against the rules)', items: options.other.map(item) }
 		].filter(group => group.items.length > 0);
@@ -89,16 +95,18 @@ export const ClassParts = (props: Props) => {
 				</div>
 				{
 					chosen.map(sc => (
-						<Flex key={sc.id} align='center'>
-							<div className='nu-class-subclass'>
-								<span className='nu-flow-picked-name'>{sc.name}</span>
-								<span className='nu-class-subclass-text'>{summarise(sc.description)}</span>
-							</div>
-							<Flex vertical={true}>
-								<Button style={{ flex: '0 0 auto' }} type='text' title='Info' icon={<InfoCircleOutlined />} onClick={() => setSelectedSubClass(sc)} />
-								<Button style={{ flex: '0 0 auto' }} type='text' title='Remove' icon={<CloseOutlined />} onClick={() => props.removeSubclass(sc.id)} />
-							</Flex>
-						</Flex>
+						<PickedRow
+							key={sc.id}
+							name={sc.name}
+							text={sc.name}
+							summary={summarise(sc.description)}
+							onOpen={() => setSelectedSubClass(sc)}
+							onChange={() => {
+								setReplacingSubclass(sc.id);
+								setSubclassSelectorOpen(true);
+							}}
+							onRemove={() => props.removeSubclass(sc.id)}
+						/>
 					))
 				}
 				{
@@ -165,7 +173,7 @@ export const ClassParts = (props: Props) => {
 						}
 					</div>
 					<div className='nu-class-characteristics'>
-						<Placeholder title='Characteristics' comesWith='the new choice controls' meanwhile='settings' />
+						<EditCharacteristics heroClass={heroClass} setCharacteristics={props.setCharacteristics} />
 					</div>
 					{renderSubclasses()}
 					<Markdown text={heroClass.description} />
@@ -176,7 +184,11 @@ export const ClassParts = (props: Props) => {
 				open={subclassSelectorOpen}
 				title={`Choose ${Format.startsWithVowel(heroClass.subclassName || 'subclass') ? 'an' : 'a'} ${heroClass.subclassName || 'subclass'}`}
 				groups={getSubclassGroups()}
-				onClose={() => setSubclassSelectorOpen(false)}
+				pickedIDs={heroClass.subclasses.filter(sc => sc.selected).map(sc => sc.id)}
+				onClose={() => {
+					setSubclassSelectorOpen(false);
+					setReplacingSubclass(null);
+				}}
 			/>
 			<ElementSheet
 				target={selectedSubClass ? { kind: 'subclass', element: selectedSubClass, subclassName: heroClass.subclassName } : null}

@@ -35,3 +35,11 @@ html[data-ui='new'] .nu-condition {
 		margin-right: 0.2em;
 	}
 }
+
+// A characteristic's glyph block, with its name when asked (characteristic-mark.tsx)
+html[data-ui='new'] .nu-char-mark {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3em;
+	white-space: nowrap;
+}

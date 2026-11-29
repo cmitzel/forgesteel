@@ -61,12 +61,15 @@ html[data-ui='new'] .nu-sheet-root {
 		align-items: center;
 		justify-content: center;
 		width: calc(var(--nu-touch-min) + var(--nu-space-2));
-		height: 49px;
+		// The head row is 49px with its 1px rule; stop above the rule so it runs the full width
+		height: 48px;
 		margin: 0;
 		padding: 0;
 		border: 0;
 		background: var(--fs-surface-raised);
 		box-shadow: -12px 0 12px var(--fs-surface-raised);
+		// The fade only spreads left, never down over the rule
+		clip-path: inset(0 0 0 -24px);
 		color: var(--fs-text);
 		font-size: 18px;
 		cursor: pointer;

@@ -4,7 +4,7 @@ import { AbilityKeyword } from '@/enums/ability-keyword';
 import { AbilityLogic } from '@/logic/ability-logic';
 import { AbilityUsage } from '@/enums/ability-usage';
 import { Card } from '@/components/controls/new-ui/sheet-card/sheet-card';
-import { Characteristic } from '@/enums/characteristic';
+import { CharacteristicMark } from '@/components/controls/new-ui/glyph/characteristic-mark';
 import { ConditionIcon } from '@/components/controls/new-ui/condition-icon/condition-icon';
 import { ConditionType } from '@/enums/condition-type';
 import { D10Glyph } from '@/components/controls/new-ui/stat-tiles/stat-tiles';
@@ -35,8 +35,6 @@ interface Props {
 }
 
 // Draw Steel Glyphs letters (docs/new-ui/DESIGN.md → Book touches)
-export const characteristicGlyph = (ch: Characteristic) => ch.charAt(0).toLowerCase();
-
 const tiers = [
 	{ glyph: '!', label: 'Tier 1, 11 or lower' },
 	{ glyph: '@', label: 'Tier 2, 12 to 16' },
@@ -132,7 +130,7 @@ export const HeroAbilityCard = (props: Props) => {
 											: characteristics.map((ch, n) => (
 												<span key={ch}>
 													{n > 0 ? ' or ' : null}
-													<span className='nu-glyph nu-glyph--chip' role='img' aria-label={ch}>{characteristicGlyph(ch)}</span>
+													<CharacteristicMark characteristic={ch} />
 												</span>
 											))
 									}

@@ -428,17 +428,19 @@ export const HeroEditPage = (props: Props) => {
 		setDirty(true);
 	};
 
-	const setCharacteristics = (array: { characteristic: Characteristic, value: number }[]) => {
+	const setCharacteristics = (array: { characteristic: Characteristic, value: number }[], primary?: Characteristic[]) => {
 		const heroCopy = Utils.copy(hero);
 		if (heroCopy.class) {
+			if (primary) {
+				heroCopy.class.primaryCharacteristics = primary;
+			}
 			heroCopy.class.characteristics = array;
 		}
 		setHero(heroCopy);
 		setDirty(true);
 	};
 
-	const addSubclass = (subclass: SubClass) => {
-		const heroCopy = Utils.copy(hero);
+	const addSubclassTo = (heroCopy: Hero, subclass: SubClass) => {
 		if (heroCopy.class) {
 			let selected = heroCopy.class.subclasses.find(sc => sc.id === subclass.id);
 			if (!selected) {
@@ -449,12 +451,9 @@ export const HeroEditPage = (props: Props) => {
 			selected.selected = true;
 			clearRedundantSelections(hero, selected.featuresByLevel.flatMap(byLevel => byLevel.features));
 		}
-		setHero(heroCopy);
-		setDirty(true);
 	};
 
-	const removeSubclass = (subclassID: string) => {
-		const heroCopy = Utils.copy(hero);
+	const removeSubclassFrom = (heroCopy: Hero, subclassID: string) => {
 		if (heroCopy.class) {
 			heroCopy.class.subclasses.filter(sc => sc.id === subclassID).forEach(sc => sc.selected = false);
 
@@ -470,6 +469,27 @@ export const HeroEditPage = (props: Props) => {
 					});
 			}
 		}
+	};
+
+	const addSubclass = (subclass: SubClass) => {
+		const heroCopy = Utils.copy(hero);
+		addSubclassTo(heroCopy, subclass);
+		setHero(heroCopy);
+		setDirty(true);
+	};
+
+	const removeSubclass = (subclassID: string) => {
+		const heroCopy = Utils.copy(hero);
+		removeSubclassFrom(heroCopy, subclassID);
+		setHero(heroCopy);
+		setDirty(true);
+	};
+
+	// New UI: Change on a subclass swaps it for another in one change
+	const replaceSubclass = (subclassID: string, subclass: SubClass) => {
+		const heroCopy = Utils.copy(hero);
+		removeSubclassFrom(heroCopy, subclassID);
+		addSubclassTo(heroCopy, subclass);
 		setHero(heroCopy);
 		setDirty(true);
 	};
@@ -922,10 +942,10 @@ export const HeroEditPage = (props: Props) => {
 									setIncitingIncident={setIncitingIncident}
 									setClass={setClass}
 									setLevel={setLevel}
-									setPrimaryCharacteristics={setPrimaryCharacteristics}
 									setCharacteristics={setCharacteristics}
 									addSubclass={addSubclass}
 									removeSubclass={removeSubclass}
+									replaceSubclass={replaceSubclass}
 									setComplication={setComplication}
 									setFeatureData={setFeatureData}
 									setFeaturesData={setFeaturesData}

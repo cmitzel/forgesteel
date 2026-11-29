@@ -3,7 +3,7 @@ import { withRulesGlyphs } from '@/components/controls/new-ui/glyph/glyph-text';
 
 describe('withRulesGlyphs', () => {
 	it('draws a potency with its characteristic\'s glyph', () => {
-		expect(withRulesGlyphs('12 damage; `A < 0` grabbed')).toBe('12 damage; <span class="nu-potency"><span class="nu-glyph nu-glyph--chip" role="img" aria-label="A">a</span>&thinsp;&lt;&thinsp;0</span> grabbed');
+		expect(withRulesGlyphs('12 damage; `A < 0` grabbed')).toBe('12 damage; <span class="nu-potency"><span class="nu-char-mark"><span class="nu-glyph nu-glyph--chip" role="img" aria-label="Agility">a</span></span>&thinsp;&lt;&thinsp;0</span> grabbed');
 	});
 
 	it('puts a condition\'s icon before its name', () => {
