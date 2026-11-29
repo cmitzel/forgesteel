@@ -223,6 +223,19 @@ A feature (class feature, ancestry trait, perk, culture or career benefit) on th
 
 Replaces Forge Steel's `FeaturePanel` on the hero sheet. Mockup: the "box" cards in `HeroSheet`.
 
+### ElementView
+
+Any element shown the same way (`panels/new-ui/elements/element-view`): its description, a row of key facts (label over value, e.g. ancestry points, primary characteristics, kit bonuses, echelon), then its features and abilities as cards in groups (by level for classes and subclasses, abilities by cost, a title's benefits, a career's inciting incidents). Choices that haven't been made say what to choose and list their options, with costs where they differ.
+
+- `ElementSheet`: in a sheet, with the kind as the eyebrow and the name as the title. The hero sheet's element links use it.
+- In a picker's preview it shows its own name (`showName`). The editor's pickers use it, as do the subclass info sheet and inciting incidents.
+
+One view for every kind, so the library can use it later too. Don't build per-kind panels.
+
+### Portrait
+
+A creature's round portrait (`controls/new-ui/portrait`): its picture, or its monogram in the chapter face on `chrome` with `gold-soft` letters, inside a 2px `gold` edge; greyed out when defeated. Decorative: the name is always written beside it. What it shows comes from `TokenLogic`, which the classic token uses too.
+
 ### Placeholder
 
 A part of the new UI that isn't built yet (`controls/new-ui/placeholder`). It's a dashed `control-border` box with a gold "Not in the new UI yet" eyebrow, the name of what's missing, and a line saying what's coming or where to go meanwhile (by default: switch to the Classic view). `PlaceholderSheet` shows one in a sheet, for actions that would open a dialog.
