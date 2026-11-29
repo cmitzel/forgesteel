@@ -1,6 +1,5 @@
 import { Alert, Divider, Space } from 'antd';
 import { Analytics } from '@/utils/analytics';
-import { Collections } from '@/utils/collections';
 import { Empty } from '@/components/controls/empty/empty';
 import { Expander } from '@/components/controls/expander/expander';
 import { HeroClass } from '@/models/class';
@@ -9,6 +8,7 @@ import { PanelMode } from '@/enums/panel-mode';
 import { SearchBox } from '@/components/controls/text-input/text-input';
 import { SelectablePanel } from '@/components/controls/selectable-panel/selectable-panel';
 import { Sourcebook } from '@/models/sourcebook';
+import { SourcebookLogic } from '@/logic/sourcebook-logic';
 import { SubClass } from '@/models/subclass';
 import { SubclassPanel } from '@/components/panels/elements/subclass-panel/subclass-panel';
 import { Utils } from '@/utils/utils';
@@ -31,39 +31,11 @@ export const SubClassSelectModal = (props: Props) => {
 		props.onSelect(subclass);
 	};
 
-	const subclassesFromThisClass = props.heroClass.subclasses
-		.filter(sc => !sc.selected);
-
-	const subclassesForThisClass = props.sourcebooks.flatMap(sb => sb.subclasses)
-		.filter(sb => sb.classID === props.heroClass.id);
-
-	const subclassesForNoClass = props.sourcebooks.flatMap(sb => sb.subclasses)
-		.filter(sb => sb.classID === '');
-
-	const subclassesFromOtherClasses = props.sourcebooks.flatMap(sb => sb.classes)
-		.filter(c => c.id !== props.heroClass.id)
-		.flatMap(c => c.subclasses);
-
-	const subclassesForOtherClasses = props.sourcebooks.flatMap(sb => sb.subclasses)
-		.filter(sb => (sb.classID !== '') && (sb.classID !== props.heroClass.id));
-
-	const subclasses = Collections.sort([ ...subclassesFromThisClass, ...subclassesForThisClass ], sc => sc.name)
-		.filter(l => Utils.textMatches([
-			l.name,
-			l.description
-		], searchTerm));
-
-	const customSubclasses = Collections.sort(subclassesForNoClass, sc => sc.name)
-		.filter(l => Utils.textMatches([
-			l.name,
-			l.description
-		], searchTerm));
-
-	const otherSubclasses = Collections.sort([ ...subclassesFromOtherClasses, ...subclassesForOtherClasses ], sc => sc.name)
-		.filter(l => Utils.textMatches([
-			l.name,
-			l.description
-		], searchTerm));
+	const options = SourcebookLogic.getSubclassOptions(props.heroClass, props.sourcebooks);
+	const matches = (sc: SubClass) => Utils.textMatches([ sc.name, sc.description ], searchTerm);
+	const subclasses = options.own.filter(matches);
+	const customSubclasses = options.homebrew.filter(matches);
+	const otherSubclasses = options.other.filter(matches);
 
 	return (
 		<Modal

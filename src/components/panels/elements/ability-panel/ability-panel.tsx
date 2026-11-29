@@ -7,10 +7,8 @@ import { AbilityData } from '@/data/ability-data';
 import { AbilityInfoPanel } from '@/components/panels/ability-info/ability-info-panel';
 import { AbilityKeyword } from '@/enums/ability-keyword';
 import { AbilityLogic } from '@/logic/ability-logic';
-import { AbilityUsage } from '@/enums/ability-usage';
 import { ButtonGroup } from '@/components/controls/button-group/button-group';
 import { Collections } from '@/utils/collections';
-import { ConditionType } from '@/enums/condition-type';
 import { D10Glyph } from '@/components/controls/new-ui/stat-tiles/stat-tiles';
 import { ErrorBoundary } from '@/components/controls/error-boundary/error-boundary';
 import { FeatureType } from '@/enums/feature-type';
@@ -20,7 +18,6 @@ import { Hero } from '@/models/hero';
 import { HeroLogic } from '@/logic/hero-logic';
 import { Markdown } from '@/components/controls/markdown/markdown';
 import { Monster } from '@/models/monster';
-import { MonsterLogic } from '@/logic/monster-logic';
 import { PanelMode } from '@/enums/panel-mode';
 import { PowerRollPanel } from '@/components/panels/power-roll/power-roll-panel';
 import { RollModifierPanel } from '@/components/panels/roll-modifier-panel/roll-modifier-panel';
@@ -46,101 +43,6 @@ interface Props {
 }
 
 // Warnings from the creature's conditions and state that change how this ability works
-export const getAbilityWarnings = (ability: Ability, hero?: Hero, monster?: Monster) => {
-	const keywords = AbilityLogic.getKeywords(ability, hero);
-	let conditions: ConditionType[] = [];
-	let state = 'healthy';
-	let level = 1;
-	if (hero) {
-		conditions = hero.state.conditions.map(c => c.type);
-		state = HeroLogic.getCombatState(hero);
-		level = hero.class?.level ?? 1;
-	}
-	if (monster) {
-		conditions = monster.state.conditions.map(c => c.type);
-		state = MonsterLogic.getCombatState(monster);
-		level = monster.level ?? 1;
-	}
-
-	const warnings: { label: string, text: string }[] = [];
-
-	const hasRoll = (ability.sections || []).some(s => s.type === 'roll');
-
-	if ((conditions.includes(ConditionType.Bleeding) || ((state === 'dying') && (ability.id !== AbilityData.catchBreath.id))) && [ AbilityUsage.MainAction, AbilityUsage.Trigger ].includes(ability.type.usage)) {
-		warnings.push({
-			label: ConditionType.Bleeding,
-			text: `After using this ability, you lose 1d6 + ${level} Stamina.`
-		});
-	}
-	if (conditions.includes(ConditionType.Dazed) && (ability.type.usage === AbilityUsage.Trigger)) {
-		warnings.push({
-			label: ConditionType.Dazed,
-			text: 'You can’t use this ability.'
-		});
-	}
-	if (conditions.includes(ConditionType.Dazed) && ((ability.type.usage === AbilityUsage.Maneuver) && ability.type.free)) {
-		warnings.push({
-			label: ConditionType.Dazed,
-			text: 'You can’t use this ability.'
-		});
-	}
-	if (conditions.includes(ConditionType.Frightened) && hasRoll) {
-		warnings.push({
-			label: ConditionType.Frightened,
-			text: 'This ability takes a bane if it targets the source of your fear.'
-		});
-	}
-	if (conditions.includes(ConditionType.Grabbed) && hasRoll) {
-		warnings.push({
-			label: ConditionType.Grabbed,
-			text: 'This ability takes a bane if it doesn’t target the creature grabbing you.'
-		});
-	}
-	if (conditions.includes(ConditionType.Grabbed) && (ability.id === AbilityData.knockback.id)) {
-		warnings.push({
-			label: ConditionType.Grabbed,
-			text: 'You can’t use this ability.'
-		});
-	}
-	if (conditions.includes(ConditionType.Prone) && keywords.includes(AbilityKeyword.Strike)) {
-		warnings.push({
-			label: ConditionType.Prone,
-			text: 'This ability takes a bane.'
-		});
-	}
-	if (conditions.includes(ConditionType.Restrained) && hasRoll) {
-		warnings.push({
-			label: ConditionType.Restrained,
-			text: 'This ability takes a bane.'
-		});
-	}
-	if (conditions.includes(ConditionType.Restrained) && (ability.id === AbilityData.standUp.id)) {
-		warnings.push({
-			label: ConditionType.Restrained,
-			text: 'You can’t use this ability.'
-		});
-	}
-	if (conditions.includes(ConditionType.Taunted) && hasRoll) {
-		warnings.push({
-			label: ConditionType.Taunted,
-			text: 'This ability takes a double bane if it doesn’t target the creature who taunted you, and you have line of effect to that creature.'
-		});
-	}
-	if (conditions.includes(ConditionType.Weakened) && hasRoll) {
-		warnings.push({
-			label: ConditionType.Weakened,
-			text: 'This ability takes a bane.'
-		});
-	}
-	if ((state === 'dying') && (ability.id === AbilityData.catchBreath.id)) {
-		warnings.push({
-			label: 'Dying',
-			text: 'You can’t use this ability.'
-		});
-	}
-
-	return warnings;
-};
 
 export const AbilityPanel = (props: Props) => {
 	const [ autoCalc, setAutoCalc ] = useState<boolean>(true);
@@ -327,7 +229,7 @@ export const AbilityPanel = (props: Props) => {
 			<div className='ability-panel' id={SheetFormatter.getPageId('ability', props.ability.id)} style={props.style}>
 				<Space orientation='vertical' style={{ marginTop: '15px', width: '100%' }}>
 					{
-						getAbilityWarnings(props.ability, props.hero, props.monster).map((warn, n) => (
+						AbilityLogic.getWarnings(props.ability, props.hero, props.monster).map((warn, n) => (
 							<Alert
 								key={n}
 								type='warning'

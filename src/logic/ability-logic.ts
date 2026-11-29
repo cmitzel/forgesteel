@@ -1,6 +1,8 @@
 import { Ability, AbilityDistance } from '@/models/ability';
+import { AbilityData } from '@/data/ability-data';
 import { AbilityDistanceType } from '@/enums/ability-distance-type';
 import { AbilityKeyword } from '@/enums/ability-keyword';
+import { AbilityUsage } from '@/enums/ability-usage';
 import { Characteristic } from '@/enums/characteristic';
 import { Collections } from '@/utils/collections';
 import { ConditionType } from '@/enums/condition-type';
@@ -17,6 +19,106 @@ import { PowerRoll } from '@/models/power-roll';
 import { Utils } from '@/utils/utils';
 
 export class AbilityLogic {
+	/**
+	 * What the creature's conditions and state mean for using this ability (Bleeding, Dazed, Frightened, ...), as
+	 * label + text pairs. Shared by the classic ability panel and the new UI's ability card.
+	 */
+	static getWarnings = (ability: Ability, hero?: Hero, monster?: Monster) => {
+		const keywords = AbilityLogic.getKeywords(ability, hero);
+		let conditions: ConditionType[] = [];
+		let state = 'healthy';
+		let level = 1;
+		if (hero) {
+			conditions = hero.state.conditions.map(c => c.type);
+			state = HeroLogic.getCombatState(hero);
+			level = hero.class?.level ?? 1;
+		}
+		if (monster) {
+			conditions = monster.state.conditions.map(c => c.type);
+			state = MonsterLogic.getCombatState(monster);
+			level = monster.level ?? 1;
+		}
+
+		const warnings: { label: string, text: string }[] = [];
+
+		const hasRoll = (ability.sections || []).some(s => s.type === 'roll');
+
+		if ((conditions.includes(ConditionType.Bleeding) || ((state === 'dying') && (ability.id !== AbilityData.catchBreath.id))) && [ AbilityUsage.MainAction, AbilityUsage.Trigger ].includes(ability.type.usage)) {
+			warnings.push({
+				label: ConditionType.Bleeding,
+				text: `After using this ability, you lose 1d6 + ${level} Stamina.`
+			});
+		}
+		if (conditions.includes(ConditionType.Dazed) && (ability.type.usage === AbilityUsage.Trigger)) {
+			warnings.push({
+				label: ConditionType.Dazed,
+				text: 'You can’t use this ability.'
+			});
+		}
+		if (conditions.includes(ConditionType.Dazed) && ((ability.type.usage === AbilityUsage.Maneuver) && ability.type.free)) {
+			warnings.push({
+				label: ConditionType.Dazed,
+				text: 'You can’t use this ability.'
+			});
+		}
+		if (conditions.includes(ConditionType.Frightened) && hasRoll) {
+			warnings.push({
+				label: ConditionType.Frightened,
+				text: 'This ability takes a bane if it targets the source of your fear.'
+			});
+		}
+		if (conditions.includes(ConditionType.Grabbed) && hasRoll) {
+			warnings.push({
+				label: ConditionType.Grabbed,
+				text: 'This ability takes a bane if it doesn’t target the creature grabbing you.'
+			});
+		}
+		if (conditions.includes(ConditionType.Grabbed) && (ability.id === AbilityData.knockback.id)) {
+			warnings.push({
+				label: ConditionType.Grabbed,
+				text: 'You can’t use this ability.'
+			});
+		}
+		if (conditions.includes(ConditionType.Prone) && keywords.includes(AbilityKeyword.Strike)) {
+			warnings.push({
+				label: ConditionType.Prone,
+				text: 'This ability takes a bane.'
+			});
+		}
+		if (conditions.includes(ConditionType.Restrained) && hasRoll) {
+			warnings.push({
+				label: ConditionType.Restrained,
+				text: 'This ability takes a bane.'
+			});
+		}
+		if (conditions.includes(ConditionType.Restrained) && (ability.id === AbilityData.standUp.id)) {
+			warnings.push({
+				label: ConditionType.Restrained,
+				text: 'You can’t use this ability.'
+			});
+		}
+		if (conditions.includes(ConditionType.Taunted) && hasRoll) {
+			warnings.push({
+				label: ConditionType.Taunted,
+				text: 'This ability takes a double bane if it doesn’t target the creature who taunted you, and you have line of effect to that creature.'
+			});
+		}
+		if (conditions.includes(ConditionType.Weakened) && hasRoll) {
+			warnings.push({
+				label: ConditionType.Weakened,
+				text: 'This ability takes a bane.'
+			});
+		}
+		if ((state === 'dying') && (ability.id === AbilityData.catchBreath.id)) {
+			warnings.push({
+				label: 'Dying',
+				text: 'You can’t use this ability.'
+			});
+		}
+
+		return warnings;
+	};
+
 	static getAllKeywords = () => {
 		return [
 			AbilityKeyword.Animal,

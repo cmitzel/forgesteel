@@ -1298,3 +1298,28 @@ describe('createRandomHero', () => {
 		});
 	});
 });
+
+describe('getAbilityAsWritten', () => {
+	const standard = AbilityData.standardAbilities[0];
+	const customized = (name: string) => {
+		const hero = FactoryLogic.createHero();
+		hero.abilityCustomizations.push({ abilityID: standard.id, name: name, description: '', notes: '', costModifier: 0, distanceBonus: 0, damageBonus: 0, characteristic: null });
+		return hero;
+	};
+
+	it('returns the ability without the hero\'s customization, even when given the customized one', () => {
+		const hero = customized('My Name');
+		const shown = HeroLogic.applyAbilityCustomization(hero, standard);
+		expect(shown.name).toBe('My Name');
+
+		const written = HeroLogic.getAbilityAsWritten(hero, [], shown, [ standard.id ]);
+		expect(written.ability.name).toBe(standard.name);
+		expect(HeroLogic.applyAbilityCustomization(hero, written.ability).name).toBe('My Name');
+	});
+
+	it('finds free strikes, which aren\'t in the hero\'s ability list', () => {
+		const written = HeroLogic.getAbilityAsWritten(FactoryLogic.createHero(), [], AbilityData.freeStrikeMelee, []);
+		expect(written.ability).toBe(AbilityData.freeStrikeMelee);
+		expect(written.source).toBe('');
+	});
+});

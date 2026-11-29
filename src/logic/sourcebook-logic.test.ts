@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { AbilityUsage } from '@/enums/ability-usage';
+import { Collections } from '@/utils/collections';
 import { FeatureType } from '@/enums/feature-type';
 import { SourcebookLogic } from '@/logic/sourcebook-logic';
+import { Utils } from '@/utils/utils';
+import { core } from '@/data/sourcebooks/official/core';
 import { elementalist } from '@/data/classes/elementalist/elementalist';
 import { talent } from '@/data/classes/talent/talent';
 
@@ -46,5 +49,22 @@ describe('getClassAbilityOptions', () => {
 		expect(getLevels('elementalist-3-1')).toEqual([ 3 ]);
 		expect(getLevels('elementalist-5-1')).toEqual([ 5 ]);
 		expect(getLevels('elementalist-8-2')).toEqual([ 8 ]);
+	});
+});
+
+describe('getSubclassOptions', () => {
+	it('puts the class\'s own unchosen subclasses first, homebrew next, and other classes\' last', () => {
+		const heroClass = Utils.copy(SourcebookLogic.getClasses([ core ])[0]);
+		heroClass.subclasses[0].selected = true;
+		const homebrew = { ...Utils.copy(heroClass.subclasses[1]), id: 'homebrew-sc', name: 'Homebrew', classID: '' };
+		const sourcebook = { ...Utils.copy(core), subclasses: [ homebrew ] };
+
+		const options = SourcebookLogic.getSubclassOptions(heroClass, [ sourcebook ]);
+
+		expect(options.own.map(sc => sc.id)).toEqual(Collections.sort(heroClass.subclasses.slice(1), sc => sc.name).map(sc => sc.id));
+		expect(options.own.some(sc => sc.id === heroClass.subclasses[0].id)).toBe(false);
+		expect(options.homebrew.map(sc => sc.id)).toEqual([ 'homebrew-sc' ]);
+		expect(options.other.length).toBeGreaterThan(0);
+		expect(options.other.some(sc => heroClass.subclasses.some(own => own.id === sc.id))).toBe(false);
 	});
 });

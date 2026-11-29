@@ -212,6 +212,22 @@ export class SourcebookLogic {
 		return Collections.sort(list, item => item.name);
 	};
 
+	/**
+	 * The subclasses a hero of this class could choose, sorted by name: the class's own (not yet chosen) and any made
+	 * for it in a sourcebook; homebrew subclasses for no class; and other classes' (usually against the rules).
+	 */
+	static getSubclassOptions = (heroClass: HeroClass, sourcebooks: Sourcebook[]) => {
+		const standalone = sourcebooks.flatMap(sb => sb.subclasses);
+		return {
+			own: Collections.sort([ ...heroClass.subclasses.filter(sc => !sc.selected), ...standalone.filter(sc => sc.classID === heroClass.id) ], sc => sc.name),
+			homebrew: Collections.sort(standalone.filter(sc => sc.classID === ''), sc => sc.name),
+			other: Collections.sort([
+				...sourcebooks.flatMap(sb => sb.classes).filter(c => c.id !== heroClass.id).flatMap(c => c.subclasses),
+				...standalone.filter(sc => (sc.classID !== '') && (sc.classID !== heroClass.id))
+			], sc => sc.name)
+		};
+	};
+
 	static getClasses = (sourcebooks: Sourcebook[]) => {
 		const list: HeroClass[] = [];
 

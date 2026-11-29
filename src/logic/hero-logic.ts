@@ -391,6 +391,21 @@ export class HeroLogic {
 		return abilities.map(a => ({ ability: HeroLogic.applyAbilityCustomization(hero, a.ability), source: a.source, level: a.level }));
 	};
 
+	/**
+	 * One of the hero's abilities as the book has it (without the hero's customization of it), and where it comes from.
+	 * Free strikes aren't in the hero's ability list, so they're looked up separately; anything else not found is
+	 * returned as given, with no source.
+	 */
+	static getAbilityAsWritten = (hero: Hero, sourcebooks: Sourcebook[], ability: Ability, standardAbilityIDs: string[]) => {
+		const uncustomized = { ...hero, abilityCustomizations: hero.abilityCustomizations.filter(ac => ac.abilityID !== ability.id) };
+		const found = HeroLogic.getAbilities(uncustomized, sourcebooks, standardAbilityIDs).find(a => a.ability.id === ability.id);
+		const freeStrike = [ AbilityData.freeStrikeMelee, AbilityData.freeStrikeRanged ].find(a => a.id === ability.id);
+		return {
+			ability: found?.ability ?? freeStrike ?? ability,
+			source: found?.source ?? ''
+		};
+	};
+
 	static applyAbilityCustomization = (hero: Hero, ability: Ability) => {
 		const customization = hero.abilityCustomizations.find(ac => ac.abilityID === ability.id) || null;
 		if (!customization) {

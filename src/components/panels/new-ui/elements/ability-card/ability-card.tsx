@@ -12,7 +12,6 @@ import { FormatLogic } from '@/logic/format-logic';
 import { Hero } from '@/models/hero';
 import { HeroLogic } from '@/logic/hero-logic';
 import { Markdown } from '@/components/controls/markdown/markdown';
-import { getAbilityWarnings } from '@/components/panels/elements/ability-panel/ability-panel';
 import { useState } from 'react';
 
 import '@/components/controls/new-ui/glyph/glyph.scss';
@@ -94,7 +93,7 @@ export const HeroAbilityCard = (props: Props) => {
 	const cost = getCost();
 	const kind = isSignature ? 'Signature ability' : (cost > 0 ? 'Heroic ability' : null);
 	const distanceText = ability.distance.map(d => AbilityLogic.getDistance(d, ability, hero)).join(' or ');
-	const warnings = getAbilityWarnings(ability, hero);
+	const warnings = AbilityLogic.getWarnings(ability, hero);
 	const parse = (text: string) => AbilityLogic.getTextEffect(text, hero);
 
 	// The book puts "Effect:" in front of the main effect
