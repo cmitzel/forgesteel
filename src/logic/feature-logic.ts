@@ -429,6 +429,16 @@ export class FeatureLogic {
 		return list;
 	};
 
+	/**
+	 * A flattened list (from getFeaturesFrom...) without the features it unpacked from inside other features (a
+	 * choice's picks, a feature's parts, a kit's features...), leaving each feature once at the level it's written.
+	 * For showing an element as written; the flattened list is what the rules use.
+	 */
+	static withoutNested = <T extends { feature: Feature, source: string, level: number | undefined }>(features: T[], heroLevel: number, tutorialMode: TutorialMode): T[] => {
+		const nested = new Set(features.flatMap(f => FeatureLogic.simplifyFeatures([ f ], heroLevel, tutorialMode).slice(1).map(n => n.feature.id)));
+		return features.filter(f => !nested.has(f.feature.id));
+	};
+
 	// Combine Features that do the 'same thing' - e.g. multiple Stamina bonuses into one
 	static reduceFeatures = (features: Feature[]): Feature[] => {
 		const reduced: Feature[] = [];
@@ -1181,6 +1191,20 @@ export class FeatureLogic {
 			default:
 				return null;
 		}
+	};
+
+	/**
+	 * A feature's text for a one-line summary: its own description, or else (for a feature made of parts with no text
+	 * of its own) its parts' descriptions, in order.
+	 */
+	static getSummaryText = (feature: Feature): string => {
+		if (feature.description) {
+			return feature.description;
+		}
+		if (feature.type === FeatureType.Multiple) {
+			return feature.data.features.map(f => FeatureLogic.getSummaryText(f)).filter(t => !!t).join(' ');
+		}
+		return '';
 	};
 
 	static isChoice = (feature: Feature) => {

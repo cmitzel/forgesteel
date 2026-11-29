@@ -1,6 +1,7 @@
 import { Alert, Button, Divider, Drawer, Segmented, Space } from 'antd';
 import { CaretDownOutlined, CaretUpOutlined, PlusOutlined } from '@ant-design/icons';
 import { Feature, FeatureChoiceData } from '@/models/feature';
+import { ChoiceLogic } from '@/logic/choice-logic';
 import { Collections } from '@/utils/collections';
 import { DangerButton } from '@/components/controls/danger-button/danger-button';
 import { Empty } from '@/components/controls/empty/empty';
@@ -9,11 +10,9 @@ import { FactoryLogic } from '@/logic/factory-logic';
 import { FeatureEditPanel } from '@/components/panels/edit/feature-edit/feature-edit-panel';
 import { FeaturePanel } from '@/components/panels/elements/feature-panel/feature-panel';
 import { FeatureSelectModal } from '@/components/modals/select/feature-select/feature-select-modal';
-import { FeatureType } from '@/enums/feature-type';
 import { Field } from '@/components/controls/field/field';
 import { HeaderText } from '@/components/controls/header-text/header-text';
 import { Hero } from '@/models/hero';
-import { HeroLogic } from '@/logic/hero-logic';
 import { Markdown } from '@/components/controls/markdown/markdown';
 import { Modal } from '@/components/modals/modal/modal';
 import { NumberSpin } from '@/components/controls/number-spin/number-spin';
@@ -200,47 +199,10 @@ export const ConfigChoice = (props: ConfigProps) => {
 	const [ choiceSelectorOpen, setChoiceSelectorOpen ] = useState<boolean>(false);
 	const [ selectedFeature, setSelectedFeature ] = useState<Feature | null>(null);
 
-	let allOptions = [ ...props.data.options ];
-	if ((props.data.count === 'ancestry') && comprehensive) {
-		allOptions = props.sourcebooks
-			.flatMap(sb => sb.ancestries)
-			.flatMap(a => a.features)
-			.filter(f => f.type === FeatureType.Choice)
-			.filter(f => f.data.count === 'ancestry')
-			.flatMap(f => f.data.options);
-	}
-	if (allOptions.some(opt => opt.feature.type === FeatureType.AncestryFeatureChoice)) {
-		allOptions = allOptions.filter(opt => opt.feature.type !== FeatureType.AncestryFeatureChoice);
-		const additionalOptions = HeroLogic.getFormerAncestries(props.hero)
-			.flatMap(a => a.features)
-			.filter(f => f.type === FeatureType.Choice)
-			.flatMap(f => f.data.options)
-			.filter(opt => opt.feature.type !== FeatureType.AncestryFeatureChoice);
-		allOptions.push(...additionalOptions);
-	}
-	allOptions = Collections.distinct(allOptions, opt => opt.feature.id);
-
-	const selectedIDs = props.data.selected.map(f => f.id);
-	const pointsUsed = Collections.sum(selectedIDs, id => {
-		const original = allOptions.find(o => o.feature.id === id);
-		return original ? original.value : 0;
-	});
-	const pointsMax = props.data.count === 'ancestry' ? HeroLogic.getAncestryPoints(props.hero) : props.data.count;
-	const pointsLeft = pointsMax - pointsUsed;
-
-	let unavailableIDs: string[] = [];
-	if (props.data.options.some(opt => opt.value > 1)) {
-		unavailableIDs = allOptions
-			.filter(opt => !selectedIDs.includes(opt.feature.id) && (opt.value > pointsLeft))
-			.map(opt => opt.feature.id);
-	}
-
-	const availableOptions = allOptions
-		.filter(f => !unavailableIDs.includes(f.feature.id))
-		.filter(f => !selectedIDs.includes(f.feature.id));
-	const sortedOptions = Collections.sort(availableOptions, opt => opt.feature.name);
-
-	const showCosts = props.data.options.some(opt => opt.value > 1);
+	const options = ChoiceLogic.getFeatureOptions(props.data, props.hero, props.sourcebooks, comprehensive);
+	const pointsLeft = options.pointsLeft;
+	const sortedOptions = options.available;
+	const showCosts = options.showCosts;
 
 	return (
 		<Space orientation='vertical' style={{ width: '100%' }}>

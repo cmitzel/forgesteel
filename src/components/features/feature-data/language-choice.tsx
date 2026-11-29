@@ -1,10 +1,10 @@
 import { Button, Drawer, Segmented, Select, Space } from 'antd';
 import { Feature, FeatureLanguageChoiceData } from '@/models/feature';
+import { ChoiceLogic } from '@/logic/choice-logic';
 import { Collections } from '@/utils/collections';
 import { Field } from '@/components/controls/field/field';
 import { HeaderText } from '@/components/controls/header-text/header-text';
 import { Hero } from '@/models/hero';
-import { HeroLogic } from '@/logic/hero-logic';
 import { LanguageSelectModal } from '@/components/modals/select/language-select/language-select-modal';
 import { LanguageType } from '@/enums/language-type';
 import { NumberSpin } from '@/components/controls/number-spin/number-spin';
@@ -141,12 +141,7 @@ interface ConfigProps {
 export const ConfigLanguageChoice = (props: ConfigProps) => {
 	const [ languageSelectorOpen, setLanguageSelectorOpen ] = useState<boolean>(false);
 
-	const currentLanguages = HeroLogic.getLanguages(props.hero, props.sourcebooks).map(l => l.name);
-	const languages = SourcebookLogic.getLanguages(props.sourcebooks as Sourcebook[])
-		.filter(l => !currentLanguages.includes(l.name))
-		.filter(l => (props.data.options.length > 0) ? props.data.options.includes(l.name) : props.data.allowedTypes.includes(l.type));
-	const distinctLanguages = Collections.distinct(languages, l => l.name);
-	const sortedLanguages = Collections.sort(distinctLanguages, l => l.name);
+	const sortedLanguages = ChoiceLogic.getLanguageOptions(props.data, props.hero, props.sourcebooks as Sourcebook[]);
 
 	return (
 		<Space orientation='vertical' style={{ width: '100%' }}>

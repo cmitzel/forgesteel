@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FactoryLogic } from '@/logic/factory-logic';
 import { FeatureLogic } from '@/logic/feature-logic';
 import { PerkList } from '@/enums/perk-list';
+import { TutorialMode } from '@/enums/tutorial-mode';
 
 const option = (id: string, value: number) => ({ feature: FactoryLogic.feature.create({ id: id, name: id, description: '' }), value: value });
 
@@ -25,5 +26,28 @@ describe('getChoiceInstruction', () => {
 
 	it('has nothing to add for other features', () => {
 		expect(FeatureLogic.getChoiceInstruction(FactoryLogic.feature.create({ id: 'i', name: 'Text', description: 'Words' }))).toBeNull();
+	});
+});
+
+describe('getSummaryText', () => {
+	it('uses the feature\'s own text, or else its parts\' text', () => {
+		const part = FactoryLogic.feature.create({ id: 'p', name: 'Part', description: 'Part text.' });
+		expect(FeatureLogic.getSummaryText(FactoryLogic.feature.create({ id: 'a', name: 'A', description: 'Own text.' }))).toBe('Own text.');
+		expect(FeatureLogic.getSummaryText(FactoryLogic.feature.createMultiple({ id: 'm', name: 'M', features: [ part ] }))).toBe('Part text.');
+	});
+});
+
+describe('withoutNested', () => {
+	it('keeps each feature once, at the level it is written', () => {
+		const partA = FactoryLogic.feature.create({ id: 'pa', name: 'Part A', description: 'A' });
+		const partB = FactoryLogic.feature.create({ id: 'pb', name: 'Part B', description: 'B' });
+		const multiple = FactoryLogic.feature.createMultiple({ id: 'm', name: 'M', features: [ partA, partB ] });
+		const choice = FactoryLogic.feature.createChoice({ id: 'c', options: [ { feature: multiple, value: 1 } ] });
+		choice.data.selected = [ multiple ];
+		const plain = FactoryLogic.feature.create({ id: 'p', name: 'Plain', description: 'P' });
+
+		const flat = FeatureLogic.simplifyFeatures([ choice, plain ].map(f => ({ feature: f, source: 'x', level: undefined })), 1, TutorialMode.Complete);
+		expect(flat.map(f => f.feature.id)).toEqual([ 'c', 'm', 'pa', 'pb', 'p' ]);
+		expect(FeatureLogic.withoutNested(flat, 1, TutorialMode.Complete).map(f => f.feature.id)).toEqual([ 'c', 'p' ]);
 	});
 });

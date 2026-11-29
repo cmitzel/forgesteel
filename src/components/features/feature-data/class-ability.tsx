@@ -5,13 +5,11 @@ import { AbilityModal } from '@/components/modals/ability/ability-modal';
 import { AbilityPanel } from '@/components/panels/elements/ability-panel/ability-panel';
 import { AbilitySelectModal } from '@/components/modals/select/ability-select/ability-select-modal';
 import { AbilityUsage } from '@/enums/ability-usage';
-import { Collections } from '@/utils/collections';
+import { ChoiceLogic } from '@/logic/choice-logic';
 import { Empty } from '@/components/controls/empty/empty';
 import { Field } from '@/components/controls/field/field';
 import { HeaderText } from '@/components/controls/header-text/header-text';
 import { Hero } from '@/models/hero';
-import { HeroClass } from '@/models/class';
-import { HeroLogic } from '@/logic/hero-logic';
 import { Markdown } from '@/components/controls/markdown/markdown';
 import { NumberSpin } from '@/components/controls/number-spin/number-spin';
 import { PanelMode } from '@/enums/panel-mode';
@@ -249,23 +247,14 @@ export const ConfigClassAbility = (props: ConfigProps) => {
 	const [ abilitySelectorOpen, setAbilitySelectorOpen ] = useState<boolean>(false);
 	const [ selectedAbility, setSelectedAbility ] = useState<Ability | null>(null);
 
-	let heroClass: HeroClass | null = props.hero.class;
-	if (props.data.classID) {
-		// You get an ability from a different class
-		heroClass = SourcebookLogic.getClasses(props.sourcebooks).find(c => c.id === props.data.classID) || null;
-	}
-	if (!heroClass) {
-		return null;
-	}
-
-	const currentAbilityIDs = HeroLogic.getAbilities(props.hero, props.sourcebooks, []).map(a => a.ability.id);
-
 	// Selections are looked up among all the abilities this feature draws from, not just the ones it currently allows,
 	// so that a selection made before the feature's restrictions changed can still be seen and removed
-	const sourceAbilities = SourcebookLogic.getClassAbilitySource(heroClass, props.data);
-	const abilities = SourcebookLogic.getClassAbilityOptions(heroClass, props.data);
-	const distinctAbilities = Collections.distinct(abilities.filter(a => !currentAbilityIDs.includes(a.id)), a => a.name);
-	const sortedAbilities = Collections.sort(distinctAbilities, a => a.name);
+	const choice = ChoiceLogic.getClassAbilityOptions(props.data, props.hero, props.sourcebooks);
+	if (!choice) {
+		return null;
+	}
+	const sourceAbilities = choice.source;
+	const sortedAbilities = choice.options;
 
 	const getAddButton = () => {
 		if (sortedAbilities.length === 0) {

@@ -4,7 +4,6 @@ import { ReactNode, useState } from 'react';
 import { Characteristic } from '@/enums/characteristic';
 import { CheckIcon } from '@/components/controls/check-icon/check-icon';
 import { ClassPanel } from '@/components/panels/elements/class-panel/class-panel';
-import { Collections } from '@/utils/collections';
 import { Element } from '@/models/element';
 import { Empty } from '@/components/controls/empty/empty';
 import { EmptyMessage } from '@/components/pages/heroes/hero-edit/empty-message/empty-message';
@@ -274,22 +273,7 @@ interface CharacteristicsProps {
 }
 
 export const Characteristics = (props: CharacteristicsProps) => {
-	const getArray = () => {
-		let currentArray: number[] = [];
-
-		if (props.heroClass.primaryCharacteristics.length > 0) {
-			const str = props.heroClass.characteristics
-				.filter(ch => !props.heroClass.primaryCharacteristics.includes(ch.characteristic))
-				.map(ch => ch.value)
-				.join(', ');
-			currentArray = HeroLogic.getCharacteristicArrays(props.heroClass.primaryCharacteristics.length)
-				.find(arr => Collections.getPermutations(arr).map(a => a.join(', ')).includes(str)) || [];
-		}
-
-		return currentArray;
-	};
-
-	const [ array, setArray ] = useState<number[]>(getArray);
+	const [ array, setArray ] = useState<number[]>(() => HeroLogic.getCharacteristicArrayInUse(props.heroClass));
 	const [ values, setValues ] = useState<{ characteristic: Characteristic, value: number }[]>(props.heroClass.characteristics);
 
 	const getHeader = () => {

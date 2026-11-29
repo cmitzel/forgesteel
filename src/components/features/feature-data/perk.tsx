@@ -1,12 +1,11 @@
 import { Button, Drawer, Select, Space } from 'antd';
 import { Feature, FeaturePerkData } from '@/models/feature';
+import { ChoiceLogic } from '@/logic/choice-logic';
 import { Collections } from '@/utils/collections';
 import { Empty } from '@/components/controls/empty/empty';
-import { FeatureType } from '@/enums/feature-type';
 import { Field } from '@/components/controls/field/field';
 import { HeaderText } from '@/components/controls/header-text/header-text';
 import { Hero } from '@/models/hero';
-import { HeroLogic } from '@/logic/hero-logic';
 import { Markdown } from '@/components/controls/markdown/markdown';
 import { Modal } from '@/components/modals/modal/modal';
 import { NumberSpin } from '@/components/controls/number-spin/number-spin';
@@ -119,14 +118,7 @@ export const ConfigPerk = (props: ConfigProps) => {
 	const [ perkSelectorOpen, setPerkSelectorOpen ] = useState<boolean>(false);
 	const [ selectedPerk, setSelectedPerk ] = useState<Perk | null>(null);
 
-	const currentPerkIDs = HeroLogic.getFeatures(props.hero)
-		.map(f => f.feature)
-		.filter(f => f.type === FeatureType.Perk)
-		.flatMap(f => f.data.selected)
-		.map(p => p.id);
-
-	const perks = SourcebookLogic.getPerks(props.sourcebooks as Sourcebook[]).filter(p => props.data.lists.includes(p.list));
-	const sortedPerks = Collections.sort(perks, p => p.name);
+	const sortedPerks = ChoiceLogic.getPerkOptions(props.data, props.hero, props.sourcebooks as Sourcebook[]);
 
 	const getAddButton = () => {
 		if (sortedPerks.length === 0) {
@@ -172,7 +164,7 @@ export const ConfigPerk = (props: ConfigProps) => {
 			}
 			<Drawer open={perkSelectorOpen} onClose={() => setPerkSelectorOpen(false)} closeIcon={null} size={500}>
 				<PerkSelectModal
-					perks={sortedPerks.filter(p => !currentPerkIDs.includes(p.id))}
+					perks={sortedPerks}
 					hero={props.hero}
 					sourcebooks={props.sourcebooks}
 					onSelect={perk => {

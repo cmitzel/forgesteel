@@ -1323,3 +1323,33 @@ describe('getAbilityAsWritten', () => {
 		expect(written.source).toBe('');
 	});
 });
+
+describe('getCharacteristicArrayInUse', () => {
+	it('finds the array the non-primary characteristics were assigned from, or none yet', () => {
+		const heroClass = Utils.copy(fury);
+		heroClass.primaryCharacteristics = [ Characteristic.Might, Characteristic.Agility ];
+		heroClass.characteristics = [
+			{ characteristic: Characteristic.Might, value: 2 },
+			{ characteristic: Characteristic.Agility, value: 2 },
+			{ characteristic: Characteristic.Reason, value: -1 },
+			{ characteristic: Characteristic.Intuition, value: 2 },
+			{ characteristic: Characteristic.Presence, value: -1 }
+		];
+		expect(HeroLogic.getCharacteristicArrayInUse(heroClass)).toEqual([ 2, -1, -1 ]);
+
+		heroClass.characteristics.forEach(ch => ch.value = 0);
+		expect(HeroLogic.getCharacteristicArrayInUse(heroClass)).toEqual([]);
+	});
+});
+
+describe('getPrimaryCharacteristics', () => {
+	it('uses a class\'s only option when none is recorded, and waits for a choice when there are several', () => {
+		const heroClass = Utils.copy(fury);
+		heroClass.primaryCharacteristicsOptions = [ [ Characteristic.Agility, Characteristic.Intuition ] ];
+		heroClass.primaryCharacteristics = [];
+		expect(HeroLogic.getPrimaryCharacteristics(heroClass)).toEqual([ Characteristic.Agility, Characteristic.Intuition ]);
+
+		heroClass.primaryCharacteristicsOptions.push([ Characteristic.Might, Characteristic.Agility ]);
+		expect(HeroLogic.getPrimaryCharacteristics(heroClass)).toEqual([]);
+	});
+});

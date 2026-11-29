@@ -20,6 +20,7 @@ import { FactoryLogic } from '@/logic/factory-logic';
 import { FeatureField } from '@/enums/feature-field';
 import { FeatureLogic } from '@/logic/feature-logic';
 import { FeatureType } from '@/enums/feature-type';
+import { HeroClass } from '@/models/class';
 import { Item } from '@/models/item';
 import { ItemLogic } from '@/logic/item-logic';
 import { ItemType } from '@/enums/item-type';
@@ -1476,6 +1477,34 @@ export class HeroLogic {
 		}
 
 		return [];
+	};
+
+	/**
+	 * A class's primary characteristics: the ones chosen, or, when the class offers only one set and it hasn't been
+	 * recorded (e.g. it was cleared), that set. Empty when there's a choice still to make.
+	 */
+	static getPrimaryCharacteristics = (heroClass: HeroClass): Characteristic[] => {
+		if (heroClass.primaryCharacteristics.length > 0) {
+			return heroClass.primaryCharacteristics;
+		}
+		return heroClass.primaryCharacteristicsOptions.length === 1 ? heroClass.primaryCharacteristicsOptions[0] : [];
+	};
+
+	/**
+	 * The array a class's non-primary characteristics were assigned from (e.g. [ 2, -1, -1 ]), or empty when they
+	 * haven't been assigned yet (no primary characteristics, or values that fit no array).
+	 */
+	static getCharacteristicArrayInUse = (heroClass: HeroClass) => {
+		const primary = HeroLogic.getPrimaryCharacteristics(heroClass);
+		if (primary.length === 0) {
+			return [];
+		}
+		const assigned = heroClass.characteristics
+			.filter(ch => !primary.includes(ch.characteristic))
+			.map(ch => ch.value)
+			.join(', ');
+		return HeroLogic.getCharacteristicArrays(primary.length)
+			.find(arr => Collections.getPermutations(arr).map(a => a.join(', ')).includes(assigned)) || [];
 	};
 
 	static calculateCharacteristicArrays = (array: number[], primary: Characteristic[]) => {

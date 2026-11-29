@@ -1,5 +1,6 @@
 import { Button, Drawer, Select, Space } from 'antd';
 import { Feature, FeatureKitData } from '@/models/feature';
+import { ChoiceLogic } from '@/logic/choice-logic';
 import { Collections } from '@/utils/collections';
 import { Empty } from '@/components/controls/empty/empty';
 import { Expander } from '@/components/controls/expander/expander';
@@ -8,7 +9,6 @@ import { FeatureLogic } from '@/logic/feature-logic';
 import { Field } from '@/components/controls/field/field';
 import { HeaderText } from '@/components/controls/header-text/header-text';
 import { Hero } from '@/models/hero';
-import { HeroLogic } from '@/logic/hero-logic';
 import { Kit } from '@/models/kit';
 import { KitPanel } from '@/components/panels/elements/kit-panel/kit-panel';
 import { KitSelectModal } from '@/components/modals/select/kit-select/kit-select-modal';
@@ -101,13 +101,7 @@ export const ConfigKit = (props: ConfigProps) => {
 	const [ kitSelectorOpen, setKitSelectorOpen ] = useState<boolean>(false);
 	const [ selectedKit, setSelectedKit ] = useState<Kit | null>(null);
 
-	const currentKitIDs = HeroLogic.getKits(props.hero).map(k => k.id);
-
-	const kitTypes = props.data.types.length > 0 ? props.data.types : [ '' ];
-	const kits = SourcebookLogic.getKits(props.sourcebooks as Sourcebook[])
-		.filter(k => kitTypes.includes(k.type))
-		.filter(k => !currentKitIDs.includes(k.id));
-	const sortedKits = Collections.sort(kits, k => k.name);
+	const sortedKits = ChoiceLogic.getKitOptions(props.data, props.hero, props.sourcebooks as Sourcebook[]);
 
 	const getAddButton = () => {
 		if (sortedKits.length === 0) {
