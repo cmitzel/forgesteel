@@ -1,5 +1,4 @@
 import { Modal as AntModal, Button } from 'antd';
-import { Modal } from '@/components/modals/modal/modal';
 import { Sheet } from '@/components/controls/new-ui/sheet/sheet';
 import { useLayout } from '@/hooks/use-layout';
 import { useState } from 'react';
@@ -119,14 +118,10 @@ export const ValuePrompt = (props: Props) => {
 
 	if (layout === 'compact') {
 		return (
-			<Sheet open={props.open} onClose={props.onClose}>
+			<Sheet open={props.open} onClose={props.onClose} title={props.title}>
 				{
 					props.open ?
-						<Modal
-							toolbar={<span className='nu-prompt-title'>{props.title}</span>}
-							content={body}
-							onClose={props.onClose}
-						/>
+						body
 						: null
 				}
 			</Sheet>

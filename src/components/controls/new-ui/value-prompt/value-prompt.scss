@@ -1,12 +1,4 @@
 html[data-ui='new'] {
-	.nu-prompt-title {
-		font-family: var(--nu-font-chapter);
-		font-size: 16px;
-		font-weight: 700;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
-	}
-
 	.nu-prompt {
 		display: flex;
 		flex-direction: column;

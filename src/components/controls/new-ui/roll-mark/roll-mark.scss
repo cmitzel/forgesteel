@@ -1,0 +1,19 @@
+// RollMark (roll-mark.tsx): ▲ edge / ▼ bane beside a characteristic or skill.
+html[data-ui='new'] {
+	.nu-roll-mark {
+		display: inline-block;
+		font-size: 10px;
+		font-weight: 700;
+		letter-spacing: -0.05em;
+		line-height: 1;
+		white-space: nowrap;
+	}
+
+	.nu-roll-mark--edge {
+		color: var(--nu-success);
+	}
+
+	.nu-roll-mark--bane {
+		color: var(--nu-danger);
+	}
+}

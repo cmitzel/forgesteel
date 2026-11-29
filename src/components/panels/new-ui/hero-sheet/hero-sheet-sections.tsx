@@ -30,10 +30,9 @@ import { HeroModalType } from '@/enums/hero-modal-type';
 import { InfoCircleOutlined } from '@ant-design/icons';
 import { Kit } from '@/models/kit';
 import { Markdown } from '@/components/controls/markdown/markdown';
-import { Modal } from '@/components/modals/modal/modal';
 import { Monster } from '@/models/monster';
-import { RetinuePanel } from '@/components/panels/hero/retinue/retinue-panel';
-import { RollModifierMarker } from '@/components/controls/roll-modifier-marker/roll-modifier-marker';
+import { Placeholder } from '@/components/controls/new-ui/placeholder/placeholder';
+import { RollMark } from '@/components/controls/new-ui/roll-mark/roll-mark';
 import { RollType } from '@/enums/roll-type';
 import { RulesData } from '@/data/rules-data';
 import { RulesPage } from '@/enums/rules-page';
@@ -158,7 +157,7 @@ export const HeroCharacteristics = (props: { ctx: HeroSheetContext, showHint: bo
 							glyph: characteristicGlyph(ch),
 							value: HeroLogic.getCharacteristic(hero, ch),
 							suffix: resistance ? `+${resistance}` : undefined,
-							extra: modifiers.length > 0 ? <RollModifierMarker modifier={modifiers[0]} multiple={modifiers.length > 1} /> : undefined,
+							extra: modifiers.length > 0 ? <RollMark modifier={modifiers[0]} multiple={modifiers.length > 1} /> : undefined,
 							extraLabel: modifiers.length > 0 ? `Some ${ch} tests have a modifier; roll to see which` : undefined,
 							onRoll: () => props.ctx.onSelectCharacteristic(ch)
 						};
@@ -247,7 +246,7 @@ export const HeroCharacteristicChips = (props: { ctx: HeroSheetContext }) => {
 							<span className='nu-glyph nu-glyph--chip' aria-hidden='true'>{characteristicGlyph(ch)}</span>
 							<span className='nu-hero-chip-label'>{ch}</span>
 							<span className='nu-hero-chip-value'>{signed(value)}</span>
-							{modifiers.length > 0 ? <span className='nu-hero-chip-mod' aria-hidden='true'><RollModifierMarker modifier={modifiers[0]} multiple={modifiers.length > 1} /></span> : null}
+							{modifiers.length > 0 ? <span className='nu-hero-chip-mod' aria-hidden='true'><RollMark modifier={modifiers[0]} multiple={modifiers.length > 1} /></span> : null}
 							<D10Glyph />
 						</button>
 					);
@@ -498,7 +497,7 @@ const SkillsSection = (props: { ctx: HeroSheetContext }) => {
 											<span className='nu-sr-only'>{has ? 'Known: ' : (lost ? 'Lost: ' : '')}</span>
 											<span className='nu-skill-mark' aria-hidden='true'>{has ? '◆' : '◇'}</span>
 											<span>{skill}</span>
-											{modifiers.length > 0 ? <RollModifierMarker modifier={modifiers[0]} multiple={modifiers.length > 1} /> : null}
+											{modifiers.length > 0 ? <RollMark modifier={modifiers[0]} multiple={modifiers.length > 1} /> : null}
 										</div>
 									);
 								})
@@ -637,31 +636,25 @@ const AbilitiesSection = (props: { ctx: HeroSheetContext }) => {
 					</div>
 				))
 			}
-			<Sheet open={!!open} onClose={() => setStandardOpen(null)}>
+			<Sheet open={!!open} onClose={() => setStandardOpen(null)} title={open ? `Standard ${open.label.toLowerCase()}` : undefined}>
 				{
 					open ?
-						<Modal
-							toolbar={<span className='nu-vsheet-name'>Standard {open.label.toLowerCase()}</span>}
-							content={
-								<div className='nu-standard-sheet'>
-									<p className='nu-standard-sheet-intro'>Every hero can use these.</p>
-									<SheetGrid minWidth={260} className='nu-abl-grid'>
-										{
-											open.standard.map(a => (
-												<HeroAbilityCard
-													key={a.id}
-													ability={a}
-													hero={hero}
-													onOpen={() => select(a)}
-													onRoll={() => select(a)}
-												/>
-											))
-										}
-									</SheetGrid>
-								</div>
-							}
-							onClose={() => setStandardOpen(null)}
-						/>
+						<div className='nu-standard-sheet'>
+							<p className='nu-standard-sheet-intro'>Every hero can use these.</p>
+							<SheetGrid minWidth={260} className='nu-abl-grid'>
+								{
+									open.standard.map(a => (
+										<HeroAbilityCard
+											key={a.id}
+											ability={a}
+											hero={hero}
+											onOpen={() => select(a)}
+											onRoll={() => select(a)}
+										/>
+									))
+								}
+							</SheetGrid>
+						</div>
 						: null
 				}
 			</Sheet>
@@ -722,14 +715,9 @@ const ProjectsSection = (props: { ctx: HeroSheetContext }) => {
 	);
 };
 
-const RetinueSection = (props: { ctx: HeroSheetContext }) => (
-	<RetinuePanel
-		hero={props.ctx.hero}
-		sourcebooks={props.ctx.sourcebooks}
-		onSelectMonster={props.ctx.onSelectMonster}
-		onSelectFollower={props.ctx.onSelectFollower}
-		onSelectFixture={props.ctx.onSelectFixture}
-	/>
+// The retinue's monster cards come with the Library's (docs/new-ui: Monster summary); until then, a placeholder
+const RetinueSection = () => (
+	<Placeholder title='Retinue' comesWith={'the Library\'s monster cards'} />
 );
 
 const getOtherFeatures = (hero: Hero) => cardFeatures(FeatureLogic.getFeaturesFromCustomization(hero, hero.state.tutorialMode));
@@ -817,7 +805,7 @@ export const getHeroSheetSections = (ctx: HeroSheetContext, stacked: boolean): H
 	const notes: HeroSheetSection = { id: 'notes', label: 'Notes', content: <NotesSection ctx={ctx} /> };
 
 	const retinueCount = HeroLogic.getCompanions(hero).length + HeroLogic.getFollowers(hero).length + HeroLogic.getRetainers(hero).length + HeroLogic.getSummons(hero).length + HeroLogic.getFixtures(hero).length;
-	const retinue: HeroSheetSection | null = retinueCount > 0 ? { id: 'retinue', label: 'Retinue', content: <RetinueSection ctx={ctx} /> } : null;
+	const retinue: HeroSheetSection | null = retinueCount > 0 ? { id: 'retinue', label: 'Retinue', content: <RetinueSection /> } : null;
 
 	const hasOther = (getOtherFeatures(hero).length > 0) || (HeroLogic.getConditionalFeatures(hero).length > 0) || HeroLogic.hasSelectableKitDamageBonuses(hero);
 	const other: HeroSheetSection | null = hasOther ? { id: 'other', label: 'Other features', content: <OtherSection ctx={ctx} /> } : null;

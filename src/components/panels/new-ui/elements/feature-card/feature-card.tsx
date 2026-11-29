@@ -1,14 +1,15 @@
 import { Feature, FeatureMultiple, FeaturePackage, FeaturePotencyResistance, FeatureSurgeGain } from '@/models/feature';
 import { Ability } from '@/models/ability';
 import { AbilityLogic } from '@/logic/ability-logic';
+import { Card } from '@/components/controls/new-ui/sheet-card/sheet-card';
 import { FeatureType } from '@/enums/feature-type';
 import { FormatLogic } from '@/logic/format-logic';
 import { Hero } from '@/models/hero';
 import { HeroAbilityCard } from '@/components/panels/new-ui/elements/ability-card/ability-card';
 import { HeroLogic } from '@/logic/hero-logic';
-import { InfoFeature } from '@/components/features/feature';
 import { Markdown } from '@/components/controls/markdown/markdown';
 import { Perk } from '@/models/perk';
+import { Placeholder } from '@/components/controls/new-ui/placeholder/placeholder';
 import { ResourceGainFrequency } from '@/enums/resource-gain-frequency';
 import { Sourcebook } from '@/models/sourcebook';
 
@@ -161,7 +162,7 @@ const Body = (props: { feature: Feature, hero: Hero, sourcebooks?: Sourcebook[],
 			if (props.feature.description) {
 				return null;
 			}
-			return getSummary(props.feature) ?? <div className='nu-feature-info'><InfoFeature feature={props.feature} hero={props.hero} sourcebooks={props.sourcebooks ?? []} /></div>;
+			return getSummary(props.feature) ?? <Placeholder inline={true} title={`${props.feature.type} details`} meanwhile='none' />;
 		}
 	}
 };
@@ -189,11 +190,10 @@ export const FeatureCard = (props: Props) => {
 	}
 
 	return (
-		<div className={props.bare ? 'nu-feature-card nu-feature-card--bare' : 'nu-sheet-card nu-feature-card'}>
-			<h3 className='nu-sheet-card-title nu-feature-card-title'>{kind ? `${kind} · ${name}` : name}</h3>
+		<Card className='nu-feature-card' bare={props.bare} title={kind ? `${kind} · ${name}` : name}>
 			{perk.list !== undefined ? <div className='nu-feature-meta'>{perk.list}</div> : null}
 			<Text feature={props.feature} hero={props.hero} />
 			<Body feature={props.feature} hero={props.hero} sourcebooks={props.sourcebooks} onSelectAbility={props.onSelectAbility} />
-		</div>
+		</Card>
 	);
 };

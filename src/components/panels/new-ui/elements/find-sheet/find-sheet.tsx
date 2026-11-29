@@ -1,5 +1,4 @@
 import { RefObject, useEffect, useRef, useState } from 'react';
-import { Modal } from '@/components/modals/modal/modal';
 import { SearchOutlined } from '@ant-design/icons';
 import { Sheet } from '@/components/controls/new-ui/sheet/sheet';
 
@@ -223,52 +222,46 @@ export const FindSheet = (props: Props) => {
 	};
 
 	return (
-		<Sheet open={props.open} onClose={props.onClose}>
+		<Sheet open={props.open} onClose={props.onClose} title='Find on page'>
 			{
 				props.open ?
-					<Modal
-						toolbar={<span className='nu-vsheet-name'>Find on page</span>}
-						content={
-							<div className='nu-find-sheet' role='search'>
-								<label className='nu-find-field'>
-									<SearchOutlined aria-hidden='true' />
-									<input
-										className='nu-find-input'
-										type='search'
-										aria-label='Find on page'
-										placeholder='Find on page'
-										autoFocus={true}
-										enterKeyHint='search'
-										value={query}
-										onChange={e => search(e.target.value)}
-										onKeyDown={e => {
-											if ((e.key === 'Enter') && (results.length > 0)) {
-												pick(results[0]);
-											}
-										}}
-									/>
-								</label>
-								<div className='nu-find-status' aria-live='polite'>{getStatus()}</div>
-								<div className='nu-find-results'>
-									{
-										results.map(r => (
-											<button key={r.key} type='button' className='nu-find-result' onClick={() => pick(r)}>
-												<span className='nu-find-result-head'>
-													<span className='nu-find-result-title'>{r.title}</span>
-													{r.section ? <span className='nu-find-result-section'>{r.section}</span> : null}
-												</span>
-												<span className='nu-find-result-snippet'>
-													{r.before}<mark>{r.match}</mark>{r.after}
-												</span>
-												{(r.count ?? r.ranges.length) > 1 ? <span className='nu-find-result-count'>{r.count ?? r.ranges.length} matches</span> : null}
-											</button>
-										))
+					<div className='nu-find-sheet' role='search'>
+						<label className='nu-find-field'>
+							<SearchOutlined aria-hidden='true' />
+							<input
+								className='nu-find-input'
+								type='search'
+								aria-label='Find on page'
+								placeholder='Find on page'
+								autoFocus={true}
+								enterKeyHint='search'
+								value={query}
+								onChange={e => search(e.target.value)}
+								onKeyDown={e => {
+									if ((e.key === 'Enter') && (results.length > 0)) {
+										pick(results[0]);
 									}
-								</div>
-							</div>
-						}
-						onClose={props.onClose}
-					/>
+								}}
+							/>
+						</label>
+						<div className='nu-find-status' aria-live='polite'>{getStatus()}</div>
+						<div className='nu-find-results'>
+							{
+								results.map(r => (
+									<button key={r.key} type='button' className='nu-find-result' onClick={() => pick(r)}>
+										<span className='nu-find-result-head'>
+											<span className='nu-find-result-title'>{r.title}</span>
+											{r.section ? <span className='nu-find-result-section'>{r.section}</span> : null}
+										</span>
+										<span className='nu-find-result-snippet'>
+											{r.before}<mark>{r.match}</mark>{r.after}
+										</span>
+										{(r.count ?? r.ranges.length) > 1 ? <span className='nu-find-result-count'>{r.count ?? r.ranges.length} matches</span> : null}
+									</button>
+								))
+							}
+						</div>
+					</div>
 					: null
 			}
 		</Sheet>

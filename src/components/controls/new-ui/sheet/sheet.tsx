@@ -12,6 +12,21 @@ interface Props {
 	// sheet: the usual bottom / side sheet. dialog: for views too big for a sheet (Reference) -
 	// a large centred dialog from medium up, full height on compact
 	variant?: 'sheet' | 'dialog';
+	// The sheet's own head row: a title (with an eyebrow above it), or a control of its own in place of the title
+	// (e.g. a search field). Sheets showing a classic view leave these out; the view's own toolbar row is the head.
+	title?: ReactNode;
+	eyebrow?: ReactNode;
+	head?: ReactNode;
+	// Pinned under the scrolling content, e.g. a Done or Save button
+	foot?: ReactNode;
+}
+
+interface Frame {
+	children: ReactNode;
+	title?: ReactNode;
+	eyebrow?: ReactNode;
+	head?: ReactNode;
+	foot?: ReactNode;
 }
 
 // How far (px) or how fast (px/ms) a downward drag on the head has to be to close the sheet
@@ -46,11 +61,13 @@ export const Sheet = (props: Props) => {
 	const bottom = layout === 'compact';
 	const dialog = props.variant === 'dialog';
 
-	// Keep showing the last content while the sheet animates closed, so it doesn't collapse mid-slide
-	const [ lastChildren, setLastChildren ] = useState<ReactNode>(props.children);
-	if (props.children && props.children !== lastChildren) {
-		setLastChildren(props.children);
+	// Keep showing the last content (and its head) while the sheet animates closed, so it doesn't collapse mid-slide
+	const [ lastFrame, setLastFrame ] = useState<Frame | null>(null);
+	if (props.children && (props.children !== lastFrame?.children || props.title !== lastFrame?.title || props.eyebrow !== lastFrame?.eyebrow || props.head !== lastFrame?.head || props.foot !== lastFrame?.foot)) {
+		setLastFrame({ children: props.children, title: props.title, eyebrow: props.eyebrow, head: props.head, foot: props.foot });
 	}
+	const frame: Frame | null = props.children ? { children: props.children, title: props.title, eyebrow: props.eyebrow, head: props.head, foot: props.foot } : lastFrame;
+	const framed = !!frame && ((frame.title !== undefined) || (frame.head !== undefined));
 
 	const [ dragY, setDragY ] = useState<number>(0);
 	const [ dragging, setDragging ] = useState<boolean>(false);
@@ -132,7 +149,7 @@ export const Sheet = (props: Props) => {
 
 	const afterOpenChange = (open: boolean) => {
 		if (!open) {
-			setLastChildren(null);
+			setLastFrame(null);
 			setDragY(0);
 		}
 	};
@@ -156,8 +173,24 @@ export const Sheet = (props: Props) => {
 					: null
 			}
 			<div className='nu-sheet-body'>
-				{props.children ?? lastChildren}
-				{/* Sits in the view's own toolbar row, top right */}
+				{
+					framed ?
+						<>
+							<div className='nu-sheet-head'>
+								{
+									frame.head ??
+										<div className='nu-sheet-title'>
+											{frame.eyebrow ? <span className='nu-sheet-eyebrow'>{frame.eyebrow}</span> : null}
+											<h2 className='nu-sheet-name'>{frame.title}</h2>
+										</div>
+								}
+							</div>
+							<div className='nu-sheet-content'>{frame.children}</div>
+							{frame.foot ? <div className='nu-sheet-foot'>{frame.foot}</div> : null}
+						</>
+						: frame?.children
+				}
+				{/* Sits in the head row, top right */}
 				<button type='button' className='nu-sheet-close' aria-label='Close' title='Close' onClick={props.onClose}>
 					<CloseOutlined />
 				</button>

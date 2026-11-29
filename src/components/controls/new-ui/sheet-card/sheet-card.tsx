@@ -3,12 +3,68 @@ import { Masonry } from 'antd';
 
 import './sheet-card.scss';
 
-export const Card = (props: { title?: ReactNode, children: ReactNode, wide?: boolean, className?: string }) => {
-	const className = [ 'nu-sheet-card', props.wide ? 'nu-sheet-card--wide' : '', props.className ?? '' ].filter(c => c).join(' ');
+interface CardProps {
+	// Small-caps label at the top
+	title?: ReactNode;
+	// A dark band across the top, e.g. an ability's name and cost; its bottom rule takes the card's accent colour
+	// (--nu-card-accent, set by a class)
+	band?: ReactNode;
+	children?: ReactNode;
+	// Actions at the bottom, e.g. a Roll button
+	foot?: ReactNode;
+	// SheetGrid: spans the full width
+	wide?: boolean;
+	// No box: in a reading column (the editor)
+	bare?: boolean;
+	// The whole card opens something (its details); label it for screen readers
+	onOpen?: () => void;
+	openLabel?: string;
+	className?: string;
+}
+
+/**
+ * The one card frame: features, abilities, kits, titles, items, projects. Content components (FeatureCard,
+ * AbilityCard) fill its slots; the frame, its title, band, foot and tap-to-open behaviour live here.
+ */
+export const Card = (props: CardProps) => {
+	const className = [
+		'nu-sheet-card',
+		props.wide ? 'nu-sheet-card--wide' : '',
+		props.bare ? 'nu-sheet-card--bare' : '',
+		props.band ? 'nu-sheet-card--banded' : '',
+		props.onOpen ? 'nu-sheet-card--open' : '',
+		props.className ?? ''
+	].filter(c => c).join(' ');
+	const foot = props.foot ? <div className='nu-sheet-card-foot'>{props.foot}</div> : null;
+
 	return (
-		<div className={className}>
-			{props.title ? <div className='nu-sheet-card-title'>{props.title}</div> : null}
-			{props.children}
+		<div
+			className={className}
+			role={props.onOpen ? 'button' : undefined}
+			tabIndex={props.onOpen ? 0 : undefined}
+			aria-label={props.onOpen ? props.openLabel : undefined}
+			onClick={props.onOpen}
+			onKeyDown={e => {
+				if (props.onOpen && ((e.key === 'Enter') || (e.key === ' ')) && (e.target === e.currentTarget)) {
+					e.preventDefault();
+					props.onOpen();
+				}
+			}}
+		>
+			{props.band ? <div className='nu-sheet-card-band'>{props.band}</div> : null}
+			{props.title ? <h3 className='nu-sheet-card-title'>{props.title}</h3> : null}
+			{
+				props.band ?
+					<div className='nu-sheet-card-body'>
+						{props.children}
+						{foot}
+					</div>
+					:
+					<>
+						{props.children}
+						{foot}
+					</>
+			}
 		</div>
 	);
 };

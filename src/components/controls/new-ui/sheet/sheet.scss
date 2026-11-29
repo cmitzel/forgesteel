@@ -49,7 +49,7 @@ html[data-ui='new'] .nu-sheet-root {
 		background: var(--fs-border);
 	}
 
-	// Overlays the right-hand end of the view's toolbar row (Modal's .modal-toolbar is 50px tall).
+	// Overlays the right-hand end of the head row (or a classic view's .modal-toolbar, 50px tall).
 	// Opaque, with a fade on its left, so a toolbar that scrolls sideways disappears under it.
 	.nu-sheet-close {
 		appearance: none;
@@ -86,7 +86,80 @@ html[data-ui='new'] .nu-sheet-root {
 		overflow: hidden;
 	}
 
-	// The views shown in a sheet are wrapped in Modal; fit it to the sheet instead of a fixed-height drawer
+	// The head row: the title (or the sheet's own control) centred, with room on the right for the close button
+	// and the same on the left. Too wide for the row (e.g. tabs on a phone): it scrolls sideways under the close button.
+	.nu-sheet-head {
+		flex: 0 0 auto;
+		display: flex;
+		align-items: center;
+		justify-content: safe center;
+		min-height: 49px;
+		padding: 0 calc(var(--nu-touch-min) + var(--nu-space-2));
+		border-bottom: 1px solid var(--fs-border);
+		overflow-x: auto;
+		scrollbar-width: none;
+
+		> * {
+			flex-shrink: 0;
+		}
+	}
+
+	.nu-sheet-title {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		min-width: 0;
+		max-width: 100%;
+		line-height: 1.1;
+	}
+
+	.nu-sheet-eyebrow {
+		color: var(--nu-gold-text);
+		font-family: var(--nu-font-chapter);
+		font-size: 10px;
+		font-weight: 700;
+		letter-spacing: 0.2em;
+		text-transform: uppercase;
+	}
+
+	.nu-sheet-name {
+		max-width: 100%;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		overflow: hidden;
+		color: var(--fs-text);
+		font-family: var(--nu-font-chapter);
+		font-size: 18px;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		text-overflow: ellipsis;
+		text-transform: uppercase;
+		white-space: nowrap;
+	}
+
+	.nu-sheet-content {
+		flex: 1 1 auto;
+		min-height: 0;
+		overflow-y: auto;
+		padding-bottom: env(safe-area-inset-bottom);
+	}
+
+	// With a foot, the safe area goes under the foot instead
+	.nu-sheet-content:has(+ .nu-sheet-foot) {
+		padding-bottom: 0;
+	}
+
+	.nu-sheet-foot {
+		flex: 0 0 auto;
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-2);
+		padding: var(--nu-space-3) var(--nu-space-4) calc(var(--nu-space-3) + env(safe-area-inset-bottom));
+		border-top: 1px solid var(--fs-border);
+	}
+
+	// Classic views (from the app's dialog drawer) shown in a sheet are wrapped in Modal; fit it to the sheet instead of a fixed-height drawer
 	.modal {
 		flex: 1 1 auto;
 		height: auto;

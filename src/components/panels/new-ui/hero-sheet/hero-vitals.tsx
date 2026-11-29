@@ -4,7 +4,6 @@ import { Button } from 'antd';
 import { Hero } from '@/models/hero';
 import { HeroLogic } from '@/logic/hero-logic';
 import { HeroModalType } from '@/enums/hero-modal-type';
-import { Modal } from '@/components/modals/modal/modal';
 import { ResourceGainFrequency } from '@/enums/resource-gain-frequency';
 import { RulesPage } from '@/enums/rules-page';
 import { Sheet } from '@/components/controls/new-ui/sheet/sheet';
@@ -399,24 +398,12 @@ export const HeroVitals = (props: Props) => {
 					))
 				}
 			</div>
-			<Sheet open={open !== null} onClose={close}>
+			<Sheet open={open !== null} onClose={close} eyebrow={open ? sheets[open].eyebrow : undefined} title={open ? sheets[open].title : undefined} foot={<Button block={true} onClick={close}>Done</Button>}>
 				{
 					open ?
-						<Modal
-							toolbar={
-								<div className='nu-vsheet-title'>
-									<span className='nu-vsheet-eyebrow'>{sheets[open].eyebrow}</span>
-									<span className='nu-vsheet-name'>{sheets[open].title}</span>
-								</div>
-							}
-							content={
-								<div className='nu-vsheet'>
-									{sheets[open].content()}
-									<Button block={true} className='nu-vsheet-done' onClick={close}>Done</Button>
-								</div>
-							}
-							onClose={close}
-						/>
+						<div className='nu-vsheet'>
+							{sheets[open].content()}
+						</div>
 						: null
 				}
 			</Sheet>

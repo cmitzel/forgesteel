@@ -3,6 +3,7 @@ import { AbilityDistanceType } from '@/enums/ability-distance-type';
 import { AbilityKeyword } from '@/enums/ability-keyword';
 import { AbilityLogic } from '@/logic/ability-logic';
 import { AbilityUsage } from '@/enums/ability-usage';
+import { Card } from '@/components/controls/new-ui/sheet-card/sheet-card';
 import { Characteristic } from '@/enums/characteristic';
 import { ConditionIcon } from '@/components/controls/new-ui/condition-icon/condition-icon';
 import { ConditionType } from '@/enums/condition-type';
@@ -92,6 +93,8 @@ export const HeroAbilityCard = (props: Props) => {
 
 	const cost = getCost();
 	const kind = isSignature ? 'Signature ability' : (cost > 0 ? 'Heroic ability' : null);
+	// The hero has changed it (ability sheet, Customize)
+	const customized = hero.abilityCustomizations.some(ac => ac.abilityID === ability.id);
 	const distanceText = ability.distance.map(d => AbilityLogic.getDistance(d, ability, hero)).join(' or ');
 	const warnings = AbilityLogic.getWarnings(ability, hero);
 	const parse = (text: string) => AbilityLogic.getTextEffect(text, hero);
@@ -219,49 +222,50 @@ export const HeroAbilityCard = (props: Props) => {
 	};
 
 	return (
-		<article
-			className={[ 'nu-abl', `nu-abl--${getUsageClass(ability)}`, props.onOpen ? '' : 'nu-abl--static', props.className ?? '' ].filter(c => c).join(' ')}
-			role={props.onOpen ? 'button' : undefined}
-			tabIndex={props.onOpen ? 0 : undefined}
-			aria-label={props.onOpen ? `${ability.name}: show details` : undefined}
-			onClick={props.onOpen}
-			onKeyDown={e => {
-				if (props.onOpen && (e.key === 'Enter') && (e.target === e.currentTarget)) {
-					props.onOpen();
-				}
-			}}
+		<Card
+			className={[ 'nu-abl', `nu-abl--${getUsageClass(ability)}`, props.className ?? '' ].filter(c => c).join(' ')}
+			band={
+				<>
+					<h3 className='nu-abl-name'>{ability.name || 'Unnamed ability'}</h3>
+					{cost > 0 ? <span className='nu-abl-cost'>{cost}{ability.repeatable ? '+' : ''} {resourceName}</span> : null}
+				</>
+			}
+			foot={hasRoll ? getRollButton() : null}
+			onOpen={props.onOpen}
+			openLabel={`${ability.name}: show details`}
 		>
-			<div className='nu-abl-head'>
-				<h3 className='nu-abl-name'>{ability.name || 'Unnamed ability'}</h3>
-				{cost > 0 ? <span className='nu-abl-cost'>{cost}{ability.repeatable ? '+' : ''} {resourceName}</span> : null}
+			{
+				kind || customized ?
+					<div className='nu-abl-kind'>
+						{kind}
+						{kind && customized ? ' · ' : null}
+						{customized ? <span className='nu-abl-customized'>Customized</span> : null}
+					</div>
+					: null
+			}
+			{ability.description ? <Markdown className='nu-abl-flavour' text={ability.description} /> : null}
+			{
+				warnings.map((w, n) => (
+					<div key={n} className='nu-abl-warning'>
+						{conditionTypes.includes(w.label) ? <ConditionIcon type={w.label as ConditionType} /> : null}
+						<b>{w.label}:</b> {w.text}
+					</div>
+				))
+			}
+			<div className='nu-abl-kw'>
+				{keywords.length > 0 ? <span>{keywords.join(', ')}</span> : null}
+				<span className='nu-abl-type'>{FormatLogic.getAbilityType(ability.type)}</span>
 			</div>
-			<div className='nu-abl-body'>
-				{kind ? <div className='nu-abl-kind'>{kind}</div> : null}
-				{ability.description ? <Markdown className='nu-abl-flavour' text={ability.description} /> : null}
-				{
-					warnings.map((w, n) => (
-						<div key={n} className='nu-abl-warning'>
-							{conditionTypes.includes(w.label) ? <ConditionIcon type={w.label as ConditionType} /> : null}
-							<b>{w.label}:</b> {w.text}
-						</div>
-					))
-				}
-				<div className='nu-abl-kw'>
-					<span>{keywords.join(', ')}</span>
-					<span className='nu-abl-type'>{FormatLogic.getAbilityType(ability.type)}</span>
-				</div>
-				{
-					distanceText || ability.target ?
-						<div className='nu-abl-dt'>
-							{distanceText ? <span><span className='nu-glyph' aria-hidden='true'>o</span> <Markdown useSpan={true} text={distanceText} /></span> : <span />}
-							{ability.target ? <span className='nu-abl-target'><span className='nu-glyph' aria-hidden='true'>x</span> <Markdown useSpan={true} text={ability.target} /></span> : null}
-						</div>
-						: null
-				}
-				{ability.type.trigger ? <Markdown className='nu-abl-text' text={`**Trigger:** ${ability.type.trigger}`} /> : null}
-				{(ability.sections || []).map(getSection)}
-				{hasRoll ? <div className='nu-abl-foot'>{getRollButton()}</div> : null}
-			</div>
-		</article>
+			{
+				distanceText || ability.target ?
+					<div className='nu-abl-dt'>
+						{distanceText ? <span><span className='nu-glyph' aria-hidden='true'>o</span> <Markdown useSpan={true} text={distanceText} /></span> : <span />}
+						{ability.target ? <span className='nu-abl-target'><span className='nu-glyph' aria-hidden='true'>x</span> <Markdown useSpan={true} text={ability.target} /></span> : null}
+					</div>
+					: null
+			}
+			{ability.type.trigger ? <Markdown className='nu-abl-text' text={`**Trigger:** ${ability.type.trigger}`} /> : null}
+			{(ability.sections || []).map(getSection)}
+		</Card>
 	);
 };

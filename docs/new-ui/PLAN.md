@@ -163,8 +163,8 @@ Steps gave way to one scrolling page in book order, with the hero sheet's naviga
 
 Added 2026-11-27. Abilities on the new hero sheet (cards, Roll buttons, the standard abilities sheet, Find results) open the new UI's own **ability sheet** instead of the classic ability dialog: a bottom sheet on phones, a side sheet otherwise (`ability-sheet.tsx`).
 
-- **Card** view: "From <source>", the hero sheet's ability card (plain, no Roll button), and the roller under it; the tier rolled is picked out on the card. The roller is the classic `DieRollPanel` until Phase 7 replaces it.
-- **Customize** view: name, description, notes, cost / distance / damage modifiers, power roll characteristic, and **Reset to the book**. Changes apply as you make them (same `abilityCustomizations` as the classic dialog), and the card reflects them straight away.
+- **Card** view: the head reads "From <source>" over the name; a **Customize** button above the hero sheet's ability card (plain, no Roll button), and the roller under it; the tier rolled is picked out on the card. The roller is the classic `DieRollPanel` until Phase 7 replaces it.
+- **Customize** (from the button, not a tab; 2026-11-28): name, description, notes, cost / distance / damage modifiers, power roll characteristic, **Reset to default**, and **Done** back to the card. Changes apply as you make them (same `abilityCustomizations` as the classic dialog). A customized ability says so on its card ("Customized" in the kind line), on the sheet and in the ability sheet.
 
 ## Phase 6d — Structure
 

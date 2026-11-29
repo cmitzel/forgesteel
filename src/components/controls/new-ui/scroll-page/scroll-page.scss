@@ -30,7 +30,6 @@ html[data-ui='new'] {
 		display: flex;
 		align-items: center;
 		gap: var(--nu-space-2);
-		margin: 0 calc(-1 * var(--nu-space-4));
 		padding: 10px var(--nu-space-4);
 		border: 0;
 		border-top: 1px solid var(--nu-hairline);
@@ -111,6 +110,13 @@ html[data-ui='new'] {
 			outline: 2px solid var(--nu-focus);
 			outline-offset: -2px;
 		}
+	}
+
+	.nu-hero-rail-label {
+		flex: 1 1 auto;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
 	}
 
 	.nu-hero-rail-link--current {
@@ -242,6 +248,13 @@ html[data-ui='new'] {
 
 	.nu-hero-rail .nu-hero-rail-link--current .nu-hero-diamond {
 		color: var(--nu-gold);
+	}
+
+	// A section's part, indented beneath it (the editor)
+	.nu-hero-rail .nu-hero-rail-part {
+		padding-left: 26px;
+		font-size: 12px;
+		letter-spacing: 0.04em;
 	}
 
 	.nu-hero-rail-actions {

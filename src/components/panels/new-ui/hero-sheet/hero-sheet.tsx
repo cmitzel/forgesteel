@@ -1,3 +1,4 @@
+import { CurrentSectionBar, ScrollPageRail } from '@/components/controls/new-ui/scroll-page/scroll-page-nav';
 import { HeroCharacteristicChips, HeroSheetContext, getHeroSheetSections, getStandardAbilityFindSources } from '@/components/panels/new-ui/hero-sheet/hero-sheet-sections';
 import { HeroSheetMenuAction, SectionJump } from '@/components/panels/new-ui/elements/section-jump/section-jump';
 import { ReactNode, useRef, useState } from 'react';
@@ -72,38 +73,6 @@ export const HeroSheet = (props: Props) => {
 
 	const rootClassName = wide ? 'nu-hero-sheet nu-hero-sheet--wide' : 'nu-hero-sheet nu-hero-sheet--stacked';
 
-	const getRail = () => (
-		<nav className='nu-hero-rail' aria-label='Sections'>
-			<span className='nu-ornament nu-ornament--top' aria-hidden='true'>◆</span>
-			<div className='nu-notched'>
-				<div className='nu-notched-in'>
-					<div className='nu-hero-rail-caption'>On this sheet</div>
-					{
-						sections.map(s => (
-							<a
-								key={s.id}
-								href={`#nu-section-${s.id}`}
-								className={s.id === current?.id ? 'nu-hero-rail-link nu-hero-rail-link--current' : 'nu-hero-rail-link'}
-								aria-current={s.id === current?.id ? 'location' : undefined}
-								onClick={e => {
-									e.preventDefault();
-									jumpTo(s.id);
-								}}
-							>
-								<span className='nu-hero-diamond' aria-hidden='true'>◆</span>
-								{sectionLabel(s.id)}
-							</a>
-						))
-					}
-				</div>
-			</div>
-			<span className='nu-ornament nu-ornament--bottom' aria-hidden='true'>◆</span>
-			<div className='nu-hero-rail-actions'>
-				{props.actions.map(a => <button key={a.key} type='button' className='nu-hero-rail-action' onClick={a.onClick}>{a.label}</button>)}
-			</div>
-		</nav>
-	);
-
 	return (
 		<div ref={rootRef} className={rootClassName}>
 			{!wide ? <div className='nu-hero-top'>{vitals}</div> : null}
@@ -118,17 +87,22 @@ export const HeroSheet = (props: Props) => {
 							</div>
 						</>
 						: (
-							<>
-								<button type='button' className='nu-hero-current' aria-label={`Current section: ${current?.label}. Jump to a section`} onClick={() => setMenuOpen(true)}>
-									<span className='nu-hero-diamond' aria-hidden='true'>◆</span>
-									<span>{current?.label}</span>
-								</button>
-							</>
+							<CurrentSectionBar label={current?.label} onOpen={() => setMenuOpen(true)} />
 						)
 				}
 			</div>
 			<div className='nu-hero-body'>
-				{wide ? getRail() : null}
+				{
+					wide ?
+						<ScrollPageRail
+							caption='On this sheet'
+							items={sections.map(s => ({ id: s.id, label: sectionLabel(s.id) }))}
+							currentID={current?.id}
+							onJump={jumpTo}
+							actions={props.actions}
+						/>
+						: null
+				}
 				<div ref={contentRef} className='nu-hero-sections'>
 					{
 						sections.map((s, n) => (

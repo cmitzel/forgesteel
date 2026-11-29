@@ -1,0 +1,40 @@
+// Placeholder (placeholder.tsx): a part of the new UI that isn't built yet. A dashed box, so it reads as unfinished.
+html[data-ui='new'] {
+	.nu-placeholder {
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-1);
+		box-sizing: border-box;
+		min-width: 0;
+		padding: var(--nu-space-3);
+		border: 1px dashed var(--nu-control-border);
+		border-radius: var(--nu-radius-sm);
+		color: var(--nu-ink-muted);
+	}
+
+	.nu-placeholder--inline {
+		padding: var(--nu-space-2) var(--nu-space-3);
+	}
+
+	.nu-placeholder-eyebrow {
+		color: var(--nu-gold-text);
+		font-family: var(--nu-font-chapter);
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+	}
+
+	.nu-placeholder-title {
+		color: var(--fs-text);
+		font-family: var(--nu-font-chapter);
+		font-size: 16px;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+
+	.nu-placeholder-sheet {
+		padding: var(--nu-space-4);
+	}
+}

@@ -1,19 +1,18 @@
 import { AbilityCustomization, Hero } from '@/models/hero';
-import { Button, Input, Segmented, Select } from 'antd';
+import { Button, Input, Select } from 'antd';
 import { Ability } from '@/models/ability';
 import { AbilityData } from '@/data/ability-data';
 import { AbilityDistanceType } from '@/enums/ability-distance-type';
 import { AbilityLogic } from '@/logic/ability-logic';
 import { Characteristic } from '@/enums/characteristic';
-import { DieRollPanel } from '@/components/panels/die-roll/die-roll-panel';
+import { EditOutlined } from '@ant-design/icons';
 import { HeroAbilityCard } from '@/components/panels/new-ui/elements/ability-card/ability-card';
 import { HeroLogic } from '@/logic/hero-logic';
 import { MarkdownEditor } from '@/components/controls/markdown/markdown';
-import { Modal } from '@/components/modals/modal/modal';
-import { NumberSpin } from '@/components/controls/number-spin/number-spin';
-import { RollState } from '@/enums/roll-state';
+import { Placeholder } from '@/components/controls/new-ui/placeholder/placeholder';
 import { Sheet } from '@/components/controls/new-ui/sheet/sheet';
 import { Sourcebook } from '@/models/sourcebook';
+import { Stepper } from '@/components/controls/new-ui/stepper/stepper';
 import { Utils } from '@/utils/utils';
 import { useState } from 'react';
 
@@ -31,8 +30,6 @@ interface Props {
 
 const characteristics = [ Characteristic.Might, Characteristic.Agility, Characteristic.Reason, Characteristic.Intuition, Characteristic.Presence ];
 const standardIDs = AbilityData.standardAbilities.map(a => a.id);
-// Not in the hero's ability list, so looked up here
-const freeStrikes = [ AbilityData.freeStrikeMelee, AbilityData.freeStrikeRanged ];
 
 const emptyCustomization = (abilityID: string): AbilityCustomization => ({
 	abilityID: abilityID,
@@ -47,40 +44,62 @@ const emptyCustomization = (abilityID: string): AbilityCustomization => ({
 
 /**
  * An ability's details in the new UI: a bottom sheet on phones, a side sheet otherwise. The card (as on the hero sheet)
- * with a roller under it, and a Customize view for the hero's own name, description, notes and modifiers.
- * Replaces the classic ability dialog on the hero sheet. The roller is the classic one until the dice dialog (Phase 7).
+ * with a placeholder for the roller under it; its Customize button switches to a form for the hero's own name, description, notes and
+ * modifiers, and Done switches back.
+ * Replaces the classic ability dialog on the hero sheet. The roller is a placeholder until the new dice roller.
  */
 export const AbilitySheet = (props: Props) => {
+	// Customizing: the form instead of the card. Back to the card whenever another ability opens
+	const [ editing, setEditing ] = useState<boolean>(false);
+	const id = props.ability?.id ?? null;
+	const [ shownID, setShownID ] = useState<string | null>(id);
+	if (id !== shownID) {
+		setShownID(id);
+		setEditing(false);
+	}
+
+	const view = props.ability ? lookUp(props.hero, props.sourcebooks, props.ability) : null;
+	let eyebrow = 'Ability';
+	if (editing) {
+		eyebrow = 'Customize';
+	} else if (view?.source) {
+		eyebrow = `From ${view.source}`;
+	}
+
 	return (
-		<Sheet open={!!props.ability} onClose={props.onClose}>
+		<Sheet
+			open={!!props.ability}
+			onClose={props.onClose}
+			eyebrow={eyebrow}
+			title={view ? view.ability.name || 'Unnamed ability' : undefined}
+			foot={editing ? <Button type='primary' block={true} onClick={() => setEditing(false)}>Done</Button> : undefined}
+		>
 			{
-				props.ability ?
-					<AbilitySheetContent key={props.ability.id} {...props} ability={props.ability} />
+				view ?
+					<AbilitySheetContent {...props} view={view} editing={editing} onCustomize={() => setEditing(true)} />
 					: null
 			}
 		</Sheet>
 	);
 };
 
-const AbilitySheetContent = (props: Props & { ability: Ability }) => {
-	const [ page, setPage ] = useState<'Card' | 'Customize'>('Card');
-	const [ rollState, setRollState ] = useState<RollState>(RollState.Standard);
-	const [ tier, setTier ] = useState<number | undefined>(undefined);
+// The ability as the book has it, then with the hero's customization applied once, and where it comes from
+const lookUp = (hero: Hero, sourcebooks: Sourcebook[], shown: Ability) => {
+	const written = HeroLogic.getAbilityAsWritten(hero, sourcebooks, shown, standardIDs);
+	return {
+		book: written.ability,
+		ability: HeroLogic.applyAbilityCustomization(hero, written.ability),
+		source: written.source
+	};
+};
 
+const AbilitySheetContent = (props: Props & { view: ReturnType<typeof lookUp>, editing: boolean, onCustomize: () => void }) => {
 	const hero = props.hero;
-	const id = props.ability.id;
-	// The ability as the book has it: looked up on the hero without this ability's customization, so the
-	// customization is applied exactly once below (props.ability may already carry it)
-	const uncustomized = { ...hero, abilityCustomizations: hero.abilityCustomizations.filter(ac => ac.abilityID !== id) };
-	const found = HeroLogic.getAbilities(uncustomized, props.sourcebooks, standardIDs).find(a => a.ability.id === id);
-	const book = found?.ability ?? freeStrikes.find(a => a.id === id) ?? props.ability;
-	const ability = HeroLogic.applyAbilityCustomization(hero, book);
-	const source = found ? found.source : '';
+	const { book, ability } = props.view;
+	const id = ability.id;
 	const customization = hero.abilityCustomizations.find(ac => ac.abilityID === id);
 
 	const rollSection = ability.sections.find(s => s.type === 'roll');
-	// The same bonus as the card's Roll button, including features that change the characteristic
-	const rollBonus = rollSection ? AbilityLogic.getPowerRollBonusValue(ability, hero) : 0;
 
 	const hasCost = ability.cost !== 'signature';
 	const hasRange = ability.distance.some(d => ![ AbilityDistanceType.Self, AbilityDistanceType.Special ].includes(d.type));
@@ -105,20 +124,13 @@ const AbilitySheetContent = (props: Props & { ability: Ability }) => {
 
 	const getCard = () => (
 		<div className='nu-ability-sheet-card'>
-			{source ? <div className='nu-ability-sheet-source'>From {source}</div> : null}
-			<HeroAbilityCard ability={ability} hero={hero} highlightTier={tier} />
+			<div className='nu-ability-sheet-meta'>
+				<Button type='text' icon={<EditOutlined />} onClick={props.onCustomize}>Customize</Button>
+			</div>
+			<HeroAbilityCard ability={ability} hero={hero} />
 			{
 				rollSection ?
-					<div className='nu-ability-sheet-roll'>
-						<DieRollPanel
-							type='Power Roll'
-							modifiers={[ rollBonus ]}
-							rollState={rollState}
-							creature={hero}
-							onRollStateChange={setRollState}
-							onRoll={setTier}
-						/>
-					</div>
+					<Placeholder inline={true} title='Dice roller' comesWith='the new dice roller' />
 					: null
 			}
 		</div>
@@ -143,12 +155,16 @@ const AbilitySheetContent = (props: Props & { ability: Ability }) => {
 				<span className='nu-ability-sheet-label'>Notes</span>
 				<MarkdownEditor value={customization?.notes || ''} onChange={value => customize(ac => ac.notes = value)} />
 			</div>
-			<div className='nu-ability-sheet-field'>
-				<span className='nu-ability-sheet-label'>Modifiers</span>
-				<NumberSpin disabled={!hasCost} label='Cost' value={customization?.costModifier || 0} onChange={value => customize(ac => ac.costModifier = value)} />
-				<NumberSpin disabled={!hasRange} label='Distance' min={0} value={customization?.distanceBonus || 0} onChange={value => customize(ac => ac.distanceBonus = value)} />
-				<NumberSpin disabled={!hasDamage} label='Damage' value={customization?.damageBonus || 0} onChange={value => customize(ac => ac.damageBonus = value)} />
-			</div>
+			{
+				hasCost || hasRange || hasDamage ?
+					<div className='nu-ability-sheet-field'>
+						<span className='nu-ability-sheet-label'>Modifiers</span>
+						{hasCost ? <Stepper size='small' label='Cost' value={customization?.costModifier || 0} onChange={value => customize(ac => ac.costModifier = value)} /> : null}
+						{hasRange ? <Stepper size='small' label='Distance' min={0} value={customization?.distanceBonus || 0} onChange={value => customize(ac => ac.distanceBonus = value)} /> : null}
+						{hasDamage ? <Stepper size='small' label='Damage' value={customization?.damageBonus || 0} onChange={value => customize(ac => ac.damageBonus = value)} /> : null}
+					</div>
+					: null
+			}
 			{
 				rollSection ?
 					<label className='nu-ability-sheet-field'>
@@ -165,25 +181,15 @@ const AbilitySheetContent = (props: Props & { ability: Ability }) => {
 			}
 			{
 				customization ?
-					<Button danger={true} onClick={reset}>Reset to the book</Button>
+					<Button danger={true} onClick={reset}>Reset to default</Button>
 					: null
 			}
 		</div>
 	);
 
 	return (
-		<Modal
-			toolbar={
-				<div className='nu-ability-sheet-tabs'>
-					<Segmented<'Card' | 'Customize'> options={[ 'Card', 'Customize' ]} value={page} onChange={setPage} />
-				</div>
-			}
-			content={
-				<div className='nu-ability-sheet'>
-					{page === 'Card' ? getCard() : getCustomize()}
-				</div>
-			}
-			onClose={props.onClose}
-		/>
+		<div className='nu-ability-sheet'>
+			{props.editing ? getCustomize() : getCard()}
+		</div>
 	);
 };

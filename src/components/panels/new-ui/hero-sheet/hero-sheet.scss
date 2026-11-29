@@ -439,22 +439,6 @@ html[data-ui='new'] {
 
 	// #region Vitals sheets
 
-	.nu-vsheet-title {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		line-height: 1.1;
-	}
-
-	.nu-vsheet-eyebrow {
-		color: var(--nu-gold-text);
-		font-family: var(--nu-font-chapter);
-		font-size: 10px;
-		font-weight: 700;
-		letter-spacing: 0.2em;
-		text-transform: uppercase;
-	}
-
 	.nu-vsheet {
 		display: flex;
 		flex-direction: column;
@@ -567,10 +551,6 @@ html[data-ui='new'] {
 	.ant-btn.nu-btn-heal:not(:disabled) {
 		border-color: var(--nu-success);
 		color: var(--nu-success);
-	}
-
-	.nu-vsheet-done {
-		margin-top: var(--nu-space-4);
 	}
 
 	.nu-conditions-table {

@@ -35,53 +35,30 @@ html[data-ui='new'] {
 		}
 	}
 
-	.nu-abl {
-		--nu-abl-colour: var(--nu-ink-muted);
-		min-width: 0;
-		border: 1px solid var(--nu-hairline);
+	// The ability card on the shared Card frame: square, raised, with the usage colour as its accent
+	.nu-abl.nu-sheet-card {
+		border-radius: 0;
 		background: var(--fs-surface-raised);
-		color: var(--fs-text);
-		cursor: pointer;
-
-		&:hover {
-			border-color: var(--nu-gold);
-		}
-
-		&:focus-visible {
-			outline: 2px solid var(--nu-focus);
-			outline-offset: 2px;
-		}
 	}
 
 	.nu-abl--main {
-		--nu-abl-colour: var(--nu-ability-main);
+		--nu-card-accent: var(--nu-ability-main);
 	}
 
 	.nu-abl--maneuver {
-		--nu-abl-colour: var(--nu-ability-maneuver);
+		--nu-card-accent: var(--nu-ability-maneuver);
 	}
 
 	.nu-abl--triggered {
-		--nu-abl-colour: var(--nu-ability-triggered);
+		--nu-card-accent: var(--nu-ability-triggered);
 	}
 
 	.nu-abl--move {
-		--nu-abl-colour: var(--nu-ability-move);
+		--nu-card-accent: var(--nu-ability-move);
 	}
 
 	.nu-abl--perform {
-		--nu-abl-colour: var(--nu-ability-perform);
-	}
-
-	.nu-abl-head {
-		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: var(--nu-space-2);
-		padding: 8px 12px;
-		background: var(--fs-chrome);
-		border-bottom: 3px solid var(--nu-abl-colour);
-		color: var(--nu-chrome-text-active);
+		--nu-card-accent: var(--nu-ability-perform);
 	}
 
 	.nu-abl-name {
@@ -106,8 +83,7 @@ html[data-ui='new'] {
 		white-space: nowrap;
 	}
 
-	.nu-abl-body {
-		padding: 8px 12px 12px;
+	.nu-abl .nu-sheet-card-body {
 		font-size: 15px;
 		line-height: 1.4;
 
@@ -118,12 +94,16 @@ html[data-ui='new'] {
 
 	.nu-abl-kind {
 		margin: 0 0 6px;
-		color: var(--nu-abl-colour);
+		color: var(--nu-card-accent, var(--nu-ink-muted));
 		font-family: var(--nu-font-chapter);
 		font-size: 13px;
 		font-weight: 700;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
+	}
+
+	.nu-abl-customized {
+		color: var(--nu-ink-muted);
 	}
 
 	.nu-abl-flavour {
@@ -161,6 +141,12 @@ html[data-ui='new'] {
 		font-weight: 600;
 	}
 
+	// Nothing above the row (no kind or flavour): no rule against the band
+	.nu-abl .nu-sheet-card-body > .nu-abl-kw:first-child {
+		padding-top: 0;
+		border-top: 0;
+	}
+
 	.nu-abl-type,
 	.nu-abl-target {
 		text-align: right;
@@ -178,10 +164,6 @@ html[data-ui='new'] {
 
 	.nu-abl-text {
 		margin: 8px 0 0;
-	}
-
-	.nu-abl-foot {
-		margin-top: 12px;
 	}
 
 	.nu-abl-roll-head {
@@ -237,15 +219,6 @@ html[data-ui='new'] {
 		padding: 5px 6px;
 		border-radius: var(--nu-radius-sm);
 		background: color-mix(in srgb, var(--nu-gold) 22%, transparent);
-	}
-
-	// In the ability sheet the card isn't a button
-	.nu-abl--static {
-		cursor: default;
-
-		&:hover {
-			border-color: var(--nu-hairline);
-		}
 	}
 
 	.nu-abl-tier-glyph {

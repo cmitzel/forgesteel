@@ -1,11 +1,5 @@
-// The ability sheet (ability-sheet.tsx): its tabs, cards, form fields and labels.
+// The ability sheet (ability-sheet.tsx): the card view and its Customize row, the form fields and labels.
 html[data-ui='new'] {
-	.nu-ability-sheet-tabs {
-		display: flex;
-		justify-content: center;
-		width: 100%;
-	}
-
 	.nu-ability-sheet {
 		padding: var(--nu-space-3) var(--nu-space-4) var(--nu-space-4);
 	}
@@ -16,9 +10,11 @@ html[data-ui='new'] {
 		gap: var(--nu-space-3);
 	}
 
-	.nu-ability-sheet-source {
-		color: var(--nu-ink-muted);
-		font-size: 13px;
+	// Above the card: the Customize button (the card itself says when it's customized)
+	.nu-ability-sheet-meta {
+		display: flex;
+		justify-content: flex-end;
+		margin-bottom: calc(-1 * var(--nu-space-2));
 	}
 
 	.nu-ability-sheet-form {

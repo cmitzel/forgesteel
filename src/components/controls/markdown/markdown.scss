@@ -26,3 +26,54 @@ html[data-theme="dark"] {
 		}
 	}	
 }
+
+// New UI: the editor's own colour variables (MDXEditor's Radix slate/blue) mapped to the theme's tokens, so it
+// follows light and dark mode. Its popups (block type, link dialog) are portalled, so they get the same mapping.
+html[data-ui='new'] .markdown-editor,
+html[data-ui='new'] .mdxeditor-popup-container {
+	--basePageBg: var(--fs-surface);
+	--baseBase: var(--fs-surface);
+	--baseBgSubtle: var(--fs-surface-raised);
+	--baseBg: var(--fs-surface-raised);
+	--baseBgHover: var(--fs-hover-fill);
+	--baseBgActive: var(--nu-selected-wash);
+	--baseLine: var(--nu-hairline);
+	--baseBorder: var(--nu-hairline);
+	--baseBorderHover: var(--nu-control-border);
+	--baseSolid: var(--nu-ink-muted);
+	--baseSolidHover: var(--fs-text);
+	--baseText: var(--fs-text);
+	--baseTextContrast: var(--fs-text);
+	--accentBase: var(--fs-surface);
+	--accentBgSubtle: var(--nu-selected-wash);
+	--accentBg: var(--nu-selected-wash);
+	--accentBgHover: var(--nu-selected-wash);
+	--accentBgActive: var(--nu-selected-wash);
+	--accentLine: var(--nu-rust);
+	--accentBorder: var(--nu-rust);
+	--accentBorderHover: var(--nu-rust);
+	--accentSolid: var(--nu-rust);
+	--accentSolidHover: var(--nu-rust);
+	--accentText: var(--nu-rust);
+	--accentTextContrast: var(--fs-text);
+}
+
+// New UI: the same editor, framed like the new UI's other fields (tokens instead of the classic greys).
+// The portalled popup container carries the editor's classes too, so it's left out of the frame.
+html[data-ui='new'] .markdown-editor:not(.mdxeditor-popup-container) {
+	border: 1px solid var(--nu-control-border);
+	border-radius: var(--nu-radius-sm);
+	background-color: var(--fs-surface);
+	color: var(--fs-text);
+
+	&:focus-within {
+		outline: 2px solid var(--nu-focus);
+		outline-offset: 1px;
+	}
+
+	.markdown-editor-toolbar {
+		border-radius: 0;
+		border-bottom: 1px solid var(--nu-hairline);
+		background: var(--fs-surface-raised);
+	}
+}

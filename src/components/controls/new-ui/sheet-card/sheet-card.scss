@@ -8,6 +8,7 @@ html[data-ui='new'] {
 		min-width: 0;
 	}
 
+	// The one card frame (Card)
 	.nu-sheet-card {
 		box-sizing: border-box;
 		min-width: 0;
@@ -15,10 +16,58 @@ html[data-ui='new'] {
 		border: 1px solid var(--nu-hairline);
 		border-radius: var(--nu-radius-sm);
 		background: var(--fs-surface);
+		color: var(--fs-text);
+	}
+
+	// The whole card opens its details
+	.nu-sheet-card--open {
+		cursor: pointer;
+
+		&:hover {
+			border-color: var(--nu-gold);
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--nu-focus);
+			outline-offset: 2px;
+		}
+	}
+
+	// In a reading column: no box
+	.nu-sheet-card--bare {
+		padding: 0;
+		border: 0;
+		background: transparent;
+	}
+
+	// A dark band across the top; the padding moves to the body under it
+	.nu-sheet-card--banded {
+		padding: 0;
+	}
+
+	.nu-sheet-card-band {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: var(--nu-space-2);
+		padding: 8px 12px;
+		background: var(--fs-chrome);
+		border-bottom: 3px solid var(--nu-card-accent, var(--nu-ink-muted));
+		color: var(--nu-chrome-text-active);
+	}
+
+	.nu-sheet-card-body {
+		padding: 8px 12px 12px;
+	}
+
+	.nu-sheet-card-foot {
+		margin-top: var(--nu-space-3);
 	}
 
 	.nu-sheet-card-title {
+		margin-top: 0;
 		margin-bottom: var(--nu-space-2);
+		line-height: 1.3;
 		color: var(--nu-ink-muted);
 		font-family: var(--nu-font-chapter);
 		font-size: 12px;
@@ -30,6 +79,13 @@ html[data-ui='new'] {
 			letter-spacing: inherit;
 			text-transform: inherit;
 		}
+	}
+
+	// Bare: the title reads like the column's other headings
+	.nu-sheet-card--bare .nu-sheet-card-title {
+		color: var(--fs-text);
+		font-size: 16px;
+		letter-spacing: 0.06em;
 	}
 
 	.nu-sheet-card-name {

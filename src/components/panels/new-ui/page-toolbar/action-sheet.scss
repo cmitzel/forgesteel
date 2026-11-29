@@ -1,16 +1,5 @@
 // The phone "..." menu as a bottom sheet: full-width rows at least a thumb tall
 html[data-ui='new'] {
-	.nu-action-sheet-title {
-		overflow: hidden;
-		font-family: var(--nu-font-chapter);
-		font-size: 18px;
-		font-weight: 700;
-		letter-spacing: 0.04em;
-		text-overflow: ellipsis;
-		text-transform: uppercase;
-		white-space: nowrap;
-	}
-
 	.nu-action-sheet {
 		display: flex;
 		flex-direction: column;

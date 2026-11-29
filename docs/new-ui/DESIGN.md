@@ -200,6 +200,19 @@ Power-roll tiers are a three-row list with tabular tier labels, so the eye can d
 
 Replaces the ability panel's coloured header and the `$ability-*` SCSS colours (`rgb(220,0,0)` and friends), which clash with the palette and fail contrast in dark mode.
 
+### Card
+
+The one card frame (`controls/new-ui/sheet-card`): a `surface` box with a `hairline` edge and `radius-sm`. Every card is a Card with different contents (features, abilities, kits, titles, items, projects, roll modifiers). Don't build a new card frame.
+
+- **title**: a small-caps heading (`h3`, chapter face, 12px, 0.14em, `ink-muted`).
+- **band**: a `chrome` band across the top, with a 3px rule in `--nu-card-accent`. The ability card puts its name and cost here.
+- **foot**: actions at the bottom, such as Roll.
+- **onOpen**: the whole card opens its details. It becomes a button (Enter and Space), with a `gold` edge on hover and the focus ring.
+- **bare**: no box, for a reading column (the editor).
+- **wide**: spans SheetGrid's full width.
+
+FeatureCard and the ability card (StatBlock) fill these slots. The ability card adds its type colour as the accent, a square frame and a `surface-raised` body.
+
 ### FeatureCard
 
 A feature (class feature, ancestry trait, perk, culture or career benefit) on the hero sheet: a `surface` card with a `hairline` edge, the name as a small-caps heading in `ink-muted` (the chapter face, 12px, 0.14em), and the text below at body size. A kind can go before the name ("Perk · Put Your Back Into It"). The text has the hero's numbers worked in.
@@ -209,6 +222,16 @@ A feature (class feature, ancestry trait, perk, culture or career benefit) on th
 - Mechanical features (skills, languages, bonuses) don't get cards; they show up in the numbers and lists they change.
 
 Replaces Forge Steel's `FeaturePanel` on the hero sheet. Mockup: the "box" cards in `HeroSheet`.
+
+### Placeholder
+
+A part of the new UI that isn't built yet (`controls/new-ui/placeholder`). It's a dashed `control-border` box with a gold "Not in the new UI yet" eyebrow, the name of what's missing, and a line saying what's coming or where to go meanwhile (by default: switch to the Classic view). `PlaceholderSheet` shows one in a sheet, for actions that would open a dialog.
+
+New-UI screens never fall back to classic dialogs or panels. Anything not built yet is a placeholder, so nothing classic slips through unnoticed. Remove the placeholder when the real piece lands.
+
+### RollMark
+
+▲ edge, ▲▲ double edge, ▼ bane, ▼▼ double bane, plus a trailing + when more than one modifier applies. Shown beside a characteristic or skill, in `success` or `danger`. Decorative: the surrounding text carries the meaning.
 
 ### Stepper
 
@@ -267,6 +290,8 @@ A closer look at one thing without leaving the page: a bottom sheet on compact, 
 - Title and a 44px close in the head; actions in the foot, full-width and **in thumb reach** — never at the top.
 - Max 92% of the viewport height, body scrolls, foot stays.
 - Back gesture / Escape closes it.
+
+`Sheet` (`controls/new-ui/sheet`) draws its own frame: `title` (and `eyebrow` above it) or a `head` control in the head row, the children scrolling below, and `foot` pinned under them. New-UI sheets never wrap their content in the classic `Modal`; that wrapping is only for classic views still sent through the app's dialog drawer.
 
 Today `use-modals.tsx` sends 52 views through one 500px `Drawer` slot in `main-layout.tsx`; in the new UI, sort them by the rule and size the sheet by layout.
 

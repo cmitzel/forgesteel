@@ -1,4 +1,3 @@
-import { Modal } from '@/components/modals/modal/modal';
 import { Sheet } from '@/components/controls/new-ui/sheet/sheet';
 import { ToolbarAction } from '@/components/panels/new-ui/nav-types';
 
@@ -37,27 +36,21 @@ export const ActionSheet = (props: Props) => {
 	);
 
 	return (
-		<Sheet open={props.open} onClose={props.onClose}>
+		<Sheet open={props.open} onClose={props.onClose} title={props.title}>
 			{
 				props.open ?
-					<Modal
-						toolbar={<div className='nu-action-sheet-title'>{props.title}</div>}
-						content={
-							<div className='nu-action-sheet'>
-								{
-									props.actions.map(action => (
-										action.children ?
-											<div key={action.key} className='nu-action-group' role='group' aria-label={action.label}>
-												<div className='nu-action-group-label' aria-hidden='true'>{action.label}</div>
-												{action.children.map(renderRow)}
-											</div>
-											: renderRow(action)
-									))
-								}
-							</div>
+					<div className='nu-action-sheet'>
+						{
+							props.actions.map(action => (
+								action.children ?
+									<div key={action.key} className='nu-action-group' role='group' aria-label={action.label}>
+										<div className='nu-action-group-label' aria-hidden='true'>{action.label}</div>
+										{action.children.map(renderRow)}
+									</div>
+									: renderRow(action)
+							))
 						}
-						onClose={props.onClose}
-					/>
+					</div>
 					: null
 			}
 		</Sheet>

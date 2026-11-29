@@ -1,6 +1,7 @@
 import { Alert, Button, Divider, Segmented } from 'antd';
 import { AppFooter, FooterParams } from '@/components/panels/app-footer/app-footer';
 import { ArrowUpOutlined, CloseOutlined, CopyOutlined, DeleteOutlined, EditOutlined, UploadOutlined } from '@ant-design/icons';
+import { PlaceholderInfo, PlaceholderSheet } from '@/components/controls/new-ui/placeholder/placeholder';
 import { ReactNode, useMemo, useState } from 'react';
 import { useHeroes, useOptions } from '@/contexts/data-context';
 import { Ability } from '@/models/ability';
@@ -91,6 +92,8 @@ export const HeroViewPage = (props: Props) => {
 	const { heroID } = useParams<{ heroID: string }>();
 	const [ view, setView ] = useState<string>('modern');
 	const [ findOpen, setFindOpen ] = useState<boolean>(false);
+	// New UI sheet: what a not-yet-built part would have opened (never the classic dialog)
+	const [ placeholder, setPlaceholder ] = useState<PlaceholderInfo | null>(null);
 	// New UI: a PDF asked for outside the classic view draws the classic sheet off-screen until it's saved
 	const [ pdfExport, setPdfExport ] = useState<'standard' | 'high' | null>(null);
 	const layout = useLayout();
@@ -148,13 +151,60 @@ export const HeroViewPage = (props: Props) => {
 		]
 	};
 
-	// Level Up lives in the resources modal, which the stats panel's arrow also opens
-	const levelUp: ToolbarAction | undefined = HeroLogic.canLevelUp(hero, options) ?
-		{ key: 'level-up', label: 'Level Up', icon: <ArrowUpOutlined />, onClick: () => props.showHeroState(hero, HeroModalType.Resources) }
-		: undefined;
-
 	// New UI: the interactive sheet replaces the tabbed hero panel
 	const useSheet = newUI && (view === 'modern') && !!props.updateHero;
+
+	// New UI sheet: parts not built yet open a placeholder, not the classic dialog
+	const pending = (title: string, comesWith?: string) => setPlaceholder({ title: title, comesWith: comesWith });
+	const showState = (type: HeroModalType) => {
+		if (!useSheet) {
+			props.showHeroState(hero, type);
+			return;
+		}
+		switch (type) {
+			case HeroModalType.Resources:
+				pending('XP, wealth, renown and hero tokens');
+				break;
+			case HeroModalType.Inventory:
+				pending('Treasures');
+				break;
+			case HeroModalType.Titles:
+				pending('Titles');
+				break;
+			case HeroModalType.Projects:
+				pending('Projects');
+				break;
+			case HeroModalType.Respite:
+				pending('Respite');
+				break;
+			case HeroModalType.Conditional:
+				pending('Conditional features');
+				break;
+			case HeroModalType.Customize:
+				pending('Customize hero');
+				break;
+			case HeroModalType.Settings:
+				pending('Hero options');
+				break;
+			default:
+				pending(type);
+		}
+	};
+	const showElement = <T extends { name: string }>(kind: string, show: (element: T) => void) => (element: T) => {
+		if (useSheet) {
+			pending(`${kind}: ${element.name}`, 'the new element view');
+		} else {
+			show(element);
+		}
+	};
+	const showAncestry = showElement('Ancestry', props.showAncestry);
+	const showClass = showElement('Class', props.showClass);
+	const showCareer = showElement('Career', props.showCareer);
+
+	// Level Up lives in the resources modal, which the stats panel's arrow also opens
+	const levelUp: ToolbarAction | undefined = HeroLogic.canLevelUp(hero, options) ?
+		{ key: 'level-up', label: 'Level Up', icon: <ArrowUpOutlined />, onClick: () => (useSheet ? pending('Level up') : props.showHeroState(hero, HeroModalType.Resources)) }
+		: undefined;
 	const stacked = layout !== 'wide';
 
 	const editAction: ToolbarAction = { key: 'edit', label: stacked ? 'Edit hero' : 'Edit', icon: <EditOutlined />, accent: true, onClick: () => navigation.goToHeroEdit(heroID!, 'details') };
@@ -197,19 +247,19 @@ export const HeroViewPage = (props: Props) => {
 			sourcebooks={props.sourcebooks}
 			onChangeHero={sheetHero.update}
 			onEditHero={tab => navigation.goToHeroEdit(heroID!, tab)}
-			onShowState={type => props.showHeroState(hero, type)}
-			onShowReference={page => props.showHeroReference(hero, page)}
-			onSelectAncestry={props.showAncestry}
-			onSelectCulture={props.showCulture}
-			onSelectCareer={props.showCareer}
-			onSelectClass={props.showClass}
-			onSelectComplication={props.showComplication}
-			onSelectKit={props.showKit}
-			onSelectTitle={props.showTitle}
-			onSelectMonster={props.showMonster}
-			onSelectFollower={props.showFollower}
-			onSelectFixture={props.showFixture}
-			onSelectCharacteristic={characteristic => props.showCharacteristic(characteristic, hero)}
+			onShowState={showState}
+			onShowReference={() => pending('Rules reference')}
+			onSelectAncestry={showAncestry}
+			onSelectCulture={showElement('Culture', props.showCulture)}
+			onSelectCareer={showCareer}
+			onSelectClass={showClass}
+			onSelectComplication={showElement('Complication', props.showComplication)}
+			onSelectKit={showElement('Kit', props.showKit)}
+			onSelectTitle={showElement('Title', props.showTitle)}
+			onSelectMonster={(_h, monster) => pending(monster.name, 'the Library\'s monster cards')}
+			onSelectFollower={(_h, follower) => pending(follower.name, 'the Library\'s monster cards')}
+			onSelectFixture={fixture => pending(fixture.name, 'the Library\'s monster cards')}
+			onSelectCharacteristic={characteristic => pending(`${characteristic} test`, 'the new dice roller')}
 			onSelectAbility={ability => props.showAbility(ability, hero)}
 			onSetNotes={value => props.setNotes(hero, value)}
 			findOpen={findOpen}
@@ -217,8 +267,8 @@ export const HeroViewPage = (props: Props) => {
 			onCloseFind={() => setFindOpen(false)}
 			actions={[
 				{ key: 'pdf', label: 'Export · PDF sheet', onClick: () => exportPdf('standard') },
-				{ key: 'customize', label: 'Customize', onClick: () => props.showHeroState(hero, HeroModalType.Customize) },
-				{ key: 'options', label: 'Hero options', onClick: () => props.showHeroState(hero, HeroModalType.Settings) }
+				{ key: 'customize', label: 'Customize', onClick: () => showState(HeroModalType.Customize) },
+				{ key: 'options', label: 'Hero options', onClick: () => showState(HeroModalType.Settings) }
 			]}
 		/>
 	);
@@ -288,7 +338,7 @@ export const HeroViewPage = (props: Props) => {
 						: otherActions
 				}
 				leading={<HeroToken hero={hero} size={isSmall ? 48 : 64} />}
-				details={<HeroIdentityLine hero={hero} onSelectAncestry={props.showAncestry} onSelectClass={props.showClass} onSelectCareer={props.showCareer} />}
+				details={<HeroIdentityLine hero={hero} onSelectAncestry={showAncestry} onSelectClass={showClass} onSelectCareer={showCareer} />}
 			/>
 			:
 			<AppHeader subheader='Hero'>
@@ -368,6 +418,7 @@ export const HeroViewPage = (props: Props) => {
 					hero={hero}
 					params={props.params}
 				/>
+				<PlaceholderSheet info={placeholder} onClose={() => setPlaceholder(null)} />
 			</div>
 		</ErrorBoundary>
 	);

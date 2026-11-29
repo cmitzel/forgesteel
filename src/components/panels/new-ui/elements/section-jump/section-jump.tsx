@@ -1,5 +1,4 @@
 import { SearchOutlined, UnorderedListOutlined } from '@ant-design/icons';
-import { Modal } from '@/components/modals/modal/modal';
 import { ReactNode } from 'react';
 import { Sheet } from '@/components/controls/new-ui/sheet/sheet';
 
@@ -53,54 +52,48 @@ export const SectionJump = (props: Props) => {
 					<span>Jump</span>
 				</button>
 			</div>
-			<Sheet open={props.open} onClose={props.onClose}>
+			<Sheet open={props.open} onClose={props.onClose} title='Jump to'>
 				{
 					props.open ?
-						<Modal
-							toolbar={<span className='nu-vsheet-name'>Jump to</span>}
-							content={
-								<nav className='nu-hero-menu' aria-label='Sections'>
-									<div className='nu-hero-rail-caption'>{props.caption}</div>
-									{
-										props.sections.map(s => (
-											<button
-												key={s.id}
-												type='button'
-												className={[
-													'nu-hero-menu-item',
-													s.id === props.currentID ? 'nu-hero-menu-item--current' : '',
-													s.indent ? 'nu-hero-menu-item--indent' : ''
-												].filter(c => !!c).join(' ')}
-												aria-current={s.id === props.currentID ? 'location' : undefined}
-												onClick={() => props.onJump(s.id)}
-											>
-												{s.indent ? null : <span className='nu-hero-diamond' aria-hidden='true'>◆</span>}
-												{s.label}
-												{s.extra ? <span className='nu-hero-menu-extra'>{s.extra}</span> : null}
-											</button>
-										))
-									}
-									<div className='nu-hero-menu-actions'>
-										{
-											(props.actions ?? []).map(a => (
-												<button
-													key={a.key}
-													type='button'
-													className='nu-hero-menu-action'
-													onClick={() => {
-														props.onClose();
-														a.onClick();
-													}}
-												>
-													{a.label}
-												</button>
-											))
-										}
-									</div>
-								</nav>
+						<nav className='nu-hero-menu' aria-label='Sections'>
+							<div className='nu-hero-rail-caption'>{props.caption}</div>
+							{
+								props.sections.map(s => (
+									<button
+										key={s.id}
+										type='button'
+										className={[
+											'nu-hero-menu-item',
+											s.id === props.currentID ? 'nu-hero-menu-item--current' : '',
+											s.indent ? 'nu-hero-menu-item--indent' : ''
+										].filter(c => !!c).join(' ')}
+										aria-current={s.id === props.currentID ? 'location' : undefined}
+										onClick={() => props.onJump(s.id)}
+									>
+										{s.indent ? null : <span className='nu-hero-diamond' aria-hidden='true'>◆</span>}
+										{s.label}
+										{s.extra ? <span className='nu-hero-menu-extra'>{s.extra}</span> : null}
+									</button>
+								))
 							}
-							onClose={props.onClose}
-						/>
+							<div className='nu-hero-menu-actions'>
+								{
+									(props.actions ?? []).map(a => (
+										<button
+											key={a.key}
+											type='button'
+											className='nu-hero-menu-action'
+											onClick={() => {
+												props.onClose();
+												a.onClick();
+											}}
+										>
+											{a.label}
+										</button>
+									))
+								}
+							</div>
+						</nav>
 						: null
 				}
 			</Sheet>
