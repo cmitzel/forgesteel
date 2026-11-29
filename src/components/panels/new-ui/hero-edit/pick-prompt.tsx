@@ -1,8 +1,9 @@
-import { Modal as AntModal, Button } from 'antd';
-import { ElementPicker, PickerGroup, matchesSearch } from '@/components/panels/new-ui/hero-edit/element-picker';
-import { Modal } from '@/components/modals/modal/modal';
-import { SearchBox } from '@/components/controls/text-input/text-input';
+import { Modal as AntModal, Button, Input } from 'antd';
+import { ElementPicker, PickerGroup } from '@/components/panels/new-ui/hero-edit/element-picker';
+import { Analytics } from '@/utils/analytics';
+import { SearchOutlined } from '@ant-design/icons';
 import { Sheet } from '@/components/controls/new-ui/sheet/sheet';
+import { Utils } from '@/utils/utils';
 import { useLayout } from '@/hooks/use-layout';
 import { useState } from 'react';
 
@@ -24,16 +25,18 @@ export const PickDialog = (props: PickDialogProps) => {
 	const wide = layout === 'wide';
 	const [ searchTerm, setSearchTerm ] = useState<string>('');
 
-	// Each item closes the dialog as it chooses, so the parent's state stays the single source of truth
+	// Each item closes the dialog as it chooses (and logs the pick, as the classic select dialogs do), so the parent's
+	// state stays the single source of truth
 	const groups = props.groups
 		.map(group => ({
 			label: group.label,
 			items: group.items
-				.filter(item => matchesSearch(item.name, item.summary, searchTerm))
+				.filter(item => Utils.textMatches([ item.element.name, item.element.description ], searchTerm))
 				.map(item => ({
 					...item,
 					onChoose: () => {
 						props.onClose();
+						Analytics.logElementSelected(item.element, item.kind);
 						item.onChoose();
 					}
 				}))
@@ -45,7 +48,7 @@ export const PickDialog = (props: PickDialogProps) => {
 			<ElementPicker
 				groups={groups}
 				inlinePreview={!wide}
-				search={<SearchBox searchTerm={searchTerm} setSearchTerm={setSearchTerm} />}
+				search={<Input className='nu-pick-search' placeholder='Search' allowClear={true} prefix={<SearchOutlined />} value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />}
 			/>
 		</div>
 	);
@@ -67,14 +70,10 @@ export const PickDialog = (props: PickDialogProps) => {
 	}
 
 	return (
-		<Sheet open={props.open} onClose={props.onClose}>
+		<Sheet open={props.open} onClose={props.onClose} title={props.title}>
 			{
 				props.open ?
-					<Modal
-						toolbar={<span className='nu-vsheet-name'>{props.title}</span>}
-						content={picker}
-						onClose={props.onClose}
-					/>
+					picker
 					: null
 			}
 		</Sheet>

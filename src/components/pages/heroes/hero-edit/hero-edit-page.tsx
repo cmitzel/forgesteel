@@ -35,7 +35,6 @@ import { HeroLogic } from '@/logic/hero-logic';
 import { HeroUpdateLogic } from '@/logic/update/hero-update-logic';
 import { PageState } from '@/enums/page-state';
 import { PageToolbar } from '@/components/panels/new-ui/page-toolbar/page-toolbar';
-import { Modal as PanelModal } from '@/components/modals/modal/modal';
 import { SearchBox } from '@/components/controls/text-input/text-input';
 import { Sheet } from '@/components/controls/new-ui/sheet/sheet';
 import { SkillsLanguagesSection } from '@/components/pages/heroes/hero-edit/skills-languages-section/skills-languages-section';
@@ -607,21 +606,15 @@ export const HeroEditPage = (props: Props) => {
 	const getLeaveDialog = () => {
 		if (phone) {
 			return (
-				<Sheet open={!!pendingLeave} onClose={() => setPendingLeave(null)}>
+				<Sheet open={!!pendingLeave} onClose={() => setPendingLeave(null)} title='Save your changes?'>
 					{
 						pendingLeave ?
-							<PanelModal
-								toolbar={<div className='nu-leave-title'>Save your changes?</div>}
-								content={
-									<div className='nu-leave-sheet'>
-										<p>{leaveMessage}</p>
-										<Button type='primary' block={true} onClick={leaveSave}>Save</Button>
-										<Button danger={true} block={true} onClick={leaveDiscard}>Discard changes</Button>
-										<Button block={true} onClick={() => setPendingLeave(null)}>Keep editing</Button>
-									</div>
-								}
-								onClose={() => setPendingLeave(null)}
-							/>
+							<div className='nu-leave-sheet'>
+								<p>{leaveMessage}</p>
+								<Button type='primary' block={true} onClick={leaveSave}>Save</Button>
+								<Button danger={true} block={true} onClick={leaveDiscard}>Discard changes</Button>
+								<Button block={true} onClick={() => setPendingLeave(null)}>Keep editing</Button>
+							</div>
 							: null
 					}
 				</Sheet>

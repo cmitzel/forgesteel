@@ -1,4 +1,5 @@
 import { Button, Input } from 'antd';
+import { CurrentSectionBar, ScrollPageRail } from '@/components/controls/new-ui/scroll-page/scroll-page-nav';
 import { EditFolderButton, EditPortrait, EditableName } from '@/components/panels/new-ui/hero-edit/edit-identity';
 import { HeroSheetMenuAction, JumpSection, SectionJump } from '@/components/panels/new-ui/elements/section-jump/section-jump';
 import { PickDialog, PickPrompt } from '@/components/panels/new-ui/hero-edit/pick-prompt';
@@ -15,18 +16,15 @@ import { Culture } from '@/models/culture';
 import { EditStatus } from '@/components/panels/new-ui/hero-edit/edit-marks';
 import { Element } from '@/models/element';
 import { ElementFlow } from '@/components/panels/new-ui/hero-edit/element-flow';
-import { EmptyMessage } from '@/components/pages/heroes/hero-edit/empty-message/empty-message';
+import { Empty } from '@/components/controls/new-ui/sheet-card/sheet-card';
 import { FeatureData } from '@/models/feature';
 import { FeatureLogic } from '@/logic/feature-logic';
 import { FindSheet } from '@/components/panels/new-ui/elements/find-sheet/find-sheet';
 import { Hero } from '@/models/hero';
 import { HeroClass } from '@/models/class';
-import { HeroExtensionsPanel } from '@/components/panels/hero-extensions/hero-extensions-panel';
-import { HeroSourcebooksPanel } from '@/components/panels/hero-sourcebooks/hero-sourcebooks-panel';
-import { HeroTutorialPanel } from '@/components/panels/hero-tutorial/hero-tutorial-panel';
 import { PickerGroup } from '@/components/panels/new-ui/hero-edit/element-picker';
+import { Placeholder } from '@/components/controls/new-ui/placeholder/placeholder';
 import { SectionHead } from '@/components/controls/new-ui/section-head/section-head';
-import { SkillsLanguagesSection } from '@/components/pages/heroes/hero-edit/skills-languages-section/skills-languages-section';
 import { Sourcebook } from '@/models/sourcebook';
 import { StatusMark } from '@/components/panels/new-ui/hero-edit/edit-part';
 import { SubClass } from '@/models/subclass';
@@ -179,7 +177,7 @@ export const EditSheet = (props: Props) => {
 	const renderPrompt = (key: PickKey, label: string, text: string) => {
 		const groups = getGroups(key);
 		if (groups.every(group => group.items.length === 0)) {
-			return <EmptyMessage hero={hero} />;
+			return <Empty text={'Nothing to choose from. If it\'s third-party or homebrew, make sure you\'ve included its sourcebook.'} action='Sourcebooks' onAction={() => jumpTo('options')} />;
 		}
 		return <PickPrompt label={label} text={text} chooseLabel={PICK_TITLES[key]} groups={groups} />;
 	};
@@ -334,12 +332,7 @@ export const EditSheet = (props: Props) => {
 				<div className='nu-skills-intro'>
 					The skills and languages your hero can pick, from every step, in one place, so you can see what you already have before you choose.
 				</div>
-				<SkillsLanguagesSection
-					hero={hero}
-					sourcebooks={heroSourcebooks}
-					setFeaturesData={props.setFeaturesData}
-					setFeatureData={props.setFeatureData}
-				/>
+				<Placeholder title='Skills & languages' comesWith='the new choice controls' meanwhile='settings' />
 			</div>
 		)
 	});
@@ -349,15 +342,9 @@ export const EditSheet = (props: Props) => {
 		label: 'Options',
 		content: (
 			<div className='nu-flow nu-options-part'>
-				<div className='nu-sheet-subheading'>Sourcebooks</div>
-				<HeroSourcebooksPanel
-					sourcebooks={props.sourcebooks}
-					sourcebookIDs={hero.sourcebookIDs}
-					onImportSourcebook={props.importSourcebook}
-					onChange={props.setSourcebookIDs}
-				/>
-				<HeroTutorialPanel value={hero.state.tutorialMode} onChange={props.setTutorialMode} />
-				<HeroExtensionsPanel hero={hero} sourcebooks={heroSourcebooks} setExtensionIDs={props.setExtensionIDs} />
+				<Placeholder title='Sourcebooks' meanwhile='settings' />
+				<Placeholder title='Tutorial mode' meanwhile='settings' />
+				<Placeholder title='Extensions' meanwhile='settings' />
 			</div>
 		)
 	});
@@ -418,61 +405,6 @@ export const EditSheet = (props: Props) => {
 		...(s.parts ?? []).map(p => ({ id: p.id, label: p.label, extra: <StatusMark status={p.status} />, indent: true }))
 	]);
 
-	// The rail: the same sections, with each section's parts indented beneath it (the phone sections are not on it)
-	const getRail = () => (
-		<nav className='nu-hero-rail' aria-label='Sections'>
-			<span className='nu-ornament nu-ornament--top' aria-hidden='true'>◆</span>
-			<div className='nu-notched'>
-				<div className='nu-notched-in'>
-					<div className='nu-hero-rail-caption'>Building</div>
-					{
-						sections.filter(s => s.id !== 'hero').map(s => (
-							<div key={s.id}>
-								<a
-									href={`#nu-section-${s.id}`}
-									className={s.id === current?.id ? 'nu-hero-rail-link nu-hero-rail-link--current' : 'nu-hero-rail-link'}
-									aria-current={s.id === current?.id ? 'location' : undefined}
-									onClick={e => {
-										e.preventDefault();
-										jumpTo(s.id);
-									}}
-								>
-									<span className='nu-hero-diamond' aria-hidden='true'>◆</span>
-									<span className='nu-edit-rail-label'>{s.label}</span>
-									{s.status ? <StatusMark status={s.status} /> : null}
-								</a>
-								{
-									(s.parts ?? []).map(p => (
-										<a
-											key={p.id}
-											href={`#nu-part-${p.id}`}
-											className='nu-hero-rail-link nu-edit-rail-part'
-											onClick={e => {
-												e.preventDefault();
-												jumpTo(p.id);
-											}}
-										>
-											<span className='nu-edit-rail-label'>{p.label}</span>
-											<StatusMark status={p.status} />
-										</a>
-									))
-								}
-							</div>
-						))
-					}
-				</div>
-			</div>
-			<span className='nu-ornament nu-ornament--bottom' aria-hidden='true'>◆</span>
-			{
-				totalOpen > 0 ?
-					<div className='nu-hero-rail-actions'>
-						<button type='button' className='nu-hero-rail-action' onClick={nextOpen}>Next open choice ({totalOpen})</button>
-					</div>
-					: null
-			}
-		</nav>
-	);
-
 	return (
 		<div className='nu-hero-scroll nu-edit-scroll'>
 			<div ref={rootRef} className={rootClassName}>
@@ -482,15 +414,28 @@ export const EditSheet = (props: Props) => {
 						wide ?
 							null
 							: (
-								<button type='button' className='nu-hero-current' aria-label={`Current section: ${current?.label}. Jump to a section`} onClick={() => setMenuOpen(true)}>
-									<span className='nu-hero-diamond' aria-hidden='true'>◆</span>
-									<span>{current?.label}</span>
-								</button>
+								<CurrentSectionBar label={current?.label} onOpen={() => setMenuOpen(true)} />
 							)
 					}
 				</div>
 				<div className='nu-hero-body'>
-					{wide ? getRail() : null}
+					{
+						wide ?
+							// The rail: the same sections, with each section's parts indented beneath it (the phone sections are not on it)
+							<ScrollPageRail
+								caption='Building'
+								items={sections.filter(s => s.id !== 'hero').map(s => ({
+									id: s.id,
+									label: s.label,
+									extra: s.status ? <StatusMark status={s.status} /> : undefined,
+									parts: (s.parts ?? []).map(p => ({ id: p.id, label: p.label, extra: <StatusMark status={p.status} /> }))
+								}))}
+								currentID={current?.id}
+								onJump={jumpTo}
+								actions={nextAction}
+							/>
+							: null
+					}
 					<div ref={contentRef} className='nu-hero-sections'>
 						{
 							sections.map((s, n) => (

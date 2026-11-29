@@ -122,14 +122,6 @@ html[data-ui='new'] {
 
 // The leave-with-unsaved-changes sheet on phones
 html[data-ui='new'] {
-	.nu-leave-title {
-		font-family: var(--nu-font-chapter);
-		font-size: 18px;
-		font-weight: 700;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
-	}
-
 	.nu-leave-sheet {
 		display: flex;
 		flex-direction: column;

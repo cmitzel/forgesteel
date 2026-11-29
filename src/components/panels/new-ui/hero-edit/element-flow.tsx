@@ -1,10 +1,10 @@
 import { Feature, FeatureData } from '@/models/feature';
 import { Ability } from '@/models/ability';
 import { FeatureCard } from '@/components/panels/new-ui/elements/feature-card/feature-card';
-import { FeatureConfigPanel } from '@/components/panels/feature-config-panel/feature-config-panel';
 import { FeatureLogic } from '@/logic/feature-logic';
 import { Hero } from '@/models/hero';
 import { Markdown } from '@/components/controls/markdown/markdown';
+import { Placeholder } from '@/components/controls/new-ui/placeholder/placeholder';
 import { ReactNode } from 'react';
 import { Sourcebook } from '@/models/sourcebook';
 
@@ -69,7 +69,7 @@ export const FeatureList = (props: FeatureListProps) => {
 							}
 							{
 								choice ?
-									<FeatureConfigPanel feature={feature} hero={props.hero} sourcebooks={props.sourcebooks} setData={props.setFeatureData} />
+									<Placeholder inline={true} title={`Choice: ${feature.name}`} comesWith='the new choice controls' meanwhile='settings' />
 									: <FeatureCard feature={feature} hero={props.hero} sourcebooks={props.sourcebooks} bare={true} onSelectAbility={props.onSelectAbility} />
 							}
 						</div>

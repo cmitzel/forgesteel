@@ -1,21 +1,19 @@
-import { Button, Drawer, Space } from 'antd';
+import { Button, Input, Space } from 'antd';
 import { CultureData, EnvironmentData, OrganizationData, UpbringingData } from '@/data/culture-data';
 import { ElementFlow, FlowBlock } from '@/components/panels/new-ui/hero-edit/element-flow';
+import { Feature, FeatureData } from '@/models/feature';
+import { PickDialog, PickPrompt } from '@/components/panels/new-ui/hero-edit/pick-prompt';
+import { PickerGroup, summarise } from '@/components/panels/new-ui/hero-edit/element-picker';
 import { Culture } from '@/models/culture';
 import { EditPart } from '@/components/panels/new-ui/hero-edit/edit-part';
 import { EditStatus } from '@/components/panels/new-ui/hero-edit/edit-marks';
 import { Element } from '@/models/element';
-import { ElementSelectModal } from '@/components/modals/select/element-select/element-select-modal';
-import { FeatureData } from '@/models/feature';
+import { FeatureCard } from '@/components/panels/new-ui/elements/feature-card/feature-card';
 import { FeatureLogic } from '@/logic/feature-logic';
-import { FeatureSelectModal } from '@/components/modals/select/feature-select/feature-select-modal';
 import { Hero } from '@/models/hero';
 import { Markdown } from '@/components/controls/markdown/markdown';
-import { NameSuggestions } from '@/components/panels/name-suggestions/name-suggestions';
-import { PickPrompt } from '@/components/panels/new-ui/hero-edit/pick-prompt';
-import { PickerGroup } from '@/components/panels/new-ui/hero-edit/element-picker';
+import { NameSuggest } from '@/components/panels/new-ui/hero-edit/name-suggest';
 import { Sourcebook } from '@/models/sourcebook';
-import { TextInput } from '@/components/controls/text-input/text-input';
 import { TutorialMode } from '@/enums/tutorial-mode';
 import { Utils } from '@/utils/utils';
 import { useState } from 'react';
@@ -24,6 +22,15 @@ import './edit-background.scss';
 
 const CULTURE_TEXT = 'Choose or create your hero\'s culture: the community that raised you. It gives you a language and skills.';
 const CAREER_TEXT = 'What you did for a living before you became a hero. It gives you skills, a perk, and an inciting incident.';
+
+type BackgroundPick = 'environment' | 'organization' | 'upbringing' | 'incident';
+
+const PICK_TITLES: Record<BackgroundPick, string> = {
+	environment: 'Choose environment',
+	organization: 'Choose organization',
+	upbringing: 'Choose upbringing',
+	incident: 'Choose an inciting incident'
+};
 
 // A pick shown in a block, with its name and a way to take it off
 const PickedRow = (props: { name: string, onRemove: () => void }) => {
@@ -60,45 +67,82 @@ interface Props {
 export const BackgroundParts = (props: Props) => {
 	const { hero, sourcebooks } = props;
 	const level = hero.class?.level || 1;
-	const [ showEnvironment, setShowEnvironment ] = useState<boolean>(false);
-	const [ showOrganization, setShowOrganization ] = useState<boolean>(false);
-	const [ showUpbringing, setShowUpbringing ] = useState<boolean>(false);
-	const [ showIncitingIncidents, setShowIncitingIncidents ] = useState<boolean>(false);
+	// The background pick whose dialog is open
+	const [ pick, setPick ] = useState<BackgroundPick | null>(null);
+
+	// A culture aspect (environment, organization, upbringing) as a picker row, previewed as its feature card
+	const featureItem = (feature: Feature, kind: string, choose: (id: string) => void) => ({
+		id: feature.id,
+		element: feature,
+		kind: kind,
+		name: feature.name,
+		summary: summarise(feature.description),
+		preview: <FeatureCard feature={feature} hero={hero} sourcebooks={sourcebooks} />,
+		onChoose: () => choose(feature.id)
+	});
+
+	const getPickGroups = (key: BackgroundPick): PickerGroup[] => {
+		switch (key) {
+			case 'environment':
+				return [ { items: EnvironmentData.getEnvironments().map(f => featureItem(f, 'Environment', props.setEnvironment)) } ];
+			case 'organization':
+				return [ { items: OrganizationData.getOrganizations().map(f => featureItem(f, 'Organization', props.setOrganization)) } ];
+			case 'upbringing':
+				return [ { items: UpbringingData.getUpbringings().map(f => featureItem(f, 'Upbringing', props.setUpbringing)) } ];
+			case 'incident':
+				return [ {
+					items: (hero.career ? hero.career.incitingIncidents.options : []).map(e => ({
+						id: e.id,
+						element: e,
+						kind: 'Inciting Incident',
+						name: e.name,
+						summary: summarise(e.description),
+						preview: (
+							<div className='nu-pick-preview'>
+								<h3 className='nu-pick-preview-name'>{e.name}</h3>
+								<Markdown text={e.description} />
+							</div>
+						),
+						onChoose: () => props.setIncitingIncident(Utils.copy(e))
+					}))
+				} ];
+		}
+	};
 
 	// The bespoke culture's name and its three choices, each a block with its own mark
 	const renderBespoke = (culture: Culture) => (
 		<>
 			<FlowBlock title='Name' done={!!culture.name}>
 				<Space.Compact style={{ width: '100%' }}>
-					<TextInput
+					<Input
 						status={culture.name === '' ? 'warning' : ''}
 						placeholder='Name'
 						allowClear={true}
 						value={culture.name}
-						onChange={props.setCultureName}
+						onChange={e => props.setCultureName(e.target.value)}
 					/>
-					<NameSuggestions onSelect={props.setCultureName} />
+					<NameSuggest onSelect={props.setCultureName} />
 				</Space.Compact>
 			</FlowBlock>
 			<FlowBlock title='Environment' done={!!culture.environment}>
 				{
 					culture.environment ?
 						<PickedRow name={culture.environment.name} onRemove={() => props.setEnvironment(null)} />
-						: <Button block={true} onClick={() => setShowEnvironment(true)}>Choose environment</Button>
+						: <Button block={true} onClick={() => setPick('environment')}>Choose environment</Button>
 				}
 			</FlowBlock>
 			<FlowBlock title='Organization' done={!!culture.organization}>
 				{
 					culture.organization ?
 						<PickedRow name={culture.organization.name} onRemove={() => props.setOrganization(null)} />
-						: <Button block={true} onClick={() => setShowOrganization(true)}>Choose organization</Button>
+						: <Button block={true} onClick={() => setPick('organization')}>Choose organization</Button>
 				}
 			</FlowBlock>
 			<FlowBlock title='Upbringing' done={!!culture.upbringing}>
 				{
 					culture.upbringing ?
 						<PickedRow name={culture.upbringing.name} onRemove={() => props.setUpbringing(null)} />
-						: <Button block={true} onClick={() => setShowUpbringing(true)}>Choose upbringing</Button>
+						: <Button block={true} onClick={() => setPick('upbringing')}>Choose upbringing</Button>
 				}
 			</FlowBlock>
 		</>
@@ -158,7 +202,7 @@ export const BackgroundParts = (props: Props) => {
 												</div>
 												<Markdown text={incident.description} />
 											</div>
-											: <Button block={true} onClick={() => setShowIncitingIncidents(true)}>Choose an inciting incident</Button>
+											: <Button block={true} onClick={() => setPick('incident')}>Choose an inciting incident</Button>
 									}
 								</FlowBlock>
 							}
@@ -166,49 +210,7 @@ export const BackgroundParts = (props: Props) => {
 						: <PickPrompt label='Career' text={CAREER_TEXT} chooseLabel='Choose a career' groups={props.careerGroups} />
 				}
 			</EditPart>
-			<Drawer open={showEnvironment} onClose={() => setShowEnvironment(false)} closeIcon={null} size={500}>
-				<FeatureSelectModal
-					features={EnvironmentData.getEnvironments().map(f => ({ feature: f, value: 1 }))}
-					sourcebooks={sourcebooks}
-					onSelect={f => {
-						setShowEnvironment(false);
-						props.setEnvironment(f.id);
-					}}
-					onClose={() => setShowEnvironment(false)}
-				/>
-			</Drawer>
-			<Drawer open={showOrganization} onClose={() => setShowOrganization(false)} closeIcon={null} size={500}>
-				<FeatureSelectModal
-					features={OrganizationData.getOrganizations().map(f => ({ feature: f, value: 1 }))}
-					sourcebooks={sourcebooks}
-					onSelect={f => {
-						setShowOrganization(false);
-						props.setOrganization(f.id);
-					}}
-					onClose={() => setShowOrganization(false)}
-				/>
-			</Drawer>
-			<Drawer open={showUpbringing} onClose={() => setShowUpbringing(false)} closeIcon={null} size={500}>
-				<FeatureSelectModal
-					features={UpbringingData.getUpbringings().map(f => ({ feature: f, value: 1 }))}
-					sourcebooks={sourcebooks}
-					onSelect={f => {
-						setShowUpbringing(false);
-						props.setUpbringing(f.id);
-					}}
-					onClose={() => setShowUpbringing(false)}
-				/>
-			</Drawer>
-			<Drawer open={showIncitingIncidents} onClose={() => setShowIncitingIncidents(false)} closeIcon={null} size={500}>
-				<ElementSelectModal
-					elements={hero.career ? hero.career.incitingIncidents.options : []}
-					onSelect={e => {
-						setShowIncitingIncidents(false);
-						props.setIncitingIncident(Utils.copy(e));
-					}}
-					onClose={() => setShowIncitingIncidents(false)}
-				/>
-			</Drawer>
+			<PickDialog open={!!pick} title={pick ? PICK_TITLES[pick] : ''} groups={pick ? getPickGroups(pick) : []} onClose={() => setPick(null)} />
 		</>
 	);
 };

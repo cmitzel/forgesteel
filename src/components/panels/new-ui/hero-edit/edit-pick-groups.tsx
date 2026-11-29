@@ -1,19 +1,14 @@
 import { PickerGroup, PickerItem, summarise } from '@/components/panels/new-ui/hero-edit/element-picker';
 import { Ancestry } from '@/models/ancestry';
-import { AncestryPanel } from '@/components/panels/elements/ancestry-panel/ancestry-panel';
 import { Career } from '@/models/career';
-import { CareerPanel } from '@/components/panels/elements/career-panel/career-panel';
-import { ClassPanel } from '@/components/panels/elements/class-panel/class-panel';
 import { Complication } from '@/models/complication';
-import { ComplicationPanel } from '@/components/panels/elements/complication-panel/complication-panel';
 import { Culture } from '@/models/culture';
 import { CultureData } from '@/data/culture-data';
-import { CulturePanel } from '@/components/panels/elements/culture-panel/culture-panel';
 import { CultureType } from '@/enums/culture-type';
 import { Hero } from '@/models/hero';
 import { HeroClass } from '@/models/class';
-import { PanelMode } from '@/enums/panel-mode';
-import { ReactNode } from 'react';
+import { Markdown } from '@/components/controls/markdown/markdown';
+import { Placeholder } from '@/components/controls/new-ui/placeholder/placeholder';
 import { Sourcebook } from '@/models/sourcebook';
 import { SourcebookLogic } from '@/logic/sourcebook-logic';
 import { Utils } from '@/utils/utils';
@@ -29,8 +24,20 @@ export interface PickSetters {
 	setComplication: (complication: Complication) => void;
 }
 
-const toItem = <T extends { id: string, name: string, description: string }>(element: T, preview: (copy: T) => ReactNode, choose: (copy: T) => void): PickerItem => ({
+// The preview: the element's description, and a placeholder for the rest until the new element view
+// (its features as cards) is built
+const preview = (element: { name: string, description: string }) => (
+	<div className='nu-pick-preview'>
+		<h3 className='nu-pick-preview-name'>{element.name}</h3>
+		<Markdown text={element.description} />
+		<Placeholder inline={true} title='Full preview' comesWith='the new element view' meanwhile='none' />
+	</div>
+);
+
+const toItem = <T extends { id: string, name: string, description: string }>(element: T, kind: string, choose: (copy: T) => void): PickerItem => ({
 	id: element.id,
+	element: element,
+	kind: kind,
 	name: element.name,
 	summary: summarise(element.description),
 	preview: preview(element),
@@ -42,7 +49,7 @@ const toItem = <T extends { id: string, name: string, description: string }>(ele
  */
 export const getCultureGroups = (hero: Hero, sourcebooks: Sourcebook[], setCulture: (culture: Culture) => void): PickerGroup[] => {
 	const cultures = [ CultureData.bespoke, ...SourcebookLogic.getCultures(sourcebooks, true) ].map(Utils.copy);
-	const cultureItem = (c: Culture) => toItem(c, copy => <CulturePanel culture={copy} sourcebooks={sourcebooks} mode={PanelMode.Full} />, setCulture);
+	const cultureItem = (c: Culture) => toItem(c, 'Culture', setCulture);
 	return [
 		{ label: 'Your Ancestry', items: cultures.filter(c => c.id === (hero.ancestry?.culture?.id || '')).map(cultureItem) },
 		{ label: 'Ancestral Cultures', items: cultures.filter(c => c.type === CultureType.Ancestral).map(cultureItem) },
@@ -59,24 +66,24 @@ export const getPickGroups = (key: PickKey, hero: Hero, sourcebooks: Sourcebook[
 		case 'ancestry':
 			return [ {
 				items: SourcebookLogic.getAncestries(sourcebooks).map(Utils.copy)
-					.map(a => toItem(a, copy => <AncestryPanel ancestry={copy} sourcebooks={sourcebooks} mode={PanelMode.Full} />, setters.setAncestry))
+					.map(a => toItem(a, 'Ancestry', setters.setAncestry))
 			} ];
 		case 'culture':
 			return getCultureGroups(hero, sourcebooks, setters.setCulture);
 		case 'career':
 			return [ {
 				items: SourcebookLogic.getCareers(sourcebooks).map(Utils.copy)
-					.map(c => toItem(c, copy => <CareerPanel career={copy} sourcebooks={sourcebooks} mode={PanelMode.Full} />, setters.setCareer))
+					.map(c => toItem(c, 'Career', setters.setCareer))
 			} ];
 		case 'class':
 			return [ {
 				items: SourcebookLogic.getClasses(sourcebooks).map(Utils.copy)
-					.map(c => toItem(c, copy => <ClassPanel heroClass={copy} sourcebooks={sourcebooks} mode={PanelMode.Full} />, setters.setClass))
+					.map(c => toItem(c, 'Class', setters.setClass))
 			} ];
 		case 'complication':
 			return [ {
 				items: SourcebookLogic.getComplications(sourcebooks).map(Utils.copy)
-					.map(c => toItem(c, copy => <ComplicationPanel complication={copy} sourcebooks={sourcebooks} mode={PanelMode.Full} />, setters.setComplication))
+					.map(c => toItem(c, 'Complication', setters.setComplication))
 			} ];
 	}
 };

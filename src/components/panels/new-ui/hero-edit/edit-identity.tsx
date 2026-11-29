@@ -3,7 +3,7 @@ import { CameraOutlined, CheckOutlined, DeleteOutlined, EditOutlined, FolderOutl
 import { Collections } from '@/utils/collections';
 import { Hero } from '@/models/hero';
 import { HeroToken } from '@/components/panels/token/token';
-import { NameSuggestions } from '@/components/panels/name-suggestions/name-suggestions';
+import { NameSuggest } from '@/components/panels/new-ui/hero-edit/name-suggest';
 import { Utils } from '@/utils/utils';
 import { useHeroes } from '@/contexts/data-context';
 import { useState } from 'react';
@@ -99,7 +99,7 @@ export const EditableName = (props: EditNameProps) => {
 						}
 					}}
 				/>
-				<NameSuggestions onSelect={props.setName} />
+				<NameSuggest onSelect={props.setName} />
 			</div>
 			{
 				editing && props.hero.name ?

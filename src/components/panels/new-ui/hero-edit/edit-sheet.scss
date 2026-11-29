@@ -124,19 +124,6 @@ html[data-ui='new'] {
 		margin-left: auto;
 	}
 
-	.nu-hero-rail .nu-edit-rail-label {
-		flex: 1 1 auto;
-		min-width: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-
-	.nu-hero-rail .nu-edit-rail-part {
-		padding-left: 26px;
-		font-size: 12px;
-		letter-spacing: 0.04em;
-	}
-
 	// Think: the questions and the notes, as the hero sheet's reading column
 	.nu-think-intro {
 		margin: 0;
@@ -198,6 +185,28 @@ html[data-ui='new'] {
 		display: flex;
 		flex-direction: column;
 		gap: var(--nu-space-2);
+	}
+
+	.nu-class-xp {
+		align-self: center;
+		color: var(--nu-ink-muted);
+	}
+
+	// A chosen subclass: its name and first sentence
+	.nu-class-subclass {
+		flex: 1 1 0;
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+
+	.nu-class-subclass-text {
+		color: var(--nu-ink-muted);
+		font-size: 14px;
+	}
+
+	.nu-subclass-sheet {
+		padding: var(--nu-space-3) var(--nu-space-4) var(--nu-space-4);
 	}
 
 	// Skills and languages: the classic section flows in the part instead of filling and scrolling its own box

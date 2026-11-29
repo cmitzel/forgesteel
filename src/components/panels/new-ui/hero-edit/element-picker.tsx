@@ -2,7 +2,7 @@ import { KeyboardEvent, ReactNode, useRef, useState } from 'react';
 import { LeftOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import { Button } from 'antd';
 import { Collections } from '@/utils/collections';
-import { Modal } from '@/components/modals/modal/modal';
+import { Element } from '@/models/element';
 import { Sheet } from '@/components/controls/new-ui/sheet/sheet';
 import { useLayout } from '@/hooks/use-layout';
 
@@ -24,23 +24,14 @@ export const summarise = (text: string): string => {
 	return sentence.length > SUMMARY_LENGTH ? `${sentence.slice(0, SUMMARY_LENGTH - 1).trimEnd()}…` : sentence;
 };
 
-// The classic editor's search: any word of the search matching the name or the description
-export const matchesSearch = (name: string, description: string, searchTerm: string): boolean => {
-	if (!searchTerm) {
-		return true;
-	}
-	const lowerName = name.toLowerCase();
-	const lowerDescription = description.toLowerCase();
-	return searchTerm
-		.toLowerCase()
-		.split(' ')
-		.some(token => lowerName.includes(token) || lowerDescription.includes(token));
-};
-
 export interface PickerItem {
 	id: string;
 	name: string;
 	summary: string;
+	// What's being picked: searched by its name and description, and logged when chosen
+	element: Element;
+	// Its kind for the log, e.g. "Ancestry"
+	kind: string;
 	preview: ReactNode;
 	onChoose: () => void;
 }
@@ -166,27 +157,22 @@ export const ElementPicker = (props: Props) => {
 		return (
 			<div className='nu-element-picker nu-element-picker--compact'>
 				{list}
-				<Sheet open={!!sheetItem} onClose={() => setSheetItem(null)}>
+				<Sheet open={!!sheetItem} onClose={() => setSheetItem(null)} title={sheetItem?.name}>
 					{
 						sheetItem ?
-							<Modal
-								content={
-									<div className='nu-picker-sheet'>
-										{sheetItem.preview}
-										<Button
-											type='primary'
-											block={true}
-											onClick={() => {
-												setSheetItem(null);
-												sheetItem.onChoose();
-											}}
-										>
-											{chooseLabel} {sheetItem.name}
-										</Button>
-									</div>
-								}
-								onClose={() => setSheetItem(null)}
-							/>
+							<div className='nu-picker-sheet'>
+								{sheetItem.preview}
+								<Button
+									type='primary'
+									block={true}
+									onClick={() => {
+										setSheetItem(null);
+										sheetItem.onChoose();
+									}}
+								>
+									{chooseLabel} {sheetItem.name}
+								</Button>
+							</div>
 							: null
 					}
 				</Sheet>
