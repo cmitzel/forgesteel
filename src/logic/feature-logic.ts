@@ -1151,6 +1151,38 @@ export class FeatureLogic {
 
 	///////////////////////////////////////////////////////////////////////////
 
+	/**
+	 * For a choice that hasn't been made: what to choose, in a sentence ("Choose 2 of these options.",
+	 * "Choose a 3pt ability.", "Choose a perk from Lore or Crafting."). Null for features that need none, or whose
+	 * own text already says it (skill and language choices).
+	 */
+	static getChoiceInstruction = (feature: Feature): string | null => {
+		switch (feature.type) {
+			case FeatureType.Choice: {
+				const count = feature.data.count;
+				if (count === 'ancestry') {
+					return 'Spend your ancestry points on these options.';
+				}
+				if (feature.data.options.some(o => o.value > 1)) {
+					return `You have ${count} ${count === 1 ? 'point' : 'points'} to spend on these options.`;
+				}
+				return count === 1 ? 'Choose one of these options.' : `Choose ${count} of these options.`;
+			}
+			case FeatureType.ClassAbility: {
+				const count = feature.data.count;
+				const cost = (feature.data.cost === 'signature') || (feature.data.cost === 0) ? 'signature' : `${feature.data.cost}pt`;
+				return count > 1 ? `Choose ${count} ${cost} abilities.` : `Choose a ${cost} ability.`;
+			}
+			case FeatureType.Perk: {
+				const count = feature.data.count;
+				const lists = feature.data.lists.length > 0 ? ` from ${feature.data.lists.join(' or ')}` : '';
+				return count > 1 ? `Choose ${count} perks${lists}.` : `Choose a perk${lists}.`;
+			}
+			default:
+				return null;
+		}
+	};
+
 	static isChoice = (feature: Feature) => {
 		switch (feature.type) {
 			case FeatureType.AncestryChoice:

@@ -1,11 +1,10 @@
 import { Hero, HeroOverview } from '@/models/hero';
+import { TokenInfo, TokenLogic } from '@/logic/token-logic';
 import { CSSProperties } from 'react';
-import { Format } from '@/utils/format';
 import { HeroLogic } from '@/logic/hero-logic';
 import { Monster } from '@/models/monster';
 import { MonsterGroup } from '@/models/monster-group';
 import { MonsterLogic } from '@/logic/monster-logic';
-import { MonsterRoleType } from '@/enums/monster-role-type';
 import { Pregen } from '@/models/pregen';
 import { Terrain } from '@/models/terrain';
 import { TerrainLogic } from '@/logic/terrain-logic';
@@ -13,28 +12,19 @@ import { TerrainLogic } from '@/logic/terrain-logic';
 import './token.scss';
 
 interface Props {
-	name: string;
-	picture?: string;
-	role: MonsterRoleType;
-	type?: string;
-	isDefeated?: boolean;
+	token: TokenInfo;
 	size?: number;
 	onClick?: () => void;
 }
 
 export const Token = (props: Props) => {
 	const size = props.size ?? 22;
-
-	let className = `token ${props.role.toLowerCase()}`;
+	let className = `token ${props.token.role.toLowerCase()}`;
 	if (props.onClick) {
 		className += ' clickable';
 	}
-
-	let innerClassName = 'inner-token';
-	if (props.type) {
-		innerClassName += ` ${props.type}`;
-	}
-	if (props.isDefeated) {
+	let innerClassName = `inner-token ${props.token.kind}`;
+	if (props.token.defeated) {
 		innerClassName += ' defeated';
 	}
 
@@ -42,7 +32,7 @@ export const Token = (props: Props) => {
 		<div
 			className={className}
 			style={{ width: `${size}px`, height: `${size}px`, padding: `${size * 0.08}px` }}
-			title={props.name}
+			title={props.token.name}
 			onClick={props.onClick}
 		>
 			<div
@@ -50,10 +40,10 @@ export const Token = (props: Props) => {
 				style={{ fontSize: `${size * 0.3}px`, letterSpacing: `-${size * 0.01}px` }}
 			>
 				{
-					props.picture ?
-						<img className='portrait' src={props.picture} title={props.name} />
+					props.token.picture ?
+						<img className='portrait' src={props.token.picture} title={props.token.name} />
 						:
-						Format.getMonogram(props.name)
+						props.token.monogram
 				}
 			</div>
 		</div>
@@ -68,15 +58,7 @@ interface HeroTokenProps {
 
 export const HeroToken = (props: HeroTokenProps) => {
 	return (
-		<Token
-			name={props.hero.name || 'Hero'}
-			picture={props.hero.picture || undefined}
-			role={MonsterRoleType.NoRole}
-			type='hero'
-			isDefeated={props.hero.state.defeated}
-			size={props.size}
-			onClick={props.onClick}
-		/>
+		<Token token={TokenLogic.fromHero(props.hero)} size={props.size} onClick={props.onClick} />
 	);
 };
 
@@ -88,13 +70,7 @@ interface PregenTokenProps {
 
 export const PregenToken = (props: PregenTokenProps) => {
 	return (
-		<Token
-			name={props.pregen.name || 'Pregen'}
-			role={MonsterRoleType.NoRole}
-			type='hero'
-			size={props.size}
-			onClick={props.onClick}
-		/>
+		<Token token={TokenLogic.fromPregen(props.pregen)} size={props.size} onClick={props.onClick} />
 	);
 };
 
@@ -106,14 +82,7 @@ interface HeroOverviewTokenProps {
 
 export const HeroOverviewToken = (props: HeroOverviewTokenProps) => {
 	return (
-		<Token
-			name={props.hero.name || 'Hero'}
-			picture={props.hero.picture || undefined}
-			role={MonsterRoleType.NoRole}
-			type='hero'
-			size={props.size}
-			onClick={props.onClick}
-		/>
+		<Token token={TokenLogic.fromHeroOverview(props.hero)} size={props.size} onClick={props.onClick} />
 	);
 };
 
@@ -160,15 +129,7 @@ interface MonsterTokenProps {
 
 export const MonsterToken = (props: MonsterTokenProps) => {
 	return (
-		<Token
-			name={MonsterLogic.getMonsterName(props.monster, props.monsterGroup)}
-			picture={props.monster.picture || props.monsterGroup?.picture || undefined}
-			role={props.monster.role.type}
-			type='monster'
-			isDefeated={props.monster.state.defeated}
-			size={props.size}
-			onClick={props.onClick}
-		/>
+		<Token token={TokenLogic.fromMonster(props.monster, props.monsterGroup)} size={props.size} onClick={props.onClick} />
 	);
 };
 

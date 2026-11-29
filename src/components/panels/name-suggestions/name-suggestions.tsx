@@ -1,6 +1,5 @@
 import { Button, Divider, Flex, Popover } from 'antd';
 import { SyncOutlined, ThunderboltOutlined } from '@ant-design/icons';
-import { Collections } from '@/utils/collections';
 import { NameGenerator } from '@/utils/name-generator';
 import { useState } from 'react';
 
@@ -21,13 +20,7 @@ export const NameSuggestions = (props: Props) => {
 	};
 
 	const refreshSuggestions = () => {
-		const list = [];
-
-		while (list.length < 5) {
-			list.push(NameGenerator.generateName());
-		}
-
-		setSuggestions(Collections.sort(list, x => x));
+		setSuggestions(NameGenerator.generateNames(5));
 	};
 
 	const selectSuggestion = (value: string) => {

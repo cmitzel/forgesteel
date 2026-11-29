@@ -22,6 +22,15 @@ export class NameGenerator {
 		return names.join(' ');
 	};
 
+	// A handful of names to choose from, sorted, for name suggestion buttons
+	static generateNames = (count: number, rng: () => number = Math.random) => {
+		const names: string[] = [];
+		while (names.length < count) {
+			names.push(NameGenerator.generateName(rng));
+		}
+		return Collections.sort(names, x => x);
+	};
+
 	static generateWord = (rng: () => number) => {
 		const starts = [
 			'ac',

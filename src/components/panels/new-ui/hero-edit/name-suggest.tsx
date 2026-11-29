@@ -1,12 +1,11 @@
 import { Button, Dropdown } from 'antd';
-import { Collections } from '@/utils/collections';
 import { NameGenerator } from '@/utils/name-generator';
 import { ThunderboltOutlined } from '@ant-design/icons';
 import { useState } from 'react';
 
 const COUNT = 5;
 
-const generate = () => Collections.sort(Array.from({ length: COUNT }, () => NameGenerator.generateName()), x => x);
+const generate = () => NameGenerator.generateNames(COUNT);
 
 /**
  * A button beside a name field that offers a few generated names; "More names" draws a fresh set.
