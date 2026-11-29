@@ -1,6 +1,7 @@
 import { Alert, Button, Divider, Segmented } from 'antd';
 import { AppFooter, FooterParams } from '@/components/panels/app-footer/app-footer';
 import { ArrowUpOutlined, CloseOutlined, CopyOutlined, DeleteOutlined, EditOutlined, UploadOutlined } from '@ant-design/icons';
+import { ElementSheet, ElementViewTarget } from '@/components/panels/new-ui/elements/element-view/element-view';
 import { PlaceholderInfo, PlaceholderSheet } from '@/components/controls/new-ui/placeholder/placeholder';
 import { ReactNode, useMemo, useState } from 'react';
 import { useHeroes, useOptions } from '@/contexts/data-context';
@@ -26,16 +27,17 @@ import { HeroModalType } from '@/enums/hero-modal-type';
 import { HeroPanel } from '@/components/panels/hero/hero-panel';
 import { HeroSheet } from '@/components/panels/new-ui/hero-sheet/hero-sheet';
 import { HeroSheetPage } from '@/components/pages/heroes/hero-sheet/hero-sheet-page';
-import { HeroToken } from '@/components/panels/token/token';
 import { Kit } from '@/models/kit';
 import { Monster } from '@/models/monster';
 import { NamePanel } from '@/components/panels/hero/name/name-panel';
 import { PageToolbar } from '@/components/panels/new-ui/page-toolbar/page-toolbar';
+import { Portrait } from '@/components/controls/new-ui/portrait/portrait';
 import { RulesPage } from '@/enums/rules-page';
 import { Sourcebook } from '@/models/sourcebook';
 import { StandardAbilitiesPage } from '@/components/pages/heroes/hero-sheet/standard-abilities-page';
 import { SummoningInfo } from '@/models/summon';
 import { Title } from '@/models/title';
+import { TokenLogic } from '@/logic/token-logic';
 import { ToolbarAction } from '@/components/panels/new-ui/nav-types';
 import { ViewSelector } from '@/components/panels/view-selector/view-selector';
 import { useIsSmall } from '@/hooks/use-is-small';
@@ -94,6 +96,7 @@ export const HeroViewPage = (props: Props) => {
 	const [ findOpen, setFindOpen ] = useState<boolean>(false);
 	// New UI sheet: what a not-yet-built part would have opened (never the classic dialog)
 	const [ placeholder, setPlaceholder ] = useState<PlaceholderInfo | null>(null);
+	const [ elementTarget, setElementTarget ] = useState<ElementViewTarget | null>(null);
 	// New UI: a PDF asked for outside the classic view draws the classic sheet off-screen until it's saved
 	const [ pdfExport, setPdfExport ] = useState<'standard' | 'high' | null>(null);
 	const layout = useLayout();
@@ -190,16 +193,14 @@ export const HeroViewPage = (props: Props) => {
 				pending(type);
 		}
 	};
-	const showElement = <T extends { name: string }>(kind: string, show: (element: T) => void) => (element: T) => {
-		if (useSheet) {
-			pending(`${kind}: ${element.name}`, 'the new element view');
-		} else {
-			show(element);
-		}
-	};
-	const showAncestry = showElement('Ancestry', props.showAncestry);
-	const showClass = showElement('Class', props.showClass);
-	const showCareer = showElement('Career', props.showCareer);
+	// New UI sheet: an element opens in the element view; elsewhere, the classic dialog
+	const showAncestry = (ancestry: Ancestry) => (useSheet ? setElementTarget({ kind: 'ancestry', element: ancestry }) : props.showAncestry(ancestry));
+	const showCulture = (culture: Culture) => (useSheet ? setElementTarget({ kind: 'culture', element: culture }) : props.showCulture(culture));
+	const showCareer = (career: Career) => (useSheet ? setElementTarget({ kind: 'career', element: career }) : props.showCareer(career));
+	const showClass = (heroClass: HeroClass) => (useSheet ? setElementTarget({ kind: 'class', element: heroClass }) : props.showClass(heroClass));
+	const showComplication = (complication: Complication) => (useSheet ? setElementTarget({ kind: 'complication', element: complication }) : props.showComplication(complication));
+	const showKit = (kit: Kit) => (useSheet ? setElementTarget({ kind: 'kit', element: kit }) : props.showKit(kit));
+	const showTitle = (title: Title) => (useSheet ? setElementTarget({ kind: 'title', element: title }) : props.showTitle(title));
 
 	// Level Up lives in the resources modal, which the stats panel's arrow also opens
 	const levelUp: ToolbarAction | undefined = HeroLogic.canLevelUp(hero, options) ?
@@ -250,12 +251,12 @@ export const HeroViewPage = (props: Props) => {
 			onShowState={showState}
 			onShowReference={() => pending('Rules reference')}
 			onSelectAncestry={showAncestry}
-			onSelectCulture={showElement('Culture', props.showCulture)}
+			onSelectCulture={showCulture}
 			onSelectCareer={showCareer}
 			onSelectClass={showClass}
-			onSelectComplication={showElement('Complication', props.showComplication)}
-			onSelectKit={showElement('Kit', props.showKit)}
-			onSelectTitle={showElement('Title', props.showTitle)}
+			onSelectComplication={showComplication}
+			onSelectKit={showKit}
+			onSelectTitle={showTitle}
 			onSelectMonster={(_h, monster) => pending(monster.name, 'the Library\'s monster cards')}
 			onSelectFollower={(_h, follower) => pending(follower.name, 'the Library\'s monster cards')}
 			onSelectFixture={fixture => pending(fixture.name, 'the Library\'s monster cards')}
@@ -337,7 +338,7 @@ export const HeroViewPage = (props: Props) => {
 						[ editAction, viewMenuAction, ...otherActions ]
 						: otherActions
 				}
-				leading={<HeroToken hero={hero} size={isSmall ? 48 : 64} />}
+				leading={<Portrait token={TokenLogic.fromHero(hero)} size={isSmall ? 48 : 64} />}
 				details={<HeroIdentityLine hero={hero} onSelectAncestry={showAncestry} onSelectClass={showClass} onSelectCareer={showCareer} />}
 			/>
 			:
@@ -419,6 +420,7 @@ export const HeroViewPage = (props: Props) => {
 					params={props.params}
 				/>
 				<PlaceholderSheet info={placeholder} onClose={() => setPlaceholder(null)} />
+				<ElementSheet target={elementTarget} hero={sheetHero.hero ?? hero} sourcebooks={props.sourcebooks} onClose={() => setElementTarget(null)} />
 			</div>
 		</ErrorBoundary>
 	);

@@ -1,10 +1,10 @@
 import { Button, Flex } from 'antd';
 import { CloseOutlined, InfoCircleOutlined } from '@ant-design/icons';
+import { ElementSheet, ElementView } from '@/components/panels/new-ui/elements/element-view/element-view';
 import { PickerGroup, PickerItem, summarise } from '@/components/panels/new-ui/hero-edit/element-picker';
 import { Characteristic } from '@/enums/characteristic';
 import { EditPart } from '@/components/panels/new-ui/hero-edit/edit-part';
 import { EditStatus } from '@/components/panels/new-ui/hero-edit/edit-marks';
-import { FeatureCard } from '@/components/panels/new-ui/elements/feature-card/feature-card';
 import { FeatureData } from '@/models/feature';
 import { FeatureList } from '@/components/panels/new-ui/hero-edit/element-flow';
 import { FeatureLogic } from '@/logic/feature-logic';
@@ -15,7 +15,6 @@ import { HeroLogic } from '@/logic/hero-logic';
 import { Markdown } from '@/components/controls/markdown/markdown';
 import { PickDialog } from '@/components/panels/new-ui/hero-edit/pick-prompt';
 import { Placeholder } from '@/components/controls/new-ui/placeholder/placeholder';
-import { Sheet } from '@/components/controls/new-ui/sheet/sheet';
 import { Sourcebook } from '@/models/sourcebook';
 import { SourcebookLogic } from '@/logic/sourcebook-logic';
 import { Stepper } from '@/components/controls/new-ui/stepper/stepper';
@@ -23,24 +22,6 @@ import { SubClass } from '@/models/subclass';
 import { TutorialMode } from '@/enums/tutorial-mode';
 import { useOptions } from '@/contexts/data-context';
 import { useState } from 'react';
-
-// A subclass's description and its features, level by level, as cards
-const SubclassPreview = (props: { subclass: SubClass, hero: Hero, sourcebooks: Sourcebook[] }) => (
-	<div className='nu-pick-preview'>
-		<h3 className='nu-pick-preview-name'>{props.subclass.name}</h3>
-		<Markdown text={props.subclass.description} />
-		{
-			props.subclass.featuresByLevel
-				.filter(lvl => lvl.features.length > 0)
-				.map(lvl => (
-					<div key={lvl.level} className='nu-pick-preview-level'>
-						<div className='nu-flow-eyebrow'>Level {lvl.level}</div>
-						{lvl.features.map(f => <FeatureCard key={f.id} feature={f} hero={props.hero} sourcebooks={props.sourcebooks} />)}
-					</div>
-				))
-		}
-	</div>
-);
 
 interface Props {
 	hero: Hero;
@@ -84,7 +65,7 @@ export const ClassParts = (props: Props) => {
 			kind: 'Subclass',
 			name: sc.name,
 			summary: summarise(sc.description),
-			preview: <SubclassPreview subclass={sc} hero={hero} sourcebooks={sourcebooks} />,
+			preview: <ElementView target={{ kind: 'subclass', element: sc, subclassName: heroClass.subclassName }} hero={hero} sourcebooks={sourcebooks} showName={true} />,
 			onChoose: () => props.addSubclass(sc)
 		});
 		const options = SourcebookLogic.getSubclassOptions(heroClass, sourcebooks);
@@ -197,15 +178,12 @@ export const ClassParts = (props: Props) => {
 				groups={getSubclassGroups()}
 				onClose={() => setSubclassSelectorOpen(false)}
 			/>
-			<Sheet open={!!selectedSubClass} onClose={() => setSelectedSubClass(null)} title={selectedSubClass?.name}>
-				{
-					selectedSubClass ?
-						<div className='nu-subclass-sheet'>
-							<SubclassPreview subclass={selectedSubClass} hero={hero} sourcebooks={sourcebooks} />
-						</div>
-						: null
-				}
-			</Sheet>
+			<ElementSheet
+				target={selectedSubClass ? { kind: 'subclass', element: selectedSubClass, subclassName: heroClass.subclassName } : null}
+				hero={hero}
+				sourcebooks={sourcebooks}
+				onClose={() => setSelectedSubClass(null)}
+			/>
 		</>
 	);
 };

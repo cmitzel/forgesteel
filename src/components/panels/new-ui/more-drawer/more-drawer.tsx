@@ -11,7 +11,7 @@ interface Props {
 	statusLabel?: string;
 }
 
-// Temporary: the Phase 5 Sheet replaces this bottom drawer
+// Temporary: still an Ant drawer; should become a Sheet (PLAN.md → To do)
 export const MoreDrawer = (props: Props) => {
 	return (
 		<Drawer

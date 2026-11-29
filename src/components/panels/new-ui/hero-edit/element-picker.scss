@@ -1,4 +1,4 @@
-// The list + preview picker for elements not yet picked. Reference: docs/new-ui/PLAN.md → Phase 6b.
+// The list + preview picker for elements not yet picked. Reference: docs/new-ui/PLAN.md → Hero editor.
 html[data-ui='new'] {
 	.nu-element-picker--wide {
 		display: flex;
@@ -102,28 +102,6 @@ html[data-ui='new'] {
 
 	.nu-picker-preview > button {
 		align-self: flex-start;
-	}
-
-	// A preview built from the element itself (edit-pick-groups.tsx, edit-background.tsx)
-	.nu-pick-preview {
-		display: flex;
-		flex-direction: column;
-		gap: var(--nu-space-3);
-	}
-
-	.nu-pick-preview-name {
-		margin: 0;
-		font-family: var(--nu-font-chapter);
-		font-size: 20px;
-		font-weight: 700;
-		letter-spacing: 0.04em;
-		text-transform: uppercase;
-	}
-
-	.nu-pick-preview-level {
-		display: flex;
-		flex-direction: column;
-		gap: var(--nu-space-2);
 	}
 
 	.nu-picker-sheet {

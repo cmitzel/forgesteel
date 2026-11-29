@@ -9,3 +9,40 @@ html[data-ui='new'] .nu-condition-icon {
 	mask-repeat: no-repeat;
 	mask-size: contain;
 }
+
+// The same icons by class, for icons inside rendered rules text (glyph-text.ts), which can't use inline styles
+html[data-ui='new'] .nu-condition-icon--bleeding {
+	mask-image: url('../../../../assets/icons/conditions/bleeding.svg');
+}
+
+html[data-ui='new'] .nu-condition-icon--dazed {
+	mask-image: url('../../../../assets/icons/conditions/dazed.svg');
+}
+
+html[data-ui='new'] .nu-condition-icon--frightened {
+	mask-image: url('../../../../assets/icons/conditions/frightened.svg');
+}
+
+html[data-ui='new'] .nu-condition-icon--grabbed {
+	mask-image: url('../../../../assets/icons/conditions/grabbed.svg');
+}
+
+html[data-ui='new'] .nu-condition-icon--prone {
+	mask-image: url('../../../../assets/icons/conditions/prone.svg');
+}
+
+html[data-ui='new'] .nu-condition-icon--restrained {
+	mask-image: url('../../../../assets/icons/conditions/restrained.svg');
+}
+
+html[data-ui='new'] .nu-condition-icon--slowed {
+	mask-image: url('../../../../assets/icons/conditions/slowed.svg');
+}
+
+html[data-ui='new'] .nu-condition-icon--taunted {
+	mask-image: url('../../../../assets/icons/conditions/taunted.svg');
+}
+
+html[data-ui='new'] .nu-condition-icon--weakened {
+	mask-image: url('../../../../assets/icons/conditions/weakened.svg');
+}

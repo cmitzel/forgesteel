@@ -1,4 +1,4 @@
-// The hero editor as one scrolling sheet. Reference: docs/new-ui/PLAN.md → Phase 6b (Revision 2); the sheet's shared parts are the hero sheet's.
+// The hero editor as one scrolling sheet. Reference: docs/new-ui/PLAN.md → Hero editor; the sheet's shared parts are the hero sheet's.
 html[data-ui='new'] {
 	// The sheet scrolls inside the page, with the header and toolbar above it
 	.nu-edit-scroll {
@@ -203,10 +203,6 @@ html[data-ui='new'] {
 	.nu-class-subclass-text {
 		color: var(--nu-ink-muted);
 		font-size: 14px;
-	}
-
-	.nu-subclass-sheet {
-		padding: var(--nu-space-3) var(--nu-space-4) var(--nu-space-4);
 	}
 
 	// Skills and languages: the classic section flows in the part instead of filling and scrolling its own box

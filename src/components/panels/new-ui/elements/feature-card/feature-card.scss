@@ -52,6 +52,20 @@ html[data-ui='new'] {
 	}
 
 	// A labelled value under the text (potency resistance, surge gains)
+	.nu-feature-part-cost {
+		margin-left: var(--nu-space-2);
+		color: var(--nu-gold-text);
+		font-size: 12px;
+		letter-spacing: 0.08em;
+	}
+
+	// What a choice not yet made asks for
+	.nu-feature-instruction {
+		margin-top: var(--nu-space-2);
+		color: var(--nu-ink-muted);
+		font-style: italic;
+	}
+
 	.nu-feature-stat {
 		display: flex;
 		flex-wrap: wrap;

@@ -1,0 +1,78 @@
+// The element view (element-view.tsx): any element's description, facts and features as cards.
+html[data-ui='new'] {
+	.nu-element-view {
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-3);
+	}
+
+	.nu-element-view-name {
+		margin: 0;
+		padding: 0;
+		border: 0;
+		font-family: var(--nu-font-chapter);
+		font-size: 20px;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+
+	.nu-element-view-description p:first-child {
+		margin-top: 0;
+	}
+
+	// Key facts: a label over its value, two or three to a row
+	.nu-element-facts {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+		gap: var(--nu-space-2) var(--nu-space-3);
+		margin: 0;
+		padding: var(--nu-space-3) 0;
+		border-top: 1px solid var(--nu-hairline);
+		border-bottom: 1px solid var(--nu-hairline);
+
+		dd {
+			margin: 0;
+		}
+	}
+
+	.nu-element-fact {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+
+		dt {
+			color: var(--nu-ink-muted);
+			font-family: var(--nu-font-chapter);
+			font-size: 11px;
+			font-weight: 700;
+			letter-spacing: 0.14em;
+			text-transform: uppercase;
+		}
+	}
+
+	.nu-element-group {
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-2);
+	}
+
+	.nu-element-group-label {
+		margin-top: var(--nu-space-2);
+		color: var(--nu-gold-text);
+		font-family: var(--nu-font-chapter);
+		font-size: 12px;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+	}
+
+	.nu-element-group-note {
+		color: var(--nu-ink-muted);
+		font-style: italic;
+	}
+
+	.nu-element-sheet {
+		padding: var(--nu-space-3) var(--nu-space-4) var(--nu-space-4);
+	}
+}

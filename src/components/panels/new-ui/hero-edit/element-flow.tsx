@@ -93,7 +93,7 @@ interface ElementFlowProps {
 /**
  * A picked element's reading column: its description, any extra blocks, then each of its features once, in order.
  * The heading (name, Change) is the section's or part's, so it is not repeated here.
- * Reference: docs/new-ui/PLAN.md → Phase 6b (Revision 2).
+ * Reference: docs/new-ui/PLAN.md → Hero editor.
  */
 export const ElementFlow = (props: ElementFlowProps) => {
 	return (

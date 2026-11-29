@@ -8,6 +8,7 @@ import { Culture } from '@/models/culture';
 import { EditPart } from '@/components/panels/new-ui/hero-edit/edit-part';
 import { EditStatus } from '@/components/panels/new-ui/hero-edit/edit-marks';
 import { Element } from '@/models/element';
+import { ElementView } from '@/components/panels/new-ui/elements/element-view/element-view';
 import { FeatureCard } from '@/components/panels/new-ui/elements/feature-card/feature-card';
 import { FeatureLogic } from '@/logic/feature-logic';
 import { Hero } from '@/models/hero';
@@ -97,12 +98,7 @@ export const BackgroundParts = (props: Props) => {
 						kind: 'Inciting Incident',
 						name: e.name,
 						summary: summarise(e.description),
-						preview: (
-							<div className='nu-pick-preview'>
-								<h3 className='nu-pick-preview-name'>{e.name}</h3>
-								<Markdown text={e.description} />
-							</div>
-						),
+						preview: <ElementView target={{ kind: 'other', element: e, label: 'Inciting incident' }} hero={hero} sourcebooks={sourcebooks} showName={true} />,
 						onChoose: () => props.setIncitingIncident(Utils.copy(e))
 					}))
 				} ];

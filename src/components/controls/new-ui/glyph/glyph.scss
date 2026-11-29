@@ -16,3 +16,22 @@ html[data-ui='new'] {
 		vertical-align: -3px;
 	}
 }
+
+// A potency inside rules text (glyph-text.ts): the characteristic's block, then "< N", kept together
+html[data-ui='new'] .nu-potency {
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+// A condition inside rules text (glyph-text.ts): a small chip with its icon, then its name in bold, kept together.
+// The same wash as the card's condition warnings, so the two read as one family
+html[data-ui='new'] .nu-condition {
+	padding: 0.05em 0.35em;
+	border-radius: var(--nu-radius-sm);
+	background: var(--nu-selected-wash);
+	white-space: nowrap;
+
+	.nu-condition-icon {
+		margin-right: 0.2em;
+	}
+}

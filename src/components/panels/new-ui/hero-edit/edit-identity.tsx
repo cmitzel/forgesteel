@@ -2,8 +2,9 @@ import { AutoComplete, Button, Popover, Upload } from 'antd';
 import { CameraOutlined, CheckOutlined, DeleteOutlined, EditOutlined, FolderOutlined } from '@ant-design/icons';
 import { Collections } from '@/utils/collections';
 import { Hero } from '@/models/hero';
-import { HeroToken } from '@/components/panels/token/token';
 import { NameSuggest } from '@/components/panels/new-ui/hero-edit/name-suggest';
+import { Portrait } from '@/components/controls/new-ui/portrait/portrait';
+import { TokenLogic } from '@/logic/token-logic';
 import { Utils } from '@/utils/utils';
 import { useHeroes } from '@/contexts/data-context';
 import { useState } from 'react';
@@ -41,7 +42,7 @@ export const EditPortrait = (props: { hero: Hero, size: number, setPicture: (val
 				}
 			>
 				<button type='button' className='nu-edit-portrait' aria-label='Portrait options' title='Portrait'>
-					<HeroToken hero={props.hero} size={props.size} />
+					<Portrait token={TokenLogic.fromHero(props.hero)} size={props.size} />
 					<span className='nu-edit-portrait-badge' aria-hidden='true'><CameraOutlined /></span>
 				</button>
 			</Popover>
@@ -51,7 +52,7 @@ export const EditPortrait = (props: { hero: Hero, size: number, setPicture: (val
 	return (
 		<Upload accept='.png,.webp,.gif,.jpg,.jpeg,.svg' showUploadList={false} beforeUpload={file => readPicture(file, props.setPicture)}>
 			<button type='button' className='nu-edit-portrait' aria-label='Choose a portrait' title='Choose a portrait'>
-				<HeroToken hero={props.hero} size={props.size} />
+				<Portrait token={TokenLogic.fromHero(props.hero)} size={props.size} />
 				<span className='nu-edit-portrait-badge' aria-hidden='true'><CameraOutlined /></span>
 			</button>
 		</Upload>

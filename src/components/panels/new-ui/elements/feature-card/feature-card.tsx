@@ -1,7 +1,8 @@
-import { Feature, FeatureMultiple, FeaturePackage, FeaturePotencyResistance, FeatureSurgeGain } from '@/models/feature';
+import { Feature, FeatureChoice, FeatureClassAbility, FeaturePackage, FeaturePerk, FeaturePotencyResistance, FeatureSurgeGain } from '@/models/feature';
 import { Ability } from '@/models/ability';
 import { AbilityLogic } from '@/logic/ability-logic';
 import { Card } from '@/components/controls/new-ui/sheet-card/sheet-card';
+import { FeatureLogic } from '@/logic/feature-logic';
 import { FeatureType } from '@/enums/feature-type';
 import { FormatLogic } from '@/logic/format-logic';
 import { Hero } from '@/models/hero';
@@ -12,7 +13,10 @@ import { Perk } from '@/models/perk';
 import { Placeholder } from '@/components/controls/new-ui/placeholder/placeholder';
 import { ResourceGainFrequency } from '@/enums/resource-gain-frequency';
 import { Sourcebook } from '@/models/sourcebook';
+import { withRulesGlyphs } from '@/components/controls/new-ui/glyph/glyph-text';
 
+import '@/components/controls/new-ui/condition-icon/condition-icon.scss';
+import '@/components/controls/new-ui/glyph/glyph.scss';
 import './feature-card.scss';
 
 interface Props {
@@ -38,16 +42,18 @@ const Text = (props: { feature: Feature, hero: Hero }) => {
 	const text = customization?.description || props.feature.description;
 	return (
 		<>
-			{text ? <Markdown className='nu-feature-text' text={AbilityLogic.getTextEffect(text, props.hero)} /> : null}
+			{text ? <Markdown className='nu-feature-text' text={withRulesGlyphs(AbilityLogic.getTextEffect(text, props.hero))} /> : null}
 			{customization?.notes ? <Markdown className='nu-feature-text' text={`**Notes:** ${customization.notes}`} /> : null}
 		</>
 	);
 };
 
-const MultipleBody = (props: { feature: FeatureMultiple, hero: Hero, sourcebooks?: Sourcebook[], onSelectAbility?: (ability: Ability) => void }) => (
+// Features inside a feature (a Multiple's parts, a choice's options or picks): each under its own bold name, split by
+// hairlines; an ability among them is its card. A cost, when given, follows the name ("2 pts")
+const Parts = (props: { features: Feature[], costs?: number[], hero: Hero, sourcebooks?: Sourcebook[], onSelectAbility?: (ability: Ability) => void }) => (
 	<div className='nu-feature-parts'>
 		{
-			props.feature.data.features.map(f => {
+			props.features.map((f, n) => {
 				if (f.type === FeatureType.Ability) {
 					return (
 						<HeroAbilityCard
@@ -59,9 +65,13 @@ const MultipleBody = (props: { feature: FeatureMultiple, hero: Hero, sourcebooks
 						/>
 					);
 				}
+				const cost = props.costs ? props.costs[n] : undefined;
 				return (
 					<div key={f.id} className='nu-feature-part'>
-						<div className='nu-feature-part-name'>{getName(f, props.hero)}</div>
+						<div className='nu-feature-part-name'>
+							{getName(f, props.hero)}
+							{cost !== undefined ? <span className='nu-feature-part-cost'>{cost} {cost === 1 ? 'pt' : 'pts'}</span> : null}
+						</div>
 						<Text feature={f} hero={props.hero} />
 						<Body feature={f} hero={props.hero} sourcebooks={props.sourcebooks} onSelectAbility={props.onSelectAbility} />
 					</div>
@@ -69,6 +79,66 @@ const MultipleBody = (props: { feature: FeatureMultiple, hero: Hero, sourcebooks
 			})
 		}
 	</div>
+);
+
+// A choice not yet made says what to choose
+const Instruction = (props: { feature: Feature }) => {
+	const text = FeatureLogic.getChoiceInstruction(props.feature);
+	return text ? <div className='nu-feature-instruction'>{text}</div> : null;
+};
+
+// What was picked, or else what to choose and the options (with their costs when they differ)
+const ChoiceBody = (props: { feature: FeatureChoice, hero: Hero, sourcebooks?: Sourcebook[], onSelectAbility?: (ability: Ability) => void }) => {
+	const data = props.feature.data;
+	if (data.selected.length > 0) {
+		return <Parts features={data.selected} hero={props.hero} sourcebooks={props.sourcebooks} onSelectAbility={props.onSelectAbility} />;
+	}
+	const showCosts = (data.count === 'ancestry') || data.options.some(o => o.value > 1);
+	return (
+		<>
+			<Instruction feature={props.feature} />
+			<Parts
+				features={data.options.map(o => o.feature)}
+				costs={showCosts ? data.options.map(o => o.value) : undefined}
+				hero={props.hero}
+				sourcebooks={props.sourcebooks}
+				onSelectAbility={props.onSelectAbility}
+			/>
+		</>
+	);
+};
+
+// The abilities picked (as cards), or else which kind to pick
+const ClassAbilityBody = (props: { feature: FeatureClassAbility, hero: Hero, sourcebooks?: Sourcebook[], onSelectAbility?: (ability: Ability) => void }) => {
+	const ids = props.feature.data.selectedIDs;
+	const picked = ids.length > 0 ?
+		HeroLogic.getAbilities(props.hero, props.sourcebooks ?? [], []).map(a => a.ability).filter(a => ids.includes(a.id))
+		: [];
+	if (picked.length === 0) {
+		return <Instruction feature={props.feature} />;
+	}
+	return (
+		<div className='nu-feature-parts'>
+			{
+				picked.map(a => (
+					<HeroAbilityCard
+						key={a.id}
+						ability={a}
+						hero={props.hero}
+						onOpen={props.onSelectAbility ? () => props.onSelectAbility!(a) : undefined}
+						onRoll={props.onSelectAbility ? () => props.onSelectAbility!(a) : undefined}
+					/>
+				))
+			}
+		</div>
+	);
+};
+
+// The perks picked, or else which lists to pick from
+const PerkBody = (props: { feature: FeaturePerk, hero: Hero, sourcebooks?: Sourcebook[] }) => (
+	props.feature.data.selected.length > 0 ?
+		<Parts features={props.feature.data.selected} hero={props.hero} sourcebooks={props.sourcebooks} />
+		: <Instruction feature={props.feature} />
 );
 
 const PackageBody = (props: { feature: FeaturePackage, hero: Hero }) => {
@@ -79,7 +149,7 @@ const PackageBody = (props: { feature: FeaturePackage, hero: Hero }) => {
 
 	return (
 		<>
-			{contents.map(f => <Markdown key={f.id} className='nu-feature-text' text={`**${f.name}:** ${AbilityLogic.getTextEffect(f.description, props.hero)}`} />)}
+			{contents.map(f => <Markdown key={f.id} className='nu-feature-text' text={`**${f.name}:** ${withRulesGlyphs(AbilityLogic.getTextEffect(f.description, props.hero))}`} />)}
 		</>
 	);
 };
@@ -118,6 +188,8 @@ const getSummary = (feature: Feature) => {
 	switch (feature.type) {
 		case FeatureType.Bonus:
 			return <Stat label={feature.data.field} value={FormatLogic.getModifier(feature.data)} />;
+		case FeatureType.CharacteristicBonus:
+			return <Stat label={feature.data.characteristic} value={`${feature.data.value >= 0 ? '+' : ''}${feature.data.value}`} />;
 		case FeatureType.Speed:
 			return <Stat label='Speed' value={feature.data.speed.toString()} />;
 		case FeatureType.Size:
@@ -146,7 +218,17 @@ const getSummary = (feature: Feature) => {
 const Body = (props: { feature: Feature, hero: Hero, sourcebooks?: Sourcebook[], onSelectAbility?: (ability: Ability) => void }) => {
 	switch (props.feature.type) {
 		case FeatureType.Multiple:
-			return <MultipleBody feature={props.feature} hero={props.hero} sourcebooks={props.sourcebooks} onSelectAbility={props.onSelectAbility} />;
+			return <Parts features={props.feature.data.features} hero={props.hero} sourcebooks={props.sourcebooks} onSelectAbility={props.onSelectAbility} />;
+		case FeatureType.Choice:
+			return <ChoiceBody feature={props.feature} hero={props.hero} sourcebooks={props.sourcebooks} onSelectAbility={props.onSelectAbility} />;
+		case FeatureType.ClassAbility:
+			return <ClassAbilityBody feature={props.feature} hero={props.hero} sourcebooks={props.sourcebooks} onSelectAbility={props.onSelectAbility} />;
+		case FeatureType.Perk:
+			return <PerkBody feature={props.feature} hero={props.hero} sourcebooks={props.sourcebooks} />;
+		case FeatureType.SkillChoice:
+			return props.feature.data.selected.length > 0 ? <Stat label={props.feature.data.selected.length === 1 ? 'Skill' : 'Skills'} value={props.feature.data.selected.join(', ')} /> : null;
+		case FeatureType.LanguageChoice:
+			return props.feature.data.selected.length > 0 ? <Stat label={props.feature.data.selected.length === 1 ? 'Language' : 'Languages'} value={props.feature.data.selected.join(', ')} /> : null;
 		case FeatureType.Package:
 			return <PackageBody feature={props.feature} hero={props.hero} />;
 		case FeatureType.PotencyResistance:

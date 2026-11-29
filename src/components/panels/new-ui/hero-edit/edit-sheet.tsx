@@ -120,7 +120,7 @@ interface Props {
 /**
  * The hero editor's page body: every part of the hero in book order, as one scrolling sheet.
  * It reads and navigates like the hero sheet, so the rail, the sticky headings and the Jump menu are shared with it.
- * Reference: docs/new-ui/PLAN.md → Phase 6b (Revision 2).
+ * Reference: docs/new-ui/PLAN.md → Hero editor.
  */
 export const EditSheet = (props: Props) => {
 	const { hero, heroSourcebooks } = props;

@@ -14,6 +14,7 @@ import { Hero } from '@/models/hero';
 import { HeroLogic } from '@/logic/hero-logic';
 import { Markdown } from '@/components/controls/markdown/markdown';
 import { useState } from 'react';
+import { withRulesGlyphs } from '@/components/controls/new-ui/glyph/glyph-text';
 
 import '@/components/controls/new-ui/glyph/glyph.scss';
 import './ability-card.scss';
@@ -97,7 +98,8 @@ export const HeroAbilityCard = (props: Props) => {
 	const customized = hero.abilityCustomizations.some(ac => ac.abilityID === ability.id);
 	const distanceText = ability.distance.map(d => AbilityLogic.getDistance(d, ability, hero)).join(' or ');
 	const warnings = AbilityLogic.getWarnings(ability, hero);
-	const parse = (text: string) => AbilityLogic.getTextEffect(text, hero);
+	// The hero's numbers worked in, and potencies drawn with their characteristic's glyph
+	const parse = (text: string) => withRulesGlyphs(AbilityLogic.getTextEffect(text, hero));
 
 	// The book puts "Effect:" in front of the main effect
 	let effectLabelled = false;
@@ -163,7 +165,7 @@ export const HeroAbilityCard = (props: Props) => {
 					tiers.map((t, n) => (
 						<div key={t.glyph} className={props.highlightTier === n + 1 ? 'nu-abl-tier nu-abl-tier--hit' : 'nu-abl-tier'}>
 							<span className='nu-glyph nu-abl-tier-glyph' role='img' aria-label={t.label}>{t.glyph}</span>
-							<Markdown useSpan={true} text={AbilityLogic.getTierEffectCreature(values[n], n + 1, ability, distance, hero)} />
+							<Markdown useSpan={true} text={withRulesGlyphs(AbilityLogic.getTierEffectCreature(values[n], n + 1, ability, distance, hero))} />
 						</div>
 					))
 				}

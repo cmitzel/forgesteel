@@ -31,7 +31,7 @@ interface EditPartProps {
 
 /**
  * A part of a section: its heading sticks under the section heading while the part scrolls past, then its body.
- * Reference: docs/new-ui/PLAN.md → Phase 6b (Revision 2).
+ * Reference: docs/new-ui/PLAN.md → Hero editor.
  */
 export const EditPart = (props: EditPartProps) => {
 	return (
