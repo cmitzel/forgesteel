@@ -57,4 +57,5 @@ export interface HeroOverview {
 	isActive: boolean;
 }
 
-export type HeroEditTab = 'start' | 'ancestry' | 'culture' | 'career' | 'background' | 'class' | 'complication' | 'selections' | 'finish' | 'details';
+// titles, treasures, projects and customizations are new-UI editor sections only
+export type HeroEditTab = 'start' | 'ancestry' | 'culture' | 'career' | 'background' | 'class' | 'complication' | 'selections' | 'finish' | 'details' | 'titles' | 'treasures' | 'projects' | 'customizations';

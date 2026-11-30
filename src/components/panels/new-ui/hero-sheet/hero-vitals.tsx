@@ -1,6 +1,8 @@
 import { HeroSheetUILogic, StaminaState } from '@/logic/hero-sheet-ui-logic';
 import { ReactNode, useState } from 'react';
 import { Button } from 'antd';
+import { ChoiceControl } from '@/components/panels/new-ui/elements/choice-control/choice-control';
+import { FeatureData } from '@/models/feature';
 import { Hero } from '@/models/hero';
 import { HeroLogic } from '@/logic/hero-logic';
 import { HeroModalType } from '@/enums/hero-modal-type';
@@ -13,7 +15,8 @@ import { Utils } from '@/utils/utils';
 import { formatStat } from '@/components/controls/new-ui/stat-tiles/stat-tiles';
 import { useOptions } from '@/contexts/data-context';
 
-type Vital = 'stamina' | 'recoveries' | 'victories' | 'resource' | 'surges';
+// The boxes' sheets, and the respite (opened from Victories)
+type Vital = 'stamina' | 'recoveries' | 'victories' | 'resource' | 'surges' | 'respite';
 
 interface Props {
 	hero: Hero;
@@ -166,7 +169,7 @@ export const HeroVitals = (props: Props) => {
 
 	const surgeDamage = HeroLogic.calculateSurgeDamage(hero);
 
-	const boxes: { key: Vital, caption: string, value: ReactNode, line: ReactNode, label: string, className?: string }[] = [
+	const boxes: { key: Exclude<Vital, 'respite'>, caption: string, value: ReactNode, line: ReactNode, label: string, className?: string }[] = [
 		{
 			key: 'stamina',
 			// Desktop: the state goes up in the caption and the bar sits beside the number
@@ -268,33 +271,39 @@ export const HeroVitals = (props: Props) => {
 		</>
 	);
 
-	const getVictoriesSheet = () => (
-		<>
-			<Stepper label='Victories' value={hero.state.victories} min={0} onChange={v => update(copy => copy.state.victories = v)} />
-			<div className='nu-vsheet-big'>
-				<b>{hero.state.xp}</b>
-				<small>Experience (XP)</small>
-			</div>
-			{
-				HeroLogic.canLevelUp(hero, options) ?
-					<Button block={true} onClick={() => showState(HeroModalType.Resources)}>Level up</Button>
-					: null
-			}
-			<Button type='primary' block={true} onClick={() => showState(HeroModalType.Respite)}>Take a respite</Button>
-			<Note>
-				Converts {hero.state.victories} {hero.state.victories === 1 ? 'victory' : 'victories'} to XP, then resets victories to 0 and restores Stamina and Recoveries.
-			</Note>
-			<Heading>How it works</Heading>
-			<Facts
-				rows={[
-					{ label: 'Earn a victory', value: 'Each encounter or challenge overcome' },
-					{ label: 'On a respite', value: 'Victories become XP' },
-					{ label: 'Wealth · Renown', value: `${HeroLogic.getWealth(hero)} · ${HeroLogic.getRenown(hero)}` }
-				]}
-			/>
-			<Button type='link' onClick={() => showState(HeroModalType.Resources)}>Change XP, wealth or renown</Button>
-		</>
-	);
+	// XP, wealth and renown change at the table (after a respite or an adventure), so they're set here rather than in the editor
+	const getVictoriesSheet = () => {
+		const wealth = HeroLogic.getWealth(hero);
+		const renown = HeroLogic.getRenown(hero);
+
+		return (
+			<>
+				<Stepper label='Victories' value={hero.state.victories} min={0} onChange={v => update(copy => copy.state.victories = v)} />
+				{
+					HeroLogic.canLevelUp(hero, options) ?
+						<Button block={true} onClick={() => showState(HeroModalType.Resources)}>Level up</Button>
+						: null
+				}
+				<Button type='primary' block={true} onClick={() => setOpen('respite')}>Take a respite</Button>
+				<Note>
+					Converts {hero.state.victories} {hero.state.victories === 1 ? 'victory' : 'victories'} to XP, then resets victories to 0 and restores Stamina and Recoveries.
+				</Note>
+				<Heading>Experience, wealth and renown</Heading>
+				<Stepper label='XP' value={hero.state.xp} min={0} onChange={v => update(copy => copy.state.xp = v)} />
+				<Stepper label='Wealth' value={hero.state.wealth} min={0} onChange={v => update(copy => copy.state.wealth = v)} />
+				{wealth !== hero.state.wealth ? <Note>{wealth} wealth with bonuses.</Note> : null}
+				<Stepper label='Renown' value={hero.state.renown} min={0} onChange={v => update(copy => copy.state.renown = v)} />
+				{renown !== hero.state.renown ? <Note>{renown} renown with bonuses.</Note> : null}
+				<Heading>How it works</Heading>
+				<Facts
+					rows={[
+						{ label: 'Earn a victory', value: 'Each encounter or challenge overcome' },
+						{ label: 'On a respite', value: 'Victories become XP' }
+					]}
+				/>
+			</>
+		);
+	};
 
 	const getResourceSheet = () => {
 		if (resources.length === 0) {
@@ -337,6 +346,39 @@ export const HeroVitals = (props: Props) => {
 		);
 	};
 
+	// What a respite will change (with this hero's numbers), the respite activity and the choices it can change, then Take the respite
+	const getRespiteSheet = () => {
+		const victories = hero.state.victories;
+		const conditions = hero.state.conditions.length;
+		const features = HeroLogic.getRespiteFeatures(hero);
+		const setData = (featureID: string, data: FeatureData) => update(copy => {
+			const feature = HeroLogic.getFeatures(copy).map(f => f.feature).find(f => f.id === featureID);
+			if (feature) {
+				feature.data = data;
+			}
+		});
+
+		return (
+			<>
+				<Note>24 hours of rest somewhere safe.</Note>
+				<Heading>What it does</Heading>
+				<Facts
+					rows={[
+						{ label: 'Stamina', value: hero.state.staminaTemp > 0 ? `${formatStat(stamina)} → ${maxStamina}, temporary lost` : `${formatStat(stamina)} → ${maxStamina}` },
+						{ label: 'Recoveries', value: `${recoveries} → ${maxRecoveries}` },
+						{ label: 'XP', value: victories > 0 ? `${hero.state.xp} → ${hero.state.xp + victories} (+${victories} from victories)` : `${hero.state.xp}, no victories to add` },
+						{ label: 'Conditions', value: conditions > 0 ? `${conditions} removed` : 'None to remove' },
+						...resources.filter(r => r.type === 'heroic').map(r => ({ label: r.name, value: `${formatStat(r.value)} → 0` })),
+						...(hero.state.surges > 0 ? [ { label: 'Surges', value: `${hero.state.surges} → 0` } ] : [])
+					]}
+				/>
+				<Heading>Respite activity</Heading>
+				<Note>Take one: make a project roll; change your kit, prayer, enchantment, augmentation or ward; or attract followers (one for every 3 renown).</Note>
+				{features.map(f => <ChoiceControl key={f.id} feature={f} hero={hero} sourcebooks={sourcebooks} setData={setData} />)}
+			</>
+		);
+	};
+
 	const getSurgesSheet = () => {
 		const gains = HeroLogic.getSurgeGains(hero);
 
@@ -371,12 +413,29 @@ export const HeroVitals = (props: Props) => {
 		);
 	};
 
-	const sheets: Record<Vital, { eyebrow: string, title: string, content: () => ReactNode }> = {
+	const sheets: Record<Vital, { eyebrow: string, title: string, content: () => ReactNode, foot?: ReactNode }> = {
 		stamina: { eyebrow: 'Vitals', title: 'Stamina', content: getStaminaSheet },
 		recoveries: { eyebrow: 'Vitals', title: 'Recoveries', content: getRecoveriesSheet },
 		victories: { eyebrow: 'Progress', title: 'Victories & respite', content: getVictoriesSheet },
 		resource: { eyebrow: 'Heroic resource', title: resource ? resource.name : 'Heroic resource', content: getResourceSheet },
-		surges: { eyebrow: 'Combat', title: 'Surges & potency', content: getSurgesSheet }
+		surges: { eyebrow: 'Combat', title: 'Surges & potency', content: getSurgesSheet },
+		respite: {
+			eyebrow: 'Progress',
+			title: 'Respite',
+			content: getRespiteSheet,
+			foot: (
+				<Button
+					type='primary'
+					block={true}
+					onClick={() => {
+						update(copy => HeroLogic.takeRespite(copy));
+						close();
+					}}
+				>
+					Take the respite
+				</Button>
+			)
+		}
 	};
 
 	return (
@@ -398,7 +457,7 @@ export const HeroVitals = (props: Props) => {
 					))
 				}
 			</div>
-			<Sheet open={open !== null} onClose={close} eyebrow={open ? sheets[open].eyebrow : undefined} title={open ? sheets[open].title : undefined} foot={<Button block={true} onClick={close}>Done</Button>}>
+			<Sheet open={open !== null} onClose={close} eyebrow={open ? sheets[open].eyebrow : undefined} title={open ? sheets[open].title : undefined} foot={(open ? sheets[open].foot : null) ?? <Button block={true} onClick={close}>Done</Button>}>
 				{
 					open ?
 						<div className='nu-vsheet'>

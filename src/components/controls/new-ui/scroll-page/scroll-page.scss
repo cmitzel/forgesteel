@@ -64,6 +64,13 @@ html[data-ui='new'] {
 		padding: var(--nu-space-4) var(--nu-space-6) var(--nu-space-12);
 	}
 
+	// Wide screens: the rail and the content as one centered block, no wider than --nu-page-max (plus the sides)
+	.nu-hero-sheet--wide .nu-hero-body {
+		box-sizing: border-box;
+		max-width: calc(var(--nu-page-max) + 2 * var(--nu-space-6));
+		margin-inline: auto;
+	}
+
 	.nu-hero-sheet--stacked .nu-hero-body {
 		display: block;
 		// Room for the Jump button over the last section

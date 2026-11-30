@@ -6,6 +6,12 @@ html[data-ui='new'] {
 		gap: var(--nu-space-2);
 	}
 
+	.nu-choice-picks {
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-2);
+	}
+
 	.nu-choice-status {
 		color: var(--nu-gold-text);
 		font-family: var(--nu-font-chapter);
@@ -17,6 +23,13 @@ html[data-ui='new'] {
 
 	.nu-choice-view {
 		padding: var(--nu-space-3) var(--nu-space-4) var(--nu-space-4);
+	}
+
+	.nu-choice-toggle {
+		display: flex;
+		align-items: center;
+		gap: var(--nu-space-2);
+		cursor: pointer;
 	}
 
 	.nu-choice-add {

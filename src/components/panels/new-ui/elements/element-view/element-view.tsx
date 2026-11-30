@@ -7,6 +7,7 @@ import { Collections } from '@/utils/collections';
 import { Complication } from '@/models/complication';
 import { Culture } from '@/models/culture';
 import { CultureType } from '@/enums/culture-type';
+import { Domain } from '@/models/domain';
 import { Element } from '@/models/element';
 import { Feature } from '@/models/feature';
 import { FeatureCard } from '@/components/panels/new-ui/elements/feature-card/feature-card';
@@ -33,6 +34,7 @@ export type ElementViewTarget =
 	| { kind: 'complication', element: Complication }
 	| { kind: 'kit', element: Kit }
 	| { kind: 'title', element: Title }
+	| { kind: 'domain', element: Domain }
 	// Anything with only a name and description, e.g. an inciting incident; label is its kind ("Inciting incident")
 	| { kind: 'other', element: Element, label: string };
 
@@ -160,6 +162,8 @@ const getContent = (target: ElementViewTarget): { facts: Fact[], groups: Group[]
 			add('Ranged distance', signed(kit.rangedDistance), kit.rangedDistance !== 0);
 			return { facts: facts, groups: [ { features: kit.features } ] };
 		}
+		case 'domain':
+			return { facts: [], groups: [ { features: target.element.defaultFeatures }, ...levelGroups(target.element.featuresByLevel, []) ] };
 		case 'title': {
 			const title = target.element;
 			const selected = title.features.find(f => f.id === title.selectedFeatureID);

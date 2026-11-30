@@ -342,17 +342,17 @@ Name, level/organisation/role/EV header, keyword tags, the five-stat strip, a on
 
 ## Hero sheet
 
-The hero view is a single scrolling page modelled on the printed Forge Steel character sheet, in the same section order, using this system's styling (not its boxed print grid). Decisions behind it:
+The hero view is a single scrolling page modelled on the printed Forge Steel character sheet, using this system's styling (not its boxed print grid). Its sections run in the table's order (what's used in play first), the same on every screen (decided 2026-11-29; the editor keeps book order). Decisions behind it:
 
 - **Read-outs up top, controls in sheets.** The pinned top bar shows the five vitals as values only: Stamina, Recoveries, Heroic resource, Surges, Victories. Conditions are not a vital: they have their own page section, like the printed sheet's Conditions panel (a table of icons and End of Turn / Save Ends / Until Removed toggles). Tapping one opens its own sheet with the stepper and the rules help. One sheet per vital, never a shared "vitals" sheet.
 - **Stamina by colour.** Green = full or healthy, orange = winded, red = dying, faded = dead. Desktop adds the tick-mark bar (−winded, 0, winded, max). Phone shows the coloured number only, since there's no room for a bar.
-- **Victories, XP and respite belong together.** A respite turns victories into XP and resets them, so they share one box and one sheet.
+- **Victories, XP and respite belong together.** A respite turns victories into XP and resets them, so they share one box and one sheet. Take a respite turns the sheet into the respite: what it will change with this hero's numbers, the respite activity, the choices a respite can change (kits, choices marked for a respite), then Take the respite in the foot.
 - **No duplicates.** Anything in the pinned vitals (conditions, surges, heroic resource, victories) never also appears as a page section.
 - **Potency is reference, not a stat.** Abilities print it resolved, so it only appears on the Surges sheet.
 - **Hero tokens are party-level**, so they're not shown on the hero sheet.
 - **Navigation.** Desktop: a sticky section rail beside the content with scroll-spy, and the browser's own find. Phone: a slim current-section bar, a "Jump" floating button opening a full-screen section menu, and "Find on page" in the header's ⋯ menu.
 - **Layout details.** No filler cells to square off a grid: five characteristic tiles go three then two centred. Read-out boxes centre their contents. Speed and Stability don't get prime spots. They sit with Size and Disengage beside or above the characteristic tiles.
-- **Header actions.** Phone header: back, portrait, name, ⋯ (Edit hero, Find on page). Hero options (tutorial mode, sourcebooks) is rarely used and lives in the section menu or ⋯, never as a header button.
+- **Header actions.** Phone header: back, portrait, name, ⋯ (Edit hero, Find on page). Tutorial mode is rarely used and lives in the section menu or ⋯, never as a header button; sourcebooks are in the editor's General section.
 
 ### Hero sheet top bar (shrinks on scroll)
 
@@ -364,6 +364,8 @@ The hero sheet's top bar is a two-row "ledger": portrait, name, identity line an
 - characteristic chips drop their word labels (the glyph letter identifies them) and move to the left of the same row;
 - vitals switch to short labels (Rec, Vic, Cond), drop their sub-lines, and sit right-aligned. Stamina keeps a small tick bar;
 - a soft shadow appears under the pinned bar. Scrolling back to the top expands it again.
+
+Phones and tablets (decided 2026-11-29, replacing the mockups' all-`chrome` block): the portrait and identity line stay on the `chrome` header, closed by its 2px `gold` rule; the vitals sit below it on the page as one ledger strip, `surface-raised` cells divided by hairlines, three over two, scrolling away with the header.
 
 Cells in the compact bar must not shrink below their content (`flex: 0 0 auto`), and hidden sub-lines are `display: none` so they take no width. Respect `prefers-reduced-motion` (no transition, same end states). See `mockups/HeroSheet.html`, `TopBarAnim.html` and `TopBarAnimCompact.html`.
 

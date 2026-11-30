@@ -4,6 +4,7 @@ import { ArrowUpOutlined, CloseOutlined, CopyOutlined, DeleteOutlined, EditOutli
 import { ElementSheet, ElementViewTarget } from '@/components/panels/new-ui/elements/element-view/element-view';
 import { PlaceholderInfo, PlaceholderSheet } from '@/components/controls/new-ui/placeholder/placeholder';
 import { ReactNode, useMemo, useState } from 'react';
+import { TutorialModeDialog, getTutorialModeName } from '@/components/panels/new-ui/hero-sheet/tutorial-mode-dialog';
 import { useHeroes, useOptions } from '@/contexts/data-context';
 import { Ability } from '@/models/ability';
 import { Ancestry } from '@/models/ancestry';
@@ -12,10 +13,12 @@ import { ButtonGroup } from '@/components/controls/button-group/button-group';
 import { Career } from '@/models/career';
 import { Characteristic } from '@/enums/characteristic';
 import { Complication } from '@/models/complication';
+import { ConditionalSheet } from '@/components/panels/new-ui/hero-sheet/conditional-sheet';
 import { Culture } from '@/models/culture';
 import { Domain } from '@/models/domain';
 import { EncounterSlot } from '@/models/encounter';
 import { ErrorBoundary } from '@/components/controls/error-boundary/error-boundary';
+import { ExtensionLogic } from '@/logic/extension-logic';
 import { Feature } from '@/models/feature';
 import { Fixture } from '@/models/fixture';
 import { Follower } from '@/models/follower';
@@ -32,6 +35,7 @@ import { Monster } from '@/models/monster';
 import { NamePanel } from '@/components/panels/hero/name/name-panel';
 import { PageToolbar } from '@/components/panels/new-ui/page-toolbar/page-toolbar';
 import { Portrait } from '@/components/controls/new-ui/portrait/portrait';
+import { ReferenceSheet } from '@/components/panels/new-ui/elements/reference-sheet/reference-sheet';
 import { RulesPage } from '@/enums/rules-page';
 import { Sourcebook } from '@/models/sourcebook';
 import { StandardAbilitiesPage } from '@/components/pages/heroes/hero-sheet/standard-abilities-page';
@@ -39,6 +43,7 @@ import { SummoningInfo } from '@/models/summon';
 import { Title } from '@/models/title';
 import { TokenLogic } from '@/logic/token-logic';
 import { ToolbarAction } from '@/components/panels/new-ui/nav-types';
+import { Utils } from '@/utils/utils';
 import { ViewSelector } from '@/components/panels/view-selector/view-selector';
 import { useIsSmall } from '@/hooks/use-is-small';
 import { useLayout } from '@/hooks/use-layout';
@@ -96,6 +101,9 @@ export const HeroViewPage = (props: Props) => {
 	const [ findOpen, setFindOpen ] = useState<boolean>(false);
 	// New UI sheet: what a not-yet-built part would have opened (never the classic dialog)
 	const [ placeholder, setPlaceholder ] = useState<PlaceholderInfo | null>(null);
+	const [ tutorialOpen, setTutorialOpen ] = useState<boolean>(false);
+	const [ conditionalOpen, setConditionalOpen ] = useState<boolean>(false);
+	const [ referencePage, setReferencePage ] = useState<RulesPage | null>(null);
 	const [ elementTarget, setElementTarget ] = useState<ElementViewTarget | null>(null);
 	// New UI: a PDF asked for outside the classic view draws the classic sheet off-screen until it's saved
 	const [ pdfExport, setPdfExport ] = useState<'standard' | 'high' | null>(null);
@@ -165,29 +173,24 @@ export const HeroViewPage = (props: Props) => {
 			return;
 		}
 		switch (type) {
+			// Building the hero happens in the editor: leveling up opens its Class section, customizing its Customizations
 			case HeroModalType.Resources:
-				pending('XP, wealth, renown and hero tokens');
+				navigation.goToHeroEdit(heroID!, 'class', true);
 				break;
 			case HeroModalType.Inventory:
-				pending('Treasures');
+				navigation.goToHeroEdit(heroID!, 'treasures', true);
 				break;
 			case HeroModalType.Titles:
-				pending('Titles');
+				navigation.goToHeroEdit(heroID!, 'titles', true);
 				break;
 			case HeroModalType.Projects:
-				pending('Projects');
-				break;
-			case HeroModalType.Respite:
-				pending('Respite');
+				navigation.goToHeroEdit(heroID!, 'projects', true);
 				break;
 			case HeroModalType.Conditional:
-				pending('Conditional features');
+				setConditionalOpen(true);
 				break;
 			case HeroModalType.Customize:
-				pending('Customize hero');
-				break;
-			case HeroModalType.Settings:
-				pending('Hero options');
+				navigation.goToHeroEdit(heroID!, 'customizations', true);
 				break;
 			default:
 				pending(type);
@@ -202,13 +205,13 @@ export const HeroViewPage = (props: Props) => {
 	const showKit = (kit: Kit) => (useSheet ? setElementTarget({ kind: 'kit', element: kit }) : props.showKit(kit));
 	const showTitle = (title: Title) => (useSheet ? setElementTarget({ kind: 'title', element: title }) : props.showTitle(title));
 
-	// Level Up lives in the resources modal, which the stats panel's arrow also opens
+	// Level Up: the new UI opens the editor at the class (its level stepper and the new level's choices); classic, the resources modal
 	const levelUp: ToolbarAction | undefined = HeroLogic.canLevelUp(hero, options) ?
-		{ key: 'level-up', label: 'Level Up', icon: <ArrowUpOutlined />, onClick: () => (useSheet ? pending('Level up') : props.showHeroState(hero, HeroModalType.Resources)) }
+		{ key: 'level-up', label: 'Level Up', icon: <ArrowUpOutlined />, onClick: () => (useSheet ? navigation.goToHeroEdit(heroID!, 'class', true) : props.showHeroState(hero, HeroModalType.Resources)) }
 		: undefined;
 	const stacked = layout !== 'wide';
 
-	const editAction: ToolbarAction = { key: 'edit', label: stacked ? 'Edit hero' : 'Edit', icon: <EditOutlined />, accent: true, onClick: () => navigation.goToHeroEdit(heroID!, 'details') };
+	const editAction: ToolbarAction = { key: 'edit', label: stacked ? 'Edit hero' : 'Edit', icon: <EditOutlined />, accent: true, onClick: () => navigation.goToHeroEdit(heroID!, 'start', true) };
 	// Desktop: a two-way switch beside Edit. Phone: a menu entry naming the other view
 	const viewSwitch: ToolbarAction = {
 		key: 'view',
@@ -247,9 +250,9 @@ export const HeroViewPage = (props: Props) => {
 			hero={sheetHero.hero ?? hero}
 			sourcebooks={props.sourcebooks}
 			onChangeHero={sheetHero.update}
-			onEditHero={tab => navigation.goToHeroEdit(heroID!, tab)}
+			onEditHero={tab => navigation.goToHeroEdit(heroID!, tab, true)}
 			onShowState={showState}
-			onShowReference={() => pending('Rules reference')}
+			onShowReference={page => setReferencePage(page)}
 			onSelectAncestry={showAncestry}
 			onSelectCulture={showCulture}
 			onSelectCareer={showCareer}
@@ -268,8 +271,7 @@ export const HeroViewPage = (props: Props) => {
 			onCloseFind={() => setFindOpen(false)}
 			actions={[
 				{ key: 'pdf', label: 'Export · PDF sheet', onClick: () => exportPdf('standard') },
-				{ key: 'customize', label: 'Customize', onClick: () => showState(HeroModalType.Customize) },
-				{ key: 'options', label: 'Hero options', onClick: () => showState(HeroModalType.Settings) }
+				{ key: 'tutorial', label: `Tutorial mode · ${getTutorialModeName((sheetHero.hero ?? hero).state.tutorialMode)}`, onClick: () => setTutorialOpen(true) }
 			]}
 		/>
 	);
@@ -345,7 +347,7 @@ export const HeroViewPage = (props: Props) => {
 			<AppHeader subheader='Hero'>
 				<ButtonGroup
 					buttons={[
-						{ type: 'button', label: isSmall ? undefined : 'Edit', icon: <EditOutlined />, onClick: () => navigation.goToHeroEdit(heroID!, 'details') },
+						{ type: 'button', label: isSmall ? undefined : 'Edit', icon: <EditOutlined />, onClick: () => navigation.goToHeroEdit(heroID!, 'details', true) },
 						{ type: 'button', label: isSmall ? undefined : 'Copy', icon: <CopyOutlined />, onClick: () => props.copyHero(hero) },
 						{
 							type: 'dropdown',
@@ -420,6 +422,24 @@ export const HeroViewPage = (props: Props) => {
 					params={props.params}
 				/>
 				<PlaceholderSheet info={placeholder} onClose={() => setPlaceholder(null)} />
+				<ReferenceSheet open={!!referencePage} page={referencePage ?? undefined} hero={sheetHero.hero ?? hero} sourcebooks={props.sourcebooks} onClose={() => setReferencePage(null)} />
+				<ConditionalSheet
+					open={conditionalOpen}
+					hero={sheetHero.hero ?? hero}
+					sourcebooks={ExtensionLogic.getHeroSourcebooks(sheetHero.hero ?? hero, props.sourcebooks)}
+					onChange={sheetHero.update}
+					onClose={() => setConditionalOpen(false)}
+				/>
+				<TutorialModeDialog
+					open={tutorialOpen}
+					mode={(sheetHero.hero ?? hero).state.tutorialMode}
+					onChange={mode => {
+						const copy = Utils.copy(sheetHero.hero ?? hero);
+						copy.state.tutorialMode = mode;
+						sheetHero.update(copy);
+					}}
+					onClose={() => setTutorialOpen(false)}
+				/>
 				<ElementSheet target={elementTarget} hero={sheetHero.hero ?? hero} sourcebooks={props.sourcebooks} onClose={() => setElementTarget(null)} />
 			</div>
 		</ErrorBoundary>

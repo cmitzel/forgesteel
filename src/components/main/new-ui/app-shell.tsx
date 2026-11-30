@@ -3,12 +3,13 @@ import { FooterParams, openPatreon } from '@/components/panels/app-footer/app-fo
 import { NavAction, NavSection } from '@/components/panels/new-ui/nav-types';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { ReactNode, useState, useSyncExternalStore } from 'react';
-import { useDataManager, useOptions } from '@/contexts/data-context';
+import { useDataManager, useOptions, useSourcebooks } from '@/contexts/data-context';
 import { BottomNav } from '@/components/panels/new-ui/bottom-nav/bottom-nav';
 import { CookieConsent } from '@/components/panels/cookie-consent/cookie-consent';
 import { HeaderBar } from '@/components/panels/new-ui/header-bar/header-bar';
 import { LibraryCategoryLogic } from '@/logic/library-category-logic';
 import { MoreDrawer } from '@/components/panels/new-ui/more-drawer/more-drawer';
+import { ReferenceSheet } from '@/components/panels/new-ui/elements/reference-sheet/reference-sheet';
 import { Sidebar } from '@/components/panels/new-ui/sidebar/sidebar';
 import { ThemeMode } from '@/utils/theme';
 import { useLayout } from '@/hooks/use-layout';
@@ -91,6 +92,8 @@ export const AppShell = (props: Props) => {
 	const navigation = useNavigation();
 	const { themeMode, setTheme } = useTheme();
 	const options = useOptions();
+	const sourcebooks = useSourcebooks();
+	const [ referenceOpen, setReferenceOpen ] = useState<boolean>(false);
 	const dataManager = useDataManager();
 	const [ moreOpen, setMoreOpen ] = useState<boolean>(false);
 
@@ -143,7 +146,7 @@ export const AppShell = (props: Props) => {
 
 	// The same handlers the footer used (Warehouse stays in Settings, behind its feature flag)
 	const actions: NavAction[] = [
-		{ key: 'reference', label: 'Reference', icon: <ReadOutlined />, onClick: () => footerParams.showReference(null) },
+		{ key: 'reference', label: 'Reference', icon: <ReadOutlined />, onClick: () => setReferenceOpen(true) },
 		{ key: 'settings', label: 'Settings', icon: <SettingOutlined />, onClick: footerParams.showSettings },
 		themeAction,
 		{ key: 'about', label: 'About', icon: <InfoCircleOutlined />, onClick: footerParams.showAbout },
@@ -183,6 +186,7 @@ export const AppShell = (props: Props) => {
 			</div>
 			{layout !== 'wide' ? <div className='nu-shell-foot' ref={chrome.setFoot} /> : null}
 			<CookieConsent variant='shell' />
+			<ReferenceSheet open={referenceOpen} hero={null} sourcebooks={sourcebooks} onClose={() => setReferenceOpen(false)} />
 		</div>
 	);
 

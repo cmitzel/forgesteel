@@ -1,0 +1,38 @@
+// The editor's Customizations section (edit-customizations.tsx): each customization with Remove, and its fields.
+html[data-ui='new'] {
+	.nu-custom {
+		// Remove sits where a feature's mark does, so the heading keeps clear of it
+		.nu-sheet-card-title {
+			padding-right: 96px;
+		}
+	}
+
+	.nu-custom-remove {
+		position: absolute;
+		top: var(--nu-space-4);
+		right: 0;
+		z-index: 1;
+	}
+
+	// Under what it grants: the settings that change it
+	.nu-custom-fields {
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-3);
+		margin-top: var(--nu-space-3);
+
+		.nu-stepper {
+			max-width: 240px;
+		}
+
+		.ant-select {
+			width: 100%;
+		}
+	}
+
+	.nu-custom-field {
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-1);
+	}
+}

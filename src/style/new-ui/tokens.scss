@@ -93,6 +93,8 @@ html[data-ui='new'] {
 	--nu-header-bar: 52px;
 	--nu-nav-bar: 60px;
 	--nu-measure: 72ch;
+	// Hero sheet and editor on wide screens: the rail and the content, centered (header, vitals and chips line up with it)
+	--nu-page-max: 1196px;
 }
 
 html[data-ui='new'][data-theme='dark'] {

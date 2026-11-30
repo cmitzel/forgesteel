@@ -35,18 +35,17 @@ const CLOSE_VELOCITY = 0.6;
 
 // One popstate listener for all sheets, installed once and never removed, so that the
 // history.back() a sheet makes when it closes some other way is always seen and skipped
-// (including after that sheet has unmounted), and only a real Back closes the open sheet.
+// (including after that sheet has unmounted), and only a real Back closes the top open sheet.
+// Sheets can open over sheets (a picker over a vitals sheet), so the open ones are a stack.
 let ignoredPops = 0;
-let closeOpenSheet: (() => void) | null = null;
+const openSheets: (() => void)[] = [];
 let listening = false;
 const onPopState = () => {
 	if (ignoredPops > 0) {
 		ignoredPops--;
 		return;
 	}
-	const close = closeOpenSheet;
-	closeOpenSheet = null;
-	close?.();
+	openSheets.pop()?.();
 };
 
 /**
@@ -95,11 +94,12 @@ export const Sheet = (props: Props) => {
 			closedByBack = true;
 			onCloseRef.current();
 		};
-		closeOpenSheet = close;
+		openSheets.push(close);
 
 		return () => {
-			if (closeOpenSheet === close) {
-				closeOpenSheet = null;
+			const index = openSheets.indexOf(close);
+			if (index !== -1) {
+				openSheets.splice(index, 1);
 			}
 			// Closed some other way: drop the entry we pushed, unless something has navigated on top of it
 			if (!closedByBack && window.history.state?.nuSheet) {

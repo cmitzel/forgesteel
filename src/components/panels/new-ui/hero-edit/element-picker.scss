@@ -85,6 +85,40 @@ html[data-ui='new'] {
 		}
 	}
 
+	// Several can be picked: a picked row stays at full strength, its check marking it in
+	.nu-picker-row--on .nu-picker-row-name {
+		color: var(--fs-text);
+	}
+
+	// Several can be picked, smaller screens: the row (adds or removes) and its preview button side by side
+	.nu-picker-row-wrap {
+		display: flex;
+		align-items: center;
+		border-bottom: 1px solid var(--nu-hairline);
+
+		.nu-picker-row {
+			flex: 1 1 auto;
+			border-bottom: 0;
+
+			// The hover fill is the whole row's, below
+			&:hover {
+				background: transparent;
+			}
+		}
+
+		&:hover {
+			background: var(--fs-hover-fill);
+		}
+
+		.nu-picker-row-info {
+			flex: none;
+			width: var(--nu-touch-min);
+			height: var(--nu-touch-min);
+			margin-right: var(--nu-space-2);
+			color: var(--nu-ink-muted);
+		}
+	}
+
 	// At the right end of the row
 	.nu-picker-row-check {
 		margin-left: auto;

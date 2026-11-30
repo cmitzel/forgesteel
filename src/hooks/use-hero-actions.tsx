@@ -63,8 +63,9 @@ export const useHeroActions = (props: Props) => {
 			});
 	};
 
-	const saveHero = (hero: Hero) => {
-		persistHero(hero).then(() => navigation.goToHeroView(hero.id));
+	// then: where to go once saved (the new UI's editor goes back to the hero's page); by default, to the hero's page
+	const saveHero = (hero: Hero, then?: () => void) => {
+		persistHero(hero).then(() => (then ? then() : navigation.goToHeroView(hero.id)));
 	};
 
 	const importHero = (hero: Hero, folder: string, createCopy: boolean = false) => {

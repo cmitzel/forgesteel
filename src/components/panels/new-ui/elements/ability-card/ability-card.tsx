@@ -24,7 +24,8 @@ const conditionTypes: string[] = Object.values(ConditionType);
 
 interface Props {
 	ability: Ability;
-	hero: Hero;
+	// Without one (the Reference), the card shows the rules' wording rather than a hero's numbers
+	hero?: Hero;
 	// The card opens the ability's details; the roll button rolls it. Without them (in the ability sheet), the card is
 	// plain and has no Roll button
 	onOpen?: () => void;
@@ -71,7 +72,7 @@ export const HeroAbilityCard = (props: Props) => {
 
 	const keywords = AbilityLogic.getKeywords(ability, hero);
 	const isSignature = ability.cost === 'signature';
-	const resources = HeroLogic.getHeroicResources(hero);
+	const resources = hero ? HeroLogic.getHeroicResources(hero) : [];
 	const resourceName = (resources.find(r => r.type === 'heroic') ?? resources[0])?.name ?? '';
 
 	const getCost = () => {
@@ -82,7 +83,7 @@ export const HeroAbilityCard = (props: Props) => {
 		if (cost <= 0) {
 			return cost;
 		}
-		const modifier = HeroLogic.getFeatures(hero)
+		const modifier = (hero ? HeroLogic.getFeatures(hero) : [])
 			.map(f => f.feature)
 			.filter(f => f.type === FeatureType.AbilityCost)
 			.filter(f => f.data.keywords.every(k => keywords.includes(k)))
@@ -93,7 +94,7 @@ export const HeroAbilityCard = (props: Props) => {
 	const cost = getCost();
 	const kind = isSignature ? 'Signature ability' : (cost > 0 ? 'Heroic ability' : null);
 	// The hero has changed it (ability sheet, Customize)
-	const customized = hero.abilityCustomizations.some(ac => ac.abilityID === ability.id);
+	const customized = !!hero && hero.abilityCustomizations.some(ac => ac.abilityID === ability.id);
 	const distanceText = ability.distance.map(d => AbilityLogic.getDistance(d, ability, hero)).join(' or ');
 	const warnings = AbilityLogic.getWarnings(ability, hero);
 	// The hero's numbers worked in, and potencies drawn with their characteristic's glyph
@@ -199,7 +200,7 @@ export const HeroAbilityCard = (props: Props) => {
 	const getPackage = (section: AbilitySectionPackage, index: number) => (
 		<div key={index}>
 			{
-				HeroLogic.getFeatures(hero)
+				(hero ? HeroLogic.getFeatures(hero) : [])
 					.map(f => f.feature)
 					.filter(f => f.type === FeatureType.PackageContent)
 					.filter(f => f.data.tag === section.tag)

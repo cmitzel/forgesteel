@@ -1,0 +1,41 @@
+// The editor's Titles, Treasures and Projects sections (edit-possessions.tsx).
+html[data-ui='new'] {
+	.nu-possessions-warning {
+		color: var(--nu-danger);
+		font-weight: 600;
+	}
+
+	.nu-possessions-note {
+		color: var(--nu-ink-muted);
+		font-size: 14px;
+	}
+
+	// Project points, and a note when bonuses change the total
+	.nu-possessions-points {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--nu-space-3);
+
+		.nu-stepper {
+			flex: 0 1 240px;
+		}
+	}
+
+	// Under a project's row: its name (custom), what it needs, then its points and goal
+	.nu-possessions-project {
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-2);
+	}
+
+	.nu-possessions-steppers {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--nu-space-3);
+
+		.nu-stepper {
+			flex: 0 1 220px;
+		}
+	}
+}

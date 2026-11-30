@@ -20,6 +20,7 @@ import { Complication } from '@/models/complication';
 import { ComplicationSection } from '@/components/pages/heroes/hero-edit/complication-section/complication-section';
 import { Culture } from '@/models/culture';
 import { CultureSection } from '@/components/pages/heroes/hero-edit/culture-section/culture-section';
+import { CustomizationLogic } from '@/logic/customization-logic';
 import { DetailsSection } from '@/components/pages/heroes/hero-edit/details-section/details-section';
 import { EditSheet } from '@/components/panels/new-ui/hero-edit/edit-sheet';
 import { EditStatus } from '@/components/panels/new-ui/hero-edit/edit-marks';
@@ -32,6 +33,7 @@ import { Format } from '@/utils/format';
 import { HeroClass } from '@/models/class';
 import { HeroIdentityLine } from '@/components/panels/new-ui/hero-identity/hero-identity';
 import { HeroLogic } from '@/logic/hero-logic';
+import { HeroState } from '@/models/hero-state';
 import { HeroUpdateLogic } from '@/logic/update/hero-update-logic';
 import { PageState } from '@/enums/page-state';
 import { PageToolbar } from '@/components/panels/new-ui/page-toolbar/page-toolbar';
@@ -57,7 +59,7 @@ import './hero-edit-page.scss';
 interface Props {
 	sourcebooks: Sourcebook[];
 	params: FooterParams;
-	saveChanges: (hero: Hero) => void;
+	saveChanges: (hero: Hero, then?: () => void) => void;
 	importSourcebook: (sourcebook: Sourcebook) => void;
 }
 
@@ -68,12 +70,27 @@ const toClassicTab = (tab: HeroEditTab): HeroEditTab => {
 			return 'culture';
 		case 'finish':
 			return 'selections';
+		// New-UI sections the classic editor doesn't have (it edits these from the hero view)
+		case 'titles':
+		case 'treasures':
+		case 'projects':
+		case 'customizations':
+			return 'details';
 		default:
 			return tab;
 	}
 };
 
+/**
+ * The editor for the hero in the URL. Its working copy is taken when it opens, so another hero's URL opens a fresh
+ * editor (keyed by the hero) rather than keeping the first hero's copy.
+ */
 export const HeroEditPage = (props: Props) => {
+	const { heroID } = useParams<{ heroID: string }>();
+	return <HeroEditor key={heroID} {...props} />;
+};
+
+const HeroEditor = (props: Props) => {
 	const isSmall = useIsSmall();
 	const options = useOptions();
 	const heroes = useHeroes();
@@ -192,6 +209,13 @@ export const HeroEditPage = (props: Props) => {
 				}
 				return choices.every(f => FeatureLogic.isChosen(f, hero, heroSourcebooks)) ? PageState.Completed : PageState.InProgress;
 			}
+			case 'titles':
+			case 'treasures':
+			case 'projects':
+				// New-UI sections with nothing to finish
+				return PageState.Completed;
+			case 'customizations':
+				return countUnchosen(CustomizationLogic.getCustomizations(hero)) > 0 ? PageState.InProgress : PageState.Completed;
 			case 'details':
 				if (hero.name) {
 					return PageState.Completed;
@@ -213,7 +237,12 @@ export const HeroEditPage = (props: Props) => {
 		switch (tab) {
 			case 'start':
 			case 'details':
+			case 'titles':
+			case 'treasures':
+			case 'projects':
 				return 0;
+			case 'customizations':
+				return countUnchosen(CustomizationLogic.getCustomizations(hero));
 			case 'ancestry':
 				return hero.ancestry ? countUnchosen(hero.ancestry.features) : 0;
 			case 'culture': {
@@ -269,10 +298,14 @@ export const HeroEditPage = (props: Props) => {
 				const open = characteristics + subclasses;
 				return { state: open > 0 ? PageState.InProgress : PageState.Completed, open };
 			}
-			case 'think':
+			case 'general':
 			case 'hero':
-			case 'options':
 				return { state: PageState.Blank, open: 0 };
+			case 'customizations': {
+				// Marked only while a customization's choice is open
+				const open = getOpenChoices('customizations');
+				return { state: open > 0 ? PageState.InProgress : PageState.Blank, open };
+			}
 			case 'skills':
 				return { state: getPageState('selections'), open: getOpenChoices('selections') };
 		}
@@ -530,6 +563,22 @@ export const HeroEditPage = (props: Props) => {
 		setDirty(true);
 	};
 
+	// Several of the hero's state values in one change (XP, wealth, renown, titles, inventory, projects...)
+	const setHeroState = (changes: Partial<HeroState>) => {
+		const heroCopy = Utils.copy(hero);
+		heroCopy.state = { ...heroCopy.state, ...Utils.copy(changes) };
+		setHero(heroCopy);
+		setDirty(true);
+	};
+
+	// Customizations: a change made on a copy of the hero
+	const changeCustomizations = (change: (hero: Hero) => void) => {
+		const heroCopy = Utils.copy(hero);
+		change(heroCopy);
+		setHero(heroCopy);
+		setDirty(true);
+	};
+
 	const setNotes = (value: string) => {
 		const heroCopy = Utils.copy(hero);
 		heroCopy.state.notes = value;
@@ -584,7 +633,8 @@ export const HeroEditPage = (props: Props) => {
 	};
 
 	const saveChanges = () => {
-		props.saveChanges(hero);
+		// New UI: back to the hero's page the editor was opened from, rather than a new history entry for it
+		props.saveChanges(hero, newUI ? () => navigation.leaveHeroEdit(heroID!) : undefined);
 		setDirty(false);
 	};
 
@@ -604,7 +654,7 @@ export const HeroEditPage = (props: Props) => {
 		if (!newUI) {
 			return;
 		}
-		chrome.setBackHandler(() => confirmLeave(() => navigation.goToHeroView(heroID!)));
+		chrome.setBackHandler(() => confirmLeave(() => navigation.leaveHeroEdit(heroID!)));
 		return () => chrome.setBackHandler(null);
 	});
 
@@ -903,7 +953,7 @@ export const HeroEditPage = (props: Props) => {
 							secondary={
 								stacked ?
 									[]
-									: [ { key: 'cancel', label: 'Cancel', icon: <CloseOutlined />, onClick: () => confirmLeave(() => navigation.goToHeroView(heroID!)) } ]
+									: [ { key: 'cancel', label: 'Cancel', icon: <CloseOutlined />, onClick: () => confirmLeave(() => navigation.leaveHeroEdit(heroID!)) } ]
 							}
 							primary={{ key: 'save', label: stacked ? 'Save' : 'Save Changes', icon: <SaveOutlined />, disabled: !dirty, onClick: saveChanges }}
 							primaryInHeader={true}
@@ -933,6 +983,8 @@ export const HeroEditPage = (props: Props) => {
 									setPicture={setPicture}
 									setFolder={setFolder}
 									setNotes={setNotes}
+									setHeroState={setHeroState}
+									changeCustomizations={changeCustomizations}
 									setAncestry={setAncestry}
 									setCulture={setCulture}
 									setEnvironment={setEnvironment}
@@ -949,7 +1001,6 @@ export const HeroEditPage = (props: Props) => {
 									setComplication={setComplication}
 									setFeatureData={setFeatureData}
 									setFeaturesData={setFeaturesData}
-									setTutorialMode={setTutorialMode}
 									setExtensionIDs={setExtensionIDs}
 									setSourcebookIDs={setSettingIDs}
 									importSourcebook={props.importSourcebook}

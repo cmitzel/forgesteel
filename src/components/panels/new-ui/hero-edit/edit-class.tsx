@@ -176,7 +176,7 @@ export const ClassParts = (props: Props) => {
 						<EditCharacteristics heroClass={heroClass} setCharacteristics={props.setCharacteristics} />
 					</div>
 					{renderSubclasses()}
-					<Markdown text={heroClass.description} />
+					<Markdown className='nu-flow-description' text={heroClass.description} />
 				</div>
 			</EditPart>
 			{levels.map(renderLevel)}

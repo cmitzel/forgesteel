@@ -197,32 +197,15 @@ html[data-ui='new'] {
 		color: var(--nu-ink-muted);
 	}
 
-	// Skills and languages: the classic section flows in the part instead of filling and scrolling its own box
+	// Wide screens: the page header lines up with the centered rail and content (the header sits outside the sheet)
+	.hero-edit-page:has(.nu-hero-sheet--wide) .nu-page-toolbar-row {
+		max-width: var(--nu-page-max);
+		margin-inline: auto;
+	}
+
+	// Skills and languages
 	.nu-skills-intro {
 		color: var(--nu-ink-mid);
-	}
-
-	.nu-skills-part .hero-edit-content {
-		flex: none;
-		min-height: auto;
-		display: flex;
-		flex-direction: column;
-		gap: var(--nu-space-6);
-		overflow: visible;
-	}
-
-	.nu-skills-part .hero-edit-content .hero-edit-content-column {
-		flex: none;
-		padding: 0;
-		overflow: visible;
-	}
-
-	.nu-options-part .selectable-panel {
-		padding: 0;
-		border: none;
-		border-radius: 0;
-		background: none;
-		box-shadow: none;
 	}
 
 	// Desktop has nothing pinned (the page header sits above the scroller), but scroll-spy measures from the

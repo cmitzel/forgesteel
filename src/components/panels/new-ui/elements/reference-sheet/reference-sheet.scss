@@ -1,0 +1,163 @@
+// The rules reference (reference-sheet.tsx): tabs in the head, then the tab's content.
+html[data-ui='new'] {
+	// The tabs: a row that scrolls sideways on phones rather than wrapping
+	.nu-ref-tabs {
+		display: flex;
+		flex: 1 1 auto;
+		gap: var(--nu-space-1);
+		min-width: 0;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.nu-ref-tab {
+		appearance: none;
+		flex: 0 0 auto;
+		min-height: 40px;
+		margin: 0;
+		padding: 0 var(--nu-space-3);
+		border: 0;
+		border-bottom: 2px solid transparent;
+		background: transparent;
+		color: var(--nu-ink-muted);
+		font-family: var(--nu-font-chapter);
+		font-size: 14px;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		cursor: pointer;
+
+		&:hover {
+			color: var(--fs-text);
+		}
+
+		&:focus-visible {
+			outline-offset: -2px;
+		}
+	}
+
+	.nu-ref-tab--on {
+		border-bottom-color: var(--nu-gold);
+		color: var(--fs-text);
+	}
+
+	.nu-ref {
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-4);
+		padding: var(--nu-space-4);
+	}
+
+	.nu-ref-search {
+		max-width: 480px;
+	}
+
+	// Rules topics: each a row that opens to its text
+	.nu-ref-topics {
+		display: flex;
+		flex-direction: column;
+		border-top: 1px solid var(--nu-hairline);
+	}
+
+	.nu-ref-topic {
+		border-bottom: 1px solid var(--nu-hairline);
+	}
+
+	.nu-ref-topic-head {
+		appearance: none;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		width: 100%;
+		min-height: var(--nu-touch-min);
+		margin: 0;
+		padding: var(--nu-space-2) var(--nu-space-1);
+		border: 0;
+		background: transparent;
+		color: var(--fs-text);
+		font: inherit;
+		font-weight: 600;
+		text-align: left;
+		cursor: pointer;
+
+		&:hover {
+			background: var(--fs-hover-fill);
+		}
+
+		&:focus-visible {
+			outline-offset: -2px;
+		}
+	}
+
+	.nu-ref-topic-chevron {
+		color: var(--nu-gold-text);
+		font-size: 18px;
+	}
+
+	.nu-ref-topic-body {
+		max-width: var(--nu-measure);
+		padding: 0 var(--nu-space-1) var(--nu-space-4);
+	}
+
+	.nu-ref-none {
+		padding: var(--nu-space-4) 0;
+		color: var(--nu-ink-muted);
+	}
+
+	.nu-ref-group {
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-2);
+	}
+
+	.nu-ref-heading {
+		margin: var(--nu-space-2) 0 0;
+		color: var(--nu-gold-text);
+		font-family: var(--nu-font-chapter);
+		font-size: 13px;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+	}
+
+	// Conditions, skills and languages: name, then what it says
+	.nu-ref-list {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+		gap: var(--nu-space-3) var(--nu-space-6);
+	}
+
+	.nu-ref-entry {
+		padding-top: var(--nu-space-2);
+		border-top: 1px solid var(--nu-hairline);
+	}
+
+	.nu-ref-entry-name {
+		display: flex;
+		align-items: center;
+		gap: var(--nu-space-2);
+		color: var(--nu-ink-mid);
+		font-weight: 600;
+	}
+
+	.nu-ref-entry--on .nu-ref-entry-name {
+		color: var(--fs-text);
+	}
+
+	.nu-ref-mark {
+		color: var(--nu-gold);
+		font-size: 10px;
+	}
+
+	.nu-ref-entry-text {
+		color: var(--nu-ink-mid);
+		font-size: 15px;
+	}
+
+	.nu-ref-related {
+		margin-top: var(--nu-space-1);
+		color: var(--nu-ink-muted);
+		font-size: 14px;
+		font-style: italic;
+	}
+}

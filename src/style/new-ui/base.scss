@@ -37,6 +37,17 @@ html[data-ui='new'] :is(button, a, input, select, textarea, [tabindex]):focus-vi
 	outline-offset: 2px;
 }
 
+// Text fields show focus once, on their own border in the focus colour. Ant already marks a focused field's border (and adds a
+// glow), so the ring above on the input, or on the input inside a search box's wrapper, made two rings (a phone tap shows it).
+html[data-ui='new'] :is(.ant-input, .ant-input-number-input, .ant-input-affix-wrapper input):focus-visible {
+	outline: none;
+}
+
+html[data-ui='new'] :is(.ant-input-outlined:focus, .ant-input-outlined:focus-within, .ant-input-affix-wrapper-focused, .ant-input-number-focused) {
+	border-color: var(--nu-focus);
+	box-shadow: 0 0 0 1px var(--nu-focus);
+}
+
 html[data-ui='new'] .ant-spin-dot {
 	color: var(--nu-rust);
 }
@@ -78,4 +89,17 @@ html[data-ui='new'] :is(.ant-dropdown:not(.nu-sidebar-picker), .ant-dropdown-men
 	html[data-ui='new'] :is(input, select, textarea) {
 		font-size: 16px;
 	}
+}
+
+// Read by screen readers, not shown
+html[data-ui='new'] .nu-sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
 }

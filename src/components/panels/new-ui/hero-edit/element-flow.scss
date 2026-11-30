@@ -1,11 +1,20 @@
 // The picked element as one reading column, with its features in order. Reference: docs/new-ui/PLAN.md → Hero editor.
 html[data-ui='new'] {
+	// A section's content: one column, the width of the (centered) content area
 	.nu-flow {
 		display: flex;
 		flex-direction: column;
 		gap: var(--nu-space-6);
-		max-width: 760px;
 		width: 100%;
+	}
+
+	// Prose keeps a readable line length
+	.nu-flow-description,
+	.nu-think-intro,
+	.nu-think-questions,
+	.nu-options-intro,
+	.nu-skills-intro {
+		max-width: 75ch;
 	}
 
 	.nu-flow-body {
@@ -69,6 +78,13 @@ html[data-ui='new'] {
 		gap: var(--nu-space-2);
 		padding-top: var(--nu-space-4);
 		border-top: 1px solid var(--nu-hairline);
+	}
+
+	// First in its section: the section heading's rule is already above it
+	.nu-flow > .nu-flow-block:first-child,
+	.nu-flow > :first-child > .nu-flow-block:first-child {
+		padding-top: 0;
+		border-top: 0;
 	}
 
 	.nu-flow-block-head {

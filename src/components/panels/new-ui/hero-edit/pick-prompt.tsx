@@ -17,12 +17,17 @@ interface PickDialogProps {
 	pickedIDs?: string[];
 	// A line above the search about the whole list (see ElementPicker)
 	description?: ReactNode;
+	// Several can be picked: choosing adds or removes and keeps the dialog open, and Done closes it (see ElementPicker)
+	multiple?: boolean;
+	// Offer Random (see ElementPicker)
+	random?: boolean;
 	onClose: () => void;
 }
 
 /**
  * Choosing always happens in a dialog: a large one on wide screens, a sheet otherwise.
- * Each list has its own search, and Random draws from the rows the search leaves. Choosing closes the dialog.
+ * Each list has its own search, and Random draws from the rows the search leaves. Choosing closes the dialog, unless
+ * several can be picked, when Done does.
  */
 export const PickDialog = (props: PickDialogProps) => {
 	const layout = useLayout();
@@ -36,14 +41,18 @@ export const PickDialog = (props: PickDialogProps) => {
 			label: group.label,
 			items: group.items
 				.filter(item => Utils.textMatches([ item.element.name, item.element.description ], searchTerm))
-				.map(item => ({
-					...item,
-					onChoose: () => {
-						props.onClose();
-						Analytics.logElementSelected(item.element, item.kind);
-						item.onChoose();
-					}
-				}))
+				.map(item => (props.multiple
+					? item
+					: {
+						...item,
+						onChoose: () => {
+							props.onClose();
+							if (item.kind) {
+								Analytics.logElementSelected(item.element, item.kind);
+							}
+							item.onChoose();
+						}
+					}))
 		}))
 		.filter(group => group.items.length > 0);
 
@@ -53,6 +62,8 @@ export const PickDialog = (props: PickDialogProps) => {
 				groups={groups}
 				pickedIDs={props.pickedIDs}
 				description={props.description}
+				multiple={props.multiple}
+				random={props.random}
 				inlinePreview={!wide}
 				search={<Input className='nu-pick-search' placeholder='Search' allowClear={true} prefix={<SearchOutlined />} value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />}
 			/>
@@ -64,7 +75,7 @@ export const PickDialog = (props: PickDialogProps) => {
 			<AntModal
 				open={props.open}
 				title={props.title}
-				footer={null}
+				footer={props.multiple ? <Button type='primary' onClick={props.onClose}>Done</Button> : null}
 				width='min(1100px, 92vw)'
 				onCancel={props.onClose}
 				destroyOnHidden={true}
@@ -76,7 +87,7 @@ export const PickDialog = (props: PickDialogProps) => {
 	}
 
 	return (
-		<Sheet open={props.open} onClose={props.onClose} title={props.title}>
+		<Sheet open={props.open} onClose={props.onClose} title={props.title} foot={props.multiple ? <Button type='primary' block={true} onClick={props.onClose}>Done</Button> : undefined}>
 			{
 				props.open ?
 					picker

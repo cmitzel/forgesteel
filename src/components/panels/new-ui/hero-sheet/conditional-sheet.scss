@@ -1,0 +1,63 @@
+// The Conditional features sheet (conditional-sheet.tsx): the kit damage bonus options, then the play-time choices.
+html[data-ui='new'] {
+	.nu-cond-options {
+		display: flex;
+		flex-direction: column;
+		border: 1px solid var(--nu-hairline);
+		border-radius: var(--nu-radius-sm);
+	}
+
+	.nu-cond-option {
+		appearance: none;
+		display: grid;
+		grid-template-columns: auto 1fr auto;
+		align-items: center;
+		gap: var(--nu-space-3);
+		min-height: var(--nu-touch-min);
+		margin: 0;
+		padding: var(--nu-space-2) var(--nu-space-3);
+		border: 0;
+		border-top: 1px solid var(--nu-hairline);
+		background: transparent;
+		color: var(--fs-text);
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
+
+		&:first-child {
+			border-top: 0;
+		}
+
+		&:hover {
+			background: var(--fs-hover-fill);
+		}
+
+		&:focus-visible {
+			outline-offset: -2px;
+		}
+	}
+
+	.nu-cond-option--on {
+		box-shadow: inset 3px 0 0 var(--nu-gold);
+	}
+
+	.nu-cond-option-value {
+		font-family: var(--nu-font-chapter);
+		font-size: 18px;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.nu-cond-option-name {
+		color: var(--nu-ink-muted);
+		font-size: 14px;
+	}
+
+	.nu-cond-option-check {
+		color: var(--nu-gold);
+	}
+
+	.nu-vsheet > .nu-choice {
+		margin-top: var(--nu-space-3);
+	}
+}

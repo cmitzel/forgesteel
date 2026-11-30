@@ -1,6 +1,8 @@
 import { Button, Input } from 'antd';
 import { CurrentSectionBar, ScrollPageRail } from '@/components/controls/new-ui/scroll-page/scroll-page-nav';
 import { EditFolderButton, EditPortrait, EditableName } from '@/components/panels/new-ui/hero-edit/edit-identity';
+import { EditProjects, EditTitles, EditTreasures } from '@/components/panels/new-ui/hero-edit/edit-possessions';
+import { ElementFlow, FlowBlock } from '@/components/panels/new-ui/hero-edit/element-flow';
 import { HeroSheetMenuAction, JumpSection, SectionJump } from '@/components/panels/new-ui/elements/section-jump/section-jump';
 import { PickDialog, PickPrompt } from '@/components/panels/new-ui/hero-edit/pick-prompt';
 import { PickKey, PickSetters, getPickGroups, getPickedIDs } from '@/components/panels/new-ui/hero-edit/edit-pick-groups';
@@ -13,17 +15,19 @@ import { Characteristic } from '@/enums/characteristic';
 import { ClassParts } from '@/components/panels/new-ui/hero-edit/edit-class';
 import { Complication } from '@/models/complication';
 import { Culture } from '@/models/culture';
+import { EditCustomizations } from '@/components/panels/new-ui/hero-edit/edit-customizations';
+import { EditSkills } from '@/components/panels/new-ui/hero-edit/edit-skills';
+import { EditSourcebooks } from '@/components/panels/new-ui/hero-edit/edit-options';
 import { EditStatus } from '@/components/panels/new-ui/hero-edit/edit-marks';
 import { Element } from '@/models/element';
-import { ElementFlow } from '@/components/panels/new-ui/hero-edit/element-flow';
 import { Empty } from '@/components/controls/new-ui/sheet-card/sheet-card';
 import { FeatureData } from '@/models/feature';
 import { FeatureLogic } from '@/logic/feature-logic';
 import { FindSheet } from '@/components/panels/new-ui/elements/find-sheet/find-sheet';
 import { Hero } from '@/models/hero';
 import { HeroClass } from '@/models/class';
+import { HeroState } from '@/models/hero-state';
 import { PickerGroup } from '@/components/panels/new-ui/hero-edit/element-picker';
-import { Placeholder } from '@/components/controls/new-ui/placeholder/placeholder';
 import { SectionHead } from '@/components/controls/new-ui/section-head/section-head';
 import { Sourcebook } from '@/models/sourcebook';
 import { StatusMark } from '@/components/panels/new-ui/hero-edit/edit-part';
@@ -67,7 +71,11 @@ const URL_TARGETS: Record<string, string> = {
 	complication: 'complication',
 	selections: 'skills',
 	finish: 'skills',
-	details: 'options'
+	titles: 'titles',
+	treasures: 'treasures',
+	projects: 'projects',
+	customizations: 'customizations',
+	details: 'general'
 };
 
 interface SectionDef {
@@ -84,7 +92,7 @@ interface SectionDef {
 
 interface Props {
 	hero: Hero;
-	// The hero's sourcebooks, and those with the hero's approved extensions applied
+	// Every sourcebook, and the hero's own with its approved extensions applied
 	sourcebooks: Sourcebook[];
 	heroSourcebooks: Sourcebook[];
 	// The page from the URL, which scrolls the sheet to its section or part
@@ -95,6 +103,10 @@ interface Props {
 	setPicture: (value: string | null) => void;
 	setFolder: (value: string) => void;
 	setNotes: (value: string) => void;
+	// Several of the hero's state values in one change (titles, inventory, projects)
+	setHeroState: (changes: Partial<HeroState>) => void;
+	// Customizations: a change made on a copy of the hero
+	changeCustomizations: (change: (hero: Hero) => void) => void;
 	setAncestry: (ancestry: Ancestry | null) => void;
 	setCulture: (culture: Culture | null) => void;
 	setEnvironment: (id: string | null) => void;
@@ -112,7 +124,6 @@ interface Props {
 	setComplication: (complication: Complication | null) => void;
 	setFeatureData: (featureID: string, data: FeatureData) => void;
 	setFeaturesData: (updates: { featureID: string, data: FeatureData }[]) => void;
-	setTutorialMode: (value: TutorialMode) => void;
 	setExtensionIDs: (extensionIDs: string[]) => void;
 	setSourcebookIDs: (sourcebookIDs: string[]) => void;
 	importSourcebook: (sourcebook: Sourcebook) => void;
@@ -222,25 +233,36 @@ export const EditSheet = (props: Props) => {
 		});
 	}
 
+	// General: the books the hero draws on (they decide what every later step offers), then thinking about the hero
 	sections.push({
-		id: 'think',
-		label: 'Think',
+		id: 'general',
+		label: 'General',
 		content: (
 			<div className='nu-flow'>
-				<p className='nu-think-intro'>Before you choose anything, think about the hero you want to make.</p>
-				<ul className='nu-think-questions'>
-					{THINK_QUESTIONS.map(question => <li key={question}>{question}</li>)}
-				</ul>
-				<div className='nu-think-notes'>
-					<label className='nu-think-label' htmlFor='nu-hero-notes'>Notes</label>
-					<Input.TextArea
-						id='nu-hero-notes'
-						autoSize={{ minRows: 4 }}
-						value={hero.state.notes}
-						onChange={e => props.setNotes(e.target.value)}
-					/>
-					<div className='nu-think-helper'>Saved to your hero's notes.</div>
-				</div>
+				<EditSourcebooks
+					hero={hero}
+					sourcebooks={props.sourcebooks}
+					heroSourcebooks={heroSourcebooks}
+					setSourcebookIDs={props.setSourcebookIDs}
+					importSourcebook={props.importSourcebook}
+					setExtensionIDs={props.setExtensionIDs}
+				/>
+				<FlowBlock title='Think about your hero'>
+					<p className='nu-think-intro'>Before you choose anything, think about the hero you want to make.</p>
+					<ul className='nu-think-questions'>
+						{THINK_QUESTIONS.map(question => <li key={question}>{question}</li>)}
+					</ul>
+					<div className='nu-think-notes'>
+						<label className='nu-think-label' htmlFor='nu-hero-notes'>Notes</label>
+						<Input.TextArea
+							id='nu-hero-notes'
+							autoSize={{ minRows: 4 }}
+							value={hero.state.notes}
+							onChange={e => props.setNotes(e.target.value)}
+						/>
+						<div className='nu-think-helper'>Saved to your hero's notes.</div>
+					</div>
+				</FlowBlock>
 			</div>
 		)
 	});
@@ -333,21 +355,34 @@ export const EditSheet = (props: Props) => {
 				<div className='nu-skills-intro'>
 					The skills and languages your hero can pick, from every step, in one place, so you can see what you already have before you choose.
 				</div>
-				<Placeholder title='Skills & languages' comesWith='the new choice controls' meanwhile='settings' />
+				<EditSkills hero={hero} sourcebooks={heroSourcebooks} setFeaturesData={props.setFeaturesData} setFeatureData={props.setFeatureData} />
 			</div>
 		)
 	});
 
 	sections.push({
-		id: 'options',
-		label: 'Options',
-		content: (
-			<div className='nu-flow nu-options-part'>
-				<Placeholder title='Sourcebooks' meanwhile='settings' />
-				<Placeholder title='Tutorial mode' meanwhile='settings' />
-				<Placeholder title='Extensions' meanwhile='settings' />
-			</div>
-		)
+		id: 'titles',
+		label: 'Titles',
+		content: <EditTitles hero={hero} sourcebooks={heroSourcebooks} setHeroState={props.setHeroState} />
+	});
+
+	sections.push({
+		id: 'treasures',
+		label: 'Treasures',
+		content: <EditTreasures hero={hero} sourcebooks={heroSourcebooks} setHeroState={props.setHeroState} />
+	});
+
+	sections.push({
+		id: 'projects',
+		label: 'Projects',
+		content: <EditProjects hero={hero} sourcebooks={heroSourcebooks} setHeroState={props.setHeroState} />
+	});
+
+	sections.push({
+		id: 'customizations',
+		label: 'Customizations',
+		status: props.getStatus('customizations'),
+		content: <EditCustomizations hero={hero} sourcebooks={heroSourcebooks} changeHero={props.changeCustomizations} setFeatureData={props.setFeatureData} />
 	});
 
 	// Choices still open anywhere in the sheet, for the Next open choice action

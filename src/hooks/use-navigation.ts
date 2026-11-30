@@ -1,9 +1,10 @@
+import { useLocation, useNavigate } from 'react-router';
 import { HeroEditTab } from '@/models/hero';
 import { SourcebookElementKind } from '@/models/sourcebook';
-import { useNavigate } from 'react-router';
 
 export const useNavigation = () => {
 	const navigate = useNavigate();
+	const location = useLocation();
 
 	return {
 		goToWelcome: () => {
@@ -18,8 +19,17 @@ export const useNavigation = () => {
 		goToHeroView: (heroID: string) => {
 			return navigate(`/hero/view/${heroID}`);
 		},
-		goToHeroEdit: (heroID: string, page: HeroEditTab) => {
-			return navigate(`/hero/edit/${heroID}/${page}`);
+		// fromHeroView: opened from the hero's page, so leaving the editor can go back to that entry (see leaveHeroEdit)
+		goToHeroEdit: (heroID: string, page: HeroEditTab, fromHeroView: boolean = false) => {
+			return navigate(`/hero/edit/${heroID}/${page}`, fromHeroView ? { state: { fromHeroView: true } } : undefined);
+		},
+		// Leaving the editor for the hero's page: back to the entry it was opened from, or else in place of the editor,
+		// so the history never runs page > editor > page (where Back would bounce between them)
+		leaveHeroEdit: (heroID: string) => {
+			if ((location.state as { fromHeroView?: boolean } | null)?.fromHeroView) {
+				return navigate(-1);
+			}
+			return navigate(`/hero/view/${heroID}`, { replace: true });
 		},
 		goToLibrary: (kind: SourcebookElementKind, elementID?: string) => {
 			if (elementID) {

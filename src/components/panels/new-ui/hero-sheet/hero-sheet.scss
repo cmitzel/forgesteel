@@ -373,55 +373,6 @@ html[data-ui='new'] {
 		cursor: pointer;
 	}
 
-	.nu-skills {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
-		gap: var(--nu-space-4);
-	}
-
-	.nu-skills-list {
-		display: flex;
-		flex-direction: column;
-	}
-
-	.nu-skill {
-		appearance: none;
-		display: flex;
-		align-items: center;
-		gap: var(--nu-space-2);
-		min-height: 36px;
-		margin: 0;
-		padding: 0 var(--nu-space-1);
-		border: 0;
-		border-radius: var(--nu-radius-sm);
-		background: transparent;
-		color: var(--nu-ink-muted);
-		font: inherit;
-		text-align: left;
-
-		&:focus-visible {
-			outline: 2px solid var(--nu-focus);
-			outline-offset: -2px;
-		}
-	}
-
-	.nu-skill--on {
-		color: var(--fs-text);
-		font-weight: 600;
-
-		.nu-skill-mark {
-			color: var(--nu-gold);
-		}
-	}
-
-	.nu-skill--lost span:not(.nu-skill-mark) {
-		text-decoration: line-through;
-	}
-
-	.nu-skill-mark {
-		font-size: 10px;
-	}
-
 	.nu-notes {
 		box-sizing: border-box;
 		width: 100%;
@@ -466,6 +417,11 @@ html[data-ui='new'] {
 		margin: 0;
 		color: var(--nu-ink-muted);
 		font-size: 14px;
+	}
+
+	// The respite's choices: each its own block, apart from the note and from each other
+	.nu-vsheet > .nu-choice {
+		margin-top: var(--nu-space-3);
 	}
 
 	.nu-vsheet-muted {
@@ -838,7 +794,19 @@ html[data-ui='new'] {
 			flex: 1 1 100%;
 			gap: var(--nu-space-2);
 			min-width: 0;
-			margin: 14px 12px 0;
+			max-width: var(--nu-page-max);
+			margin: 14px auto 0;
+		}
+
+		// Centered on the content's edges like the rail and sections below (the vitals' text sits 18px inside each box)
+		.nu-vitals {
+			max-width: calc(var(--nu-page-max) + 36px);
+			margin-inline: auto;
+		}
+
+		.nu-hero-bar-header .nu-page-toolbar-row {
+			max-width: var(--nu-page-max);
+			margin-inline: auto;
 		}
 	}
 
@@ -906,52 +874,56 @@ html[data-ui='new'] {
 		font-variant-numeric: tabular-nums;
 	}
 
+	// Inside the chip, hugging the value like a superscript (as a skill's mark hugs its name), not out on its corner
 	.nu-hero-chip-mod {
-		position: absolute;
-		top: -6px;
-		right: -6px;
+		margin-left: -5px;
+		transform: translateY(-6px);
 	}
 
 	// #endregion
 
 	// #region Phone and tablet top
 
-	// The vitals sit with the header and scroll away; the section bar is all that stays pinned
+	// The vitals sit under the dark header and scroll away; the section bar is all that stays pinned. They're one ledger
+	// on the page, as the desktop ledger and the Size / Speed strip: cells divided by hairlines (the strip's background
+	// showing through a 1px gap), three over two
 	.nu-hero-top {
-		padding: var(--nu-space-2) var(--nu-space-4) var(--nu-space-3);
-		background: var(--fs-chrome);
-		border-bottom: 2px solid var(--nu-gold);
+		padding: var(--nu-space-3) var(--nu-space-4) var(--nu-space-2);
+		background: var(--fs-canvas);
 
 		.nu-vitals {
-			display: grid;
-			grid-template-columns: repeat(3, minmax(0, 1fr));
-			gap: 6px;
+			grid-template-columns: repeat(6, minmax(0, 1fr));
+			gap: 1px;
+			padding: 0;
+			border: 1px solid var(--nu-hairline);
+			border-radius: var(--nu-radius-sm);
+			background: var(--nu-hairline);
+			overflow: hidden;
 		}
 
 		.nu-vbox {
-			padding: 6px 4px;
-			border-color: rgba(232, 217, 139, 0.25);
-			background: rgba(242, 238, 227, 0.04);
-			color: var(--nu-chrome-text-active);
+			grid-column: span 2;
+			padding: 8px 4px;
+			border: 0;
+			border-radius: 0;
+			background: var(--fs-surface-raised);
+
+			&:nth-child(n + 4) {
+				grid-column: span 3;
+			}
+
+			// As the desktop ledger: the number turns gold
+			&:hover .nu-vbox-value {
+				color: var(--nu-gold-text);
+			}
+
+			&:focus-visible {
+				outline-offset: -2px;
+			}
 		}
 
-		.nu-vbox-caption,
-		.nu-vbox-line {
-			color: var(--nu-chrome-text);
-			font-size: 10px;
-			letter-spacing: 0.08em;
-		}
-
-		.nu-vbox-value {
-			font-size: 26px;
-		}
-
-		.nu-vbox-max {
-			font-size: 14px;
-		}
-
-		.nu-vbox-resource {
-			color: var(--nu-gold-soft);
+		.nu-vbox--alert {
+			box-shadow: inset 0 0 0 2px var(--nu-rust);
 		}
 	}
 
@@ -1015,14 +987,10 @@ html[data-ui='new'] {
 		vertical-align: -4px;
 	}
 
-	// Phone and tablet: the portrait and identity line join the dark block with the vitals
+	// Phone and tablet: the portrait and identity line join the dark header, closed by its gold rule
 	.nu-hero-scroll > .nu-page-toolbar-identity {
 		background: var(--fs-chrome);
-		border-bottom: 0;
-	}
-
-	.nu-hero-scroll > .nu-page-toolbar-identity + .nu-hero-sheet .nu-hero-top {
-		padding-top: 0;
+		border-bottom: 2px solid var(--nu-gold);
 	}
 }
 
@@ -1048,19 +1016,6 @@ html[data-ui='new'] .nu-hero-chip-stat {
 		font-variant-numeric: tabular-nums;
 		letter-spacing: 0;
 	}
-}
-
-// Read by screen readers, not shown
-html[data-ui='new'] .nu-sr-only {
-	position: absolute;
-	width: 1px;
-	height: 1px;
-	margin: -1px;
-	padding: 0;
-	overflow: hidden;
-	clip-path: inset(50%);
-	white-space: nowrap;
-	border: 0;
 }
 
 html[data-ui='new'] {

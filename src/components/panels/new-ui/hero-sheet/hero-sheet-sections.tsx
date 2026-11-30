@@ -29,6 +29,7 @@ import { HeroLogic } from '@/logic/hero-logic';
 import { HeroModalType } from '@/enums/hero-modal-type';
 import { InfoCircleOutlined } from '@ant-design/icons';
 import { Kit } from '@/models/kit';
+import { MarkList } from '@/components/controls/new-ui/mark-list/mark-list';
 import { Markdown } from '@/components/controls/markdown/markdown';
 import { Monster } from '@/models/monster';
 import { Placeholder } from '@/components/controls/new-ui/placeholder/placeholder';
@@ -479,34 +480,29 @@ const SkillsSection = (props: { ctx: HeroSheetContext }) => {
 					<p className='nu-ability-group-empty'>No skills yet.</p>
 					: null
 			}
-			<div className='nu-skills'>
-				{
-					shown.map(([ list, skills ]) => (
-						<div key={list} className='nu-skills-list'>
-							<div className='nu-sheet-card-title'>{list}</div>
-							{
-								skills.map(skill => {
-									const has = heroSkillNames.includes(skill);
-									const lost = cancelled.includes(skill);
-									const modifiers = has ? HeroLogic.getRollModifiersForSkill(hero, heroSkills.find(s => s.name === skill)!).map(f => f.data.modifier) : [];
-									return (
-										<div
-											key={skill}
-											className={has ? 'nu-skill nu-skill--on' : (lost ? 'nu-skill nu-skill--lost' : 'nu-skill')}
-											title={lost ? `${skill} (lost)` : undefined}
-										>
-											<span className='nu-sr-only'>{has ? 'Known: ' : (lost ? 'Lost: ' : '')}</span>
-											<span className='nu-skill-mark' aria-hidden='true'>{has ? '◆' : '◇'}</span>
-											<span>{skill}</span>
-											{modifiers.length > 0 ? <RollMark modifier={modifiers[0]} multiple={modifiers.length > 1} /> : null}
-										</div>
-									);
-								})
-							}
-						</div>
-					))
-				}
-			</div>
+			<MarkList
+				groups={shown.map(([ list, skills ]) => ({
+					label: list,
+					items: skills.map(skill => {
+						const has = heroSkillNames.includes(skill);
+						const lost = cancelled.includes(skill);
+						const modifiers = has ? HeroLogic.getRollModifiersForSkill(hero, heroSkills.find(s => s.name === skill)!).map(f => f.data.modifier) : [];
+						let state: 'on' | 'off' | 'lost' = 'off';
+						if (has) {
+							state = 'on';
+						} else if (lost) {
+							state = 'lost';
+						}
+						return {
+							key: skill,
+							name: skill,
+							state: state,
+							title: lost ? `${skill} (lost)` : undefined,
+							extra: modifiers.length > 0 ? <RollMark modifier={modifiers[0]} multiple={modifiers.length > 1} /> : undefined
+						};
+					})
+				}))}
+			/>
 		</>
 	);
 };
@@ -677,16 +673,16 @@ const TitlesSection = (props: { ctx: HeroSheetContext }) => {
 							<Markdown text={t.description} />
 						</Card>
 					))
-					: <Card><Empty text='No titles yet' action='Add title' onAction={() => props.ctx.onShowState(HeroModalType.Titles)} /></Card>
+					: <Card><Empty text='No titles yet' action='Add title' onAction={() => props.ctx.onEditHero('titles')} /></Card>
 			}
 			{
 				items.length > 0 ?
 					items.map(item => (
-						<Card key={item.id} title={<>{item.type} · <Link onClick={() => props.ctx.onShowState(HeroModalType.Inventory)}>{item.name}</Link></>}>
+						<Card key={item.id} title={<>{item.type} · <Link onClick={() => props.ctx.onEditHero('treasures')}>{item.name}</Link></>}>
 							<Markdown text={item.effect || item.description} />
 						</Card>
 					))
-					: <Card><Empty text='No trinkets, leveled treasures or consumables' action='Add item' onAction={() => props.ctx.onShowState(HeroModalType.Inventory)} /></Card>
+					: <Card><Empty text='No trinkets, leveled treasures or consumables' action='Add item' onAction={() => props.ctx.onEditHero('treasures')} /></Card>
 			}
 		</SheetGrid>
 	);
@@ -703,13 +699,13 @@ const ProjectsSection = (props: { ctx: HeroSheetContext }) => {
 				{
 					projects.length > 0 ?
 						projects.map(p => (
-							<Card key={p.id} title={<Link onClick={() => props.ctx.onShowState(HeroModalType.Projects)}>{p.name}</Link>}>
+							<Card key={p.id} title={<Link onClick={() => props.ctx.onEditHero('projects')}>{p.name}</Link>}>
 								<div className='nu-sheet-numbers'>
 									<span><b>{p.progress?.points ?? 0}</b> / {p.goal} points</span>
 								</div>
 							</Card>
 						))
-						: <Card><Empty text='No downtime projects' action='Start a project' onAction={() => props.ctx.onShowState(HeroModalType.Projects)} /></Card>
+						: <Card><Empty text='No downtime projects' action='Start a project' onAction={() => props.ctx.onEditHero('projects')} /></Card>
 				}
 			</SheetGrid>
 		</>
@@ -783,7 +779,7 @@ const NotesSection = (props: { ctx: HeroSheetContext }) => {
 };
 
 /**
- * The hero sheet's sections: the printed sheet's order on desktop, the table's order on phones (docs/new-ui/mockups).
+ * The hero sheet's sections, in the table's order (what's used in play first) on every screen.
  * Retinue and Other features only when the hero has them.
  */
 export const getHeroSheetSections = (ctx: HeroSheetContext, stacked: boolean): HeroSheetSection[] => {
@@ -801,8 +797,8 @@ export const getHeroSheetSections = (ctx: HeroSheetContext, stacked: boolean): H
 	const skills: HeroSheetSection = { id: 'skills', label: 'Skills', edits: editTab('selections'), headExtra: <SkillsKnownToggle />, content: <SkillsSection ctx={ctx} /> };
 	const ancestry: HeroSheetSection = { id: 'ancestry', label: 'Ancestry traits & perks', navLabel: 'Ancestry & perks', edits: editTab('ancestry'), content: <AncestrySection ctx={ctx} /> };
 	const abilities: HeroSheetSection = { id: 'abilities', label: 'Abilities', edits: editTab('class'), content: <AbilitiesSection ctx={ctx} /> };
-	const titles: HeroSheetSection = { id: 'titles', label: 'Titles & treasures', edits: [ ...edit('Titles', () => ctx.onShowState(HeroModalType.Titles)), ...edit('Treasures', () => ctx.onShowState(HeroModalType.Inventory)) ], content: <TitlesSection ctx={ctx} /> };
-	const projects: HeroSheetSection = { id: 'projects', label: 'Projects', edits: edit('Edit', () => ctx.onShowState(HeroModalType.Projects)), content: <ProjectsSection ctx={ctx} /> };
+	const titles: HeroSheetSection = { id: 'titles', label: 'Titles & treasures', edits: [ ...edit('Titles', () => ctx.onEditHero('titles')), ...edit('Treasures', () => ctx.onEditHero('treasures')) ], content: <TitlesSection ctx={ctx} /> };
+	const projects: HeroSheetSection = { id: 'projects', label: 'Projects', edits: editTab('projects'), content: <ProjectsSection ctx={ctx} /> };
 	const notes: HeroSheetSection = { id: 'notes', label: 'Notes', content: <NotesSection ctx={ctx} /> };
 
 	const retinueCount = HeroLogic.getCompanions(hero).length + HeroLogic.getFollowers(hero).length + HeroLogic.getRetainers(hero).length + HeroLogic.getSummons(hero).length + HeroLogic.getFixtures(hero).length;
@@ -811,11 +807,8 @@ export const getHeroSheetSections = (ctx: HeroSheetContext, stacked: boolean): H
 	const hasOther = (getOtherFeatures(hero).length > 0) || (HeroLogic.getConditionalFeatures(hero).length > 0) || HeroLogic.hasSelectableKitDamageBonuses(hero);
 	const other: HeroSheetSection | null = hasOther ? { id: 'other', label: 'Other features', content: <OtherSection ctx={ctx} /> } : null;
 
-	const sections = stacked ?
-		// Phone and tablet: what's used at the table first
-		[ characteristics, conditions, skills, abilities, retinue, equipment, heroClass, ancestry, culture, career, titles, projects, other, notes ]
-		// Desktop: the printed sheet's order (characteristics are in the top bar; conditions sit beside equipment on paper)
-		: [ equipment, conditions, heroClass, culture, career, skills, ancestry, abilities, retinue, titles, projects, other, notes ];
+	// What's used at the table first, the same on every screen; desktop has the characteristics in its top bar instead
+	const sections = [ stacked ? characteristics : null, conditions, skills, abilities, retinue, equipment, heroClass, ancestry, culture, career, titles, projects, other, notes ];
 
 	return sections.filter(s => s !== null);
 };

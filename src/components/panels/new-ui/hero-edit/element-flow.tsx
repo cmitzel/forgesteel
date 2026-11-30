@@ -71,9 +71,10 @@ export const FeatureList = (props: FeatureListProps) => {
 							{
 								choice ?
 									(
+										// Companions, retainers and summons pick monsters, which need the Library's monster cards
 										isSupportedChoice(feature) ?
 											<ChoiceControl feature={feature} hero={props.hero} sourcebooks={props.sourcebooks} setData={props.setFeatureData} />
-											: <Placeholder inline={true} title={`Choice: ${feature.name}`} comesWith='the new choice controls' meanwhile='settings' />
+											: <Placeholder inline={true} title={`Choice: ${feature.name}`} comesWith={'the Library\'s monster cards'} meanwhile='settings' />
 									)
 									: <FeatureCard feature={feature} hero={props.hero} sourcebooks={props.sourcebooks} bare={true} onSelectAbility={props.onSelectAbility} />
 							}

@@ -1,5 +1,5 @@
+import { InfoCircleOutlined, LeftOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import { KeyboardEvent, ReactNode, useRef, useState } from 'react';
-import { LeftOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import { Button } from 'antd';
 import { Collections } from '@/utils/collections';
 import { Element } from '@/models/element';
@@ -16,6 +16,8 @@ const SUMMARY_LENGTH = 110;
  */
 export const summarise = (text: string): string => {
 	const plain = text
+		// A link keeps its text
+		.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
 		.replace(/[*_#>`]/g, '')
 		.replace(/\s+/g, ' ')
 		.trim();
@@ -33,8 +35,8 @@ export interface PickerItem {
 	summary: string;
 	// What's being picked: searched by its name and description, and logged when chosen
 	element: Element;
-	// Its kind for the log, e.g. "Ancestry"
-	kind: string;
+	// Its kind for the log, e.g. "Ancestry"; without one, picking it isn't logged
+	kind?: string;
 	preview: ReactNode;
 	onChoose: () => void;
 }
@@ -56,6 +58,11 @@ interface Props {
 	// What's already picked (the current pick, or a choice's picks so far): listed greyed out with a check, previewable
 	// but not chosen again, and skipped by Random
 	pickedIDs?: string[];
+	// Several can be picked (pickedIDs are the ones in): tapping a row adds or removes it, picked rows show a check
+	// without greying, and there's no Random
+	multiple?: boolean;
+	// Offer Random (the default); off where a random pick makes no sense, e.g. a setting
+	random?: boolean;
 }
 
 /**
@@ -66,6 +73,7 @@ export const ElementPicker = (props: Props) => {
 	const layout = useLayout();
 	const wide = layout === 'wide';
 	const chooseLabel = props.chooseLabel ?? 'Choose';
+	const multiple = !!props.multiple;
 	const items = props.groups.flatMap(group => group.items);
 
 	const [ highlightID, setHighlightID ] = useState<string | null>(null);
@@ -95,12 +103,21 @@ export const ElementPicker = (props: Props) => {
 		Collections.draw(choosable)?.onChoose();
 	};
 
-	// The preview's Choose button; a picked one can't be chosen again
-	const chooseButton = (item: PickerItem, onChoose: () => void, block: boolean) => (
-		<Button type='primary' block={block} disabled={isPicked(item)} onClick={onChoose}>
-			{isPicked(item) ? 'Already chosen' : `${chooseLabel} ${item.name}`}
-		</Button>
-	);
+	// The preview's Choose button; a picked one can't be chosen again, unless several can be picked, when it's taken out
+	const chooseButton = (item: PickerItem, onChoose: () => void, block: boolean) => {
+		if (multiple) {
+			return (
+				<Button type={isPicked(item) ? 'default' : 'primary'} block={block} onClick={item.onChoose}>
+					{isPicked(item) ? `Remove ${item.name}` : `${chooseLabel} ${item.name}`}
+				</Button>
+			);
+		}
+		return (
+			<Button type='primary' block={block} disabled={isPicked(item)} onClick={onChoose}>
+				{isPicked(item) ? 'Already chosen' : `${chooseLabel} ${item.name}`}
+			</Button>
+		);
+	};
 
 	const moveHighlight = (event: KeyboardEvent<HTMLDivElement>) => {
 		if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
@@ -120,15 +137,25 @@ export const ElementPicker = (props: Props) => {
 
 	const renderRow = (item: PickerItem) => {
 		const isActive = wide && item.id === active?.id;
-		const className = [ 'nu-picker-row', isActive ? 'nu-picker-row--active' : '', isPicked(item) ? 'nu-picker-row--picked' : '' ].filter(c => !!c).join(' ');
-		return (
+		const pickedClass = multiple ? 'nu-picker-row--on' : 'nu-picker-row--picked';
+		const className = [ 'nu-picker-row', isActive ? 'nu-picker-row--active' : '', isPicked(item) ? pickedClass : '' ].filter(c => !!c).join(' ');
+		const row = (
 			<button
 				key={item.id}
 				type='button'
 				className={className}
 				aria-current={isActive ? 'true' : undefined}
+				aria-pressed={multiple ? isPicked(item) : undefined}
 				aria-label={item.label ? `${item.name}${item.summary ? `. ${item.summary}` : ''}` : undefined}
-				onClick={() => pick(item)}
+				onClick={() => {
+					if (multiple) {
+						// Adds or removes it; wide, its preview shows beside the list too
+						setHighlightID(item.id);
+						item.onChoose();
+					} else {
+						pick(item);
+					}
+				}}
 			>
 				<span className='nu-picker-row-name'>
 					<span className='nu-picker-row-text'>{item.label ?? item.name}</span>
@@ -137,6 +164,16 @@ export const ElementPicker = (props: Props) => {
 				{item.summary ? <span className='nu-picker-row-summary'>{item.summary}</span> : null}
 			</button>
 		);
+		if (multiple && !wide) {
+			// The row's tap adds or removes it, so its preview is behind a button of its own
+			return (
+				<div key={item.id} className='nu-picker-row-wrap'>
+					{row}
+					<Button type='text' className='nu-picker-row-info' icon={<InfoCircleOutlined />} aria-label={`About ${item.name}`} onClick={() => pick(item)} />
+				</div>
+			);
+		}
+		return row;
 	};
 
 	const list = (
@@ -144,7 +181,7 @@ export const ElementPicker = (props: Props) => {
 			{props.description ? <div className='nu-picker-description'>{props.description}</div> : null}
 			<div className='nu-picker-tools'>
 				{props.search ?? null}
-				<Button icon={<ThunderboltOutlined />} disabled={choosable.length === 0} onClick={chooseRandom}>Random</Button>
+				{multiple || (props.random === false) ? null : <Button icon={<ThunderboltOutlined />} disabled={choosable.length === 0} onClick={chooseRandom}>Random</Button>}
 			</div>
 			<div className='nu-picker-list' ref={listRef} onKeyDown={moveHighlight}>
 				{

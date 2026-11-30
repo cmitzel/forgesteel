@@ -1,0 +1,89 @@
+// The ability editor (ability-editor.tsx): the live card, then the form; side by side when there's room.
+html[data-ui='new'] {
+	.nu-abed {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: var(--nu-space-6);
+		padding: var(--nu-space-4);
+	}
+
+	@media (width >= 900px) {
+		.nu-abed {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+			align-items: start;
+		}
+
+		// The card stays in view while the form scrolls
+		.nu-abed-preview {
+			position: sticky;
+			top: 0;
+		}
+	}
+
+	.nu-abed-form {
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-4);
+
+		.ant-select {
+			width: 100%;
+		}
+	}
+
+	.nu-abed-field {
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-2);
+	}
+
+	// A distance or a part: its own small block with its controls in the head
+	.nu-abed-item {
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-2);
+		padding: var(--nu-space-3);
+		border: 1px solid var(--nu-hairline);
+		border-radius: var(--nu-radius-sm);
+	}
+
+	.nu-abed-item-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--nu-space-2);
+	}
+
+	.nu-abed-item-title {
+		font-family: var(--nu-font-chapter);
+		font-size: 14px;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	.nu-abed-item-actions {
+		display: flex;
+		gap: var(--nu-space-1);
+	}
+
+	.nu-abed-steppers {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--nu-space-3);
+
+		.nu-stepper {
+			flex: 0 1 200px;
+		}
+	}
+
+	.nu-abed-add {
+		align-self: flex-start;
+	}
+
+	.nu-abed-adds {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--nu-space-2);
+	}
+}

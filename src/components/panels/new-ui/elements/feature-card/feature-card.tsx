@@ -1,4 +1,4 @@
-import { Feature, FeatureChoice, FeatureClassAbility, FeaturePackage, FeaturePerk, FeaturePotencyResistance, FeatureSurgeGain } from '@/models/feature';
+import { Feature, FeatureChoice, FeatureClassAbility, FeatureHeroicResource, FeaturePackage, FeaturePerk, FeaturePotencyResistance, FeatureSurgeGain } from '@/models/feature';
 import { Ability } from '@/models/ability';
 import { AbilityLogic } from '@/logic/ability-logic';
 import { Card } from '@/components/controls/new-ui/sheet-card/sheet-card';
@@ -182,6 +182,14 @@ const SurgeGainBody = (props: { feature: FeatureSurgeGain }) => {
 	);
 };
 
+// A choice's picks by name, or else what to choose (unless its own text already says so)
+const Picked = (props: { feature: Feature, label: string, names: string[] }) => {
+	if (props.names.length > 0) {
+		return <Stat label={props.label} value={props.names.join(', ')} />;
+	}
+	return props.feature.description ? null : <Instruction feature={props.feature} />;
+};
+
 // A labelled value under the text
 const Stat = (props: { label: string, value: string }) => (
 	<div className='nu-feature-stat'>
@@ -189,6 +197,9 @@ const Stat = (props: { label: string, value: string }) => (
 		<span>{props.value}</span>
 	</div>
 );
+
+// "Magic abilities", or every ability when no keywords are given
+const abilitiesWith = (keywords: string[]) => (keywords.length > 0 ? `${keywords.join(', ')} abilities` : 'Abilities');
 
 // The common mechanical features, as a short labelled line, so the shared details renderer is only a last resort
 const getSummary = (feature: Feature) => {
@@ -224,6 +235,28 @@ const getSummary = (feature: Feature) => {
 					{feature.data.armor.length > 0 ? <Stat label='Armor' value={feature.data.armor.join(', ')} /> : null}
 				</>
 			);
+		// Changes to abilities with these keywords ("Magic abilities · +2 fire damage")
+		case FeatureType.AbilityCost:
+			return <Stat label={abilitiesWith(feature.data.keywords)} value={`Heroic resource cost ${feature.data.modifier >= 0 ? '+' : ''}${feature.data.modifier}`} />;
+		case FeatureType.AbilityDamage:
+			return <Stat label={abilitiesWith(feature.data.keywords)} value={`${FormatLogic.getModifier(feature.data)} ${feature.data.damageType.toLowerCase()}`} />;
+		case FeatureType.AbilityDistance:
+			return <Stat label={abilitiesWith(feature.data.keywords)} value={`${FormatLogic.getModifier(feature.data)} distance`} />;
+		case FeatureType.AbilityKeyword:
+			return (
+				<>
+					{feature.data.toAdd.length > 0 ? <Stat label={abilitiesWith(feature.data.keywords)} value={`Gain ${feature.data.toAdd.join(', ')}`} /> : null}
+					{feature.data.toRemove.length > 0 ? <Stat label={abilitiesWith(feature.data.keywords)} value={`Lose ${feature.data.toRemove.join(', ')}`} /> : null}
+				</>
+			);
+		case FeatureType.ConditionImmunity:
+			return <Stat label='Can’t be' value={feature.data.conditions.join(', ')} />;
+		case FeatureType.HeroicResourceGain:
+			return <Stat label={`+${feature.data.value}${feature.data.frequency !== ResourceGainFrequency.AtWill ? ` ${feature.data.frequency}` : ''}`} value={feature.data.trigger} />;
+		case FeatureType.SwitchValue:
+			return <Stat label={feature.data.switch} value={feature.data.value} />;
+		case FeatureType.AddOn:
+			return <Stat label='Add-on' value={`${feature.data.category} · ${feature.data.cost} ${feature.data.cost === 1 ? 'pt' : 'pts'}${feature.data.repeatable ? ' · repeatable' : ''}`} />;
 		default:
 			return null;
 	}
@@ -262,6 +295,68 @@ const Body = (props: { feature: Feature, hero: Hero, sourcebooks?: Sourcebook[],
 			return <PotencyResistanceBody feature={props.feature} />;
 		case FeatureType.SurgeGain:
 			return <SurgeGainBody feature={props.feature} />;
+		case FeatureType.HeroicResource:
+			return <HeroicResourceBody feature={props.feature} hero={props.hero} sourcebooks={props.sourcebooks} onSelectAbility={props.onSelectAbility} />;
+		// A feature carried inside another: shown as itself
+		case FeatureType.ForController:
+		case FeatureType.TaggedFeature:
+			return (
+				<>
+					<Text feature={props.feature.data.feature} hero={props.hero} />
+					<Body feature={props.feature.data.feature} hero={props.hero} sourcebooks={props.sourcebooks} onSelectAbility={props.onSelectAbility} />
+				</>
+			);
+		case FeatureType.SwitchOptions: {
+			// The option the hero's switch is set to, else the default; with neither, every option under its value
+			const data = props.feature.data;
+			const value = HeroLogic.getFeatures(props.hero)
+				.map(f => f.feature)
+				.find(f => (f.type === FeatureType.SwitchValue) && (f.data.switch === data.switch));
+			const chosen = value?.type === FeatureType.SwitchValue ? data.options.find(o => o.value === value.data.value)?.feature : undefined;
+			const shown = chosen ?? data.defaultOption;
+			return shown ?
+				<Parts features={[ shown ]} parentName={getName(props.feature, props.hero)} hero={props.hero} sourcebooks={props.sourcebooks} onSelectAbility={props.onSelectAbility} />
+				: <Parts features={data.options.map(o => ({ ...o.feature, name: o.value }))} hero={props.hero} sourcebooks={props.sourcebooks} onSelectAbility={props.onSelectAbility} />;
+		}
+		// Choices: what was picked, or else what to choose (unless the text already says)
+		case FeatureType.Kit:
+			return <Picked feature={props.feature} label={props.feature.data.selected.length === 1 ? 'Kit' : 'Kits'} names={props.feature.data.selected.map(k => k.name)} />;
+		case FeatureType.Domain:
+			return <Picked feature={props.feature} label={props.feature.data.selected.length === 1 ? 'Domain' : 'Domains'} names={props.feature.data.selected.map(d => d.name)} />;
+		case FeatureType.AncestryChoice:
+			return <Picked feature={props.feature} label='Ancestry' names={props.feature.data.selected ? [ props.feature.data.selected.name ] : []} />;
+		case FeatureType.Complication:
+			return <Picked feature={props.feature} label='Complication' names={props.feature.data.selected ? [ props.feature.data.selected.name ] : []} />;
+		case FeatureType.ItemChoice:
+			return <Picked feature={props.feature} label={props.feature.data.selected.length === 1 ? 'Item' : 'Items'} names={props.feature.data.selected.map(i => i.name)} />;
+		case FeatureType.TitleChoice:
+			return <Picked feature={props.feature} label={props.feature.data.selected.length === 1 ? 'Title' : 'Titles'} names={props.feature.data.selected.map(t => t.name)} />;
+		case FeatureType.SkillCancelChoice:
+			return <Picked feature={props.feature} label='Lost' names={props.feature.data.selected} />;
+		case FeatureType.DomainFeature:
+		case FeatureType.TaggedFeatureChoice:
+			return props.feature.data.selected.length > 0 ?
+				<Parts features={props.feature.data.selected} hero={props.hero} sourcebooks={props.sourcebooks} onSelectAbility={props.onSelectAbility} />
+				: <Picked feature={props.feature} label='' names={[]} />;
+		case FeatureType.AncestryFeatureChoice:
+			return props.feature.data.selected ?
+				<Parts features={[ props.feature.data.selected ]} hero={props.hero} sourcebooks={props.sourcebooks} onSelectAbility={props.onSelectAbility} />
+				: <Picked feature={props.feature} label='' names={[]} />;
+		// Monsters the hero brings: by name for now (their stat blocks come with the Library's monster cards)
+		case FeatureType.Summon:
+			return <Picked feature={props.feature} label={props.feature.data.summons.length === 1 ? 'Summon' : 'Summons'} names={props.feature.data.summons.map(m => m.monster.name)} />;
+		case FeatureType.SummonChoice:
+			return <Picked feature={props.feature} label={props.feature.data.selected.length === 1 ? 'Summon' : 'Summons'} names={props.feature.data.selected.map(m => m.monster.name)} />;
+		case FeatureType.Companion:
+			return <Picked feature={props.feature} label='Companion' names={props.feature.data.selected ? [ props.feature.data.selected.name ] : []} />;
+		case FeatureType.Retainer:
+			return <Picked feature={props.feature} label='Retainer' names={props.feature.data.selected ? [ props.feature.data.selected.name ] : []} />;
+		case FeatureType.Follower:
+			return <Stat label='Follower' value={props.feature.data.follower.name} />;
+		case FeatureType.Fixture:
+			return <Stat label='Fixture' value={props.feature.data.fixture.name} />;
+		case FeatureType.SummonFormation:
+			return <Parts features={props.feature.data.minionFeatures} hero={props.hero} sourcebooks={props.sourcebooks} onSelectAbility={props.onSelectAbility} />;
 		case FeatureType.Text:
 		case FeatureType.PackageContent:
 			return null;
@@ -274,6 +369,30 @@ const Body = (props: { feature: Feature, hero: Hero, sourcebooks?: Sourcebook[],
 			return getSummary(props.feature) ?? <Placeholder inline={true} title={`${props.feature.type} details`} meanwhile='none' />;
 		}
 	}
+};
+
+// A class's heroic resource: how it's gained (with the hero's own numbers), its details, then what it does at each threshold
+const HeroicResourceBody = (props: { feature: FeatureHeroicResource, hero: Hero, sourcebooks?: Sourcebook[], onSelectAbility?: (ability: Ability) => void }) => {
+	const data = HeroLogic.getHeroicResources(props.hero).find(r => r.name === props.feature.name) ?? props.feature.data;
+	return (
+		<>
+			{
+				data.gains.map((g, n) => (
+					<Stat key={n} label={`+${g.value}${g.frequency !== ResourceGainFrequency.AtWill ? ` ${g.frequency}` : ''}`} value={g.trigger} />
+				))
+			}
+			{data.details ? <Markdown className='nu-feature-text' text={withRulesGlyphs(AbilityLogic.getTextEffect(data.details, props.hero))} /> : null}
+			{
+				data.thresholds.map(t => (
+					<div key={t.feature.id} className='nu-feature-part'>
+						<Stat label='At' value={`${props.feature.name} ${t.value}+${t.level > 1 ? ` (from level ${t.level})` : ''}`} />
+						<Text feature={t.feature} hero={props.hero} />
+						<Body feature={t.feature} hero={props.hero} sourcebooks={props.sourcebooks} onSelectAbility={props.onSelectAbility} />
+					</div>
+				))
+			}
+		</>
+	);
 };
 
 /**

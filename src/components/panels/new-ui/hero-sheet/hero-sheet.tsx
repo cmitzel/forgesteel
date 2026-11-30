@@ -19,7 +19,7 @@ interface Props extends HeroSheetContext {
 	findOpen: boolean;
 	onOpenFind: () => void;
 	onCloseFind: () => void;
-	// At the foot of the section rail (desktop) and the section menu (phone): Export, Hero options...
+	// At the foot of the section rail (desktop) and the section menu (phone): Export, Tutorial mode...
 	actions: HeroSheetMenuAction[];
 	// Desktop: the page's header (portrait, name, identity line, actions), the first row of the top bar
 	header?: ReactNode;

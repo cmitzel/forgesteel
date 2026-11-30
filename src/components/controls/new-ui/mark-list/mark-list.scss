@@ -1,0 +1,81 @@
+// MarkList (mark-list.tsx): names in groups marked ◆ / ◇, as the character sheet lists skills.
+html[data-ui='new'] {
+	// Groups side by side, wide enough that a line holds several names
+	.nu-skills {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+		gap: var(--nu-space-3) var(--nu-space-6);
+	}
+
+	// A group: its heading, then its names wrapping along the line
+	.nu-skills-list {
+		display: flex;
+		flex-flow: row wrap;
+		// Its lines stay together at the top when a taller list beside it stretches the row
+		align-content: flex-start;
+		column-gap: var(--nu-space-2);
+
+		.nu-sheet-card-title {
+			flex: 0 0 100%;
+		}
+	}
+
+	.nu-skill {
+		appearance: none;
+		display: flex;
+		align-items: center;
+		gap: var(--nu-space-2);
+		min-height: 36px;
+		margin: 0;
+		padding: 0 var(--nu-space-1);
+		border: 0;
+		border-radius: var(--nu-radius-sm);
+		background: transparent;
+		color: var(--nu-ink-muted);
+		font: inherit;
+		text-align: left;
+
+		&:focus-visible {
+			outline: 2px solid var(--nu-focus);
+			outline-offset: -2px;
+		}
+	}
+
+	.nu-skill--on {
+		color: var(--fs-text);
+		font-weight: 600;
+
+		// After the name, hugging it (closer than the next name's mark), so a ▲ reads as this skill's
+	.nu-skill-extra {
+		margin-left: 3px;
+		white-space: nowrap;
+	}
+
+	.nu-skill-mark {
+			color: var(--nu-gold);
+		}
+	}
+
+	.nu-skill--lost span:not(.nu-skill-mark) {
+		text-decoration: line-through;
+	}
+
+	// Editor: tap to take it or give it up
+	.nu-skill--toggle {
+		cursor: pointer;
+
+		&:hover {
+			background: var(--fs-hover-fill);
+		}
+	}
+
+	// Editor: no choice has room for it
+	.nu-skill--unavailable {
+		opacity: 0.45;
+		cursor: not-allowed;
+	}
+
+	.nu-skill-mark {
+		font-size: 10px;
+	}
+}

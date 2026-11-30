@@ -38,14 +38,14 @@ Read these before writing code:
 - `useLayout()`: compact (< 600px), medium, wide (≥ 1024px).
 - Wide: the left Sidebar (shield and wordmark, Heroes, Library with its kinds, Session; Reference, Settings, Warehouse, Collapse). Compact and medium: the header bar and BottomNav (Heroes, Library, Session, More). The classic footer is hidden.
 - `PageToolbar` on every page: eyebrow, title, secondary actions, one primary, a ⋯ menu (a bottom sheet of actions on phones).
-- `Sheet`: a bottom sheet on compact (grip, swipe down, Back closes it), a 440px side sheet from medium up, a large dialog variant for Reference. It draws its own head (eyebrow, title or a control), scrolling content and pinned foot. A sheet never opens another sheet.
+- `Sheet`: a bottom sheet on compact (grip, swipe down, Back closes it), a 440px side sheet from medium up, a large dialog variant for Reference. It draws its own head (eyebrow, title or a control), scrolling content and pinned foot. A sheet never opens another sheet, except the picker (or a pick's card) for a choice inside it (the respite and conditional features); Back closes the top one.
 
 ### Hero sheet
 
 One scrolling page that reads like the printed character sheet (DESIGN.md → "Hero sheet"; mockups `HeroSheet`, `PhoneHeroSheet`, `PhoneSheet*` and friends).
 
 - **Header and vitals.** Desktop: a two-row ledger (portrait, name, identity line, Edit, Sheet | Classic switch, ⋯; then the vitals as divided cells and five characteristic chips with Size, Speed, Disengage, Stability). Phone and tablet: the vitals scroll away with the header and only the current-section bar is pinned. Each vital (Stamina, Recoveries, Victories, the heroic resource, Surges) opens its own sheet with a stepper.
-- **Sections**, in the printed sheet's order on desktop and the table's order on phones: Characteristics & resources, Equipment & kit, Conditions, Class features, Culture, Career & complication, Skills (read-only, "Show unknown" switch), Ancestry traits & perks, Abilities (book-style cards in usage groups, each group with a "Standard Maneuvers ⓘ" sheet), Titles & treasures, Projects, Notes and roll modifiers; Retinue and Other features only when the hero has them.
+- **Sections**, in the table's order (what's used in play first) on every screen (decided 2026-11-29): Characteristics & resources (phones and tablets; desktop has them in the top bar), Conditions, Skills (read-only, "Show unknown" switch), Abilities (book-style cards in usage groups, each group with a "Standard Maneuvers ⓘ" sheet), Retinue, Equipment & kit, Class features, Ancestry traits & perks, Culture, Career & complication, Titles & treasures, Projects, Other features, Notes and roll modifiers; Retinue and Other features only when the hero has them.
 - **Nothing appears twice**; potency shows resolved inside ability text and as a reference on the Surges sheet.
 - **Getting around.** Desktop: the notched section rail with scroll-spy. Phone and tablet: the current-section bar, a **Jump** button and menu, and a **Find** button that opens the Find sheet (matches per card; picking one scrolls there and highlights it).
 - **Ability sheet**: the card (with Customize and Done, no tabs), "Customized" marked on the card, "Reset to default".
@@ -55,11 +55,18 @@ One scrolling page that reads like the printed character sheet (DESIGN.md → "H
 
 One continuous scroll in book order, with the hero sheet's navigation (decided 2026-11-26).
 
-- **Sections:** Name & portrait (phones only; the header has it elsewhere), Think (questions and notes), Ancestry, Background (parts Culture, Career), Class (Class, then a part per level; levels below the current one with nothing open start collapsed), Complication (optional), Skills & languages, Options.
+- **Sections:** Name & portrait (phones only; the header has it elsewhere), General (sourcebooks and extensions, then the think-about-your-hero questions and notes), Ancestry, Background (parts Culture, Career), Class (Class, then a part per level; levels below the current one with nothing open start collapsed), Complication (optional), Skills & languages, Titles, Treasures, Projects, Customizations.
+- **Wide screens** (decided 2026-11-29, after comparing two columns, full width, and a left column): the sheet and the editor are one centered block, the rail and a single content column no wider than `--nu-page-max` (1196px), with the page header, vitals and characteristic chips lined up on the same edges. Prose keeps a readable line length (75ch); the sheet's cards still masonry within the column. Below that width nothing changes.
 - Rail and Jump menu show each section's ✓ / ● / ○ mark and open count; pinned headings carry the pick (`ANCESTRY · DWARF ● 2 [Change]`); **Next open choice** in the rail and the Jump menu.
 - **Picking is always a dialog** (`PickDialog`: list + ElementView preview, search, Random; a large dialog on desktop, a sheet on phones). Every pick is logged as the classic select dialogs do. Change reopens it.
 - Identity in the header: portrait, name edited in place with name suggestions, identity line, folder button.
 - `/hero/edit/:id/:page` URLs open the page scrolled to that section or part.
+- **Building happens here, not on the sheet** (decided 2026-11-29): the sheet's Edit links jump to the editor's section (Level Up to Class), and the sheet keeps only in-play changes (vitals, conditions, the dice roller, respite). XP, wealth and renown change at the table, so they're steppers in the sheet's Victories panel, not in the editor (as D&D Beyond keeps currency and XP on its sheet).
+- **Titles and Treasures** reuse the title and item choice controls with no limit (`count: -1`) over the hero's own titles and inventory; consumables get a quantity stepper; the leveled-item limit warns; free notes for other belongings. **Projects**: project points, then each project as a picked row with its progress (and name and goal when custom), and Start a project (`ChoiceLogic.getProjectOptions`).
+- **Conditional features** (the sheet's Other features): a sheet with the kit damage bonus to use, when the hero's kits give different ones, then the toggles and choices made in play (`ConditionalSheet`, on `HeroLogic.getSelectableKitDamageBonuses`).
+- **Rules reference**: one dialog for the sidebar's Reference and the sheet's rules links (on their tab): rules topics with search, conditions, skills and languages (the hero's marked), standard abilities (`ReferenceSheet`, on `ReferenceLogic`, which the classic reference uses too).
+- **Customizations** (decided 2026-11-29): what the hero has beyond the rules (classic's Customize hero) is building, so it's the editor's last section, not a sheet menu entry. Each one shows what it grants with its fields under it, choices use the choice control, and Add opens a picker of the kinds (`EditCustomizations`, on `CustomizationLogic`, which the classic dialog uses too). A custom ability opens the new ability editor (`AbilityEditor`, on `AbilityEditLogic`, which the classic editor uses too) with its card live beside the form; retainers and companions wait for the monster cards.
+- **Sourcebooks first** (decided 2026-11-29): they decide what every later step offers, so they open the General section, with import, and then the extensions aimed at the hero's build (shown only when a sourcebook has some). Each is a summary row whose Change opens the picker in its multi-select mode (`EditSourcebooks`, on `SourcebookLogic` and `HeroLogic.getExtensionTargetIDs`). **Tutorial mode** is a play setting (the group moves through its stages as it learns), so it's in the hero sheet's ⋯ / section menu (`TutorialModeDialog`, on `TutorialLogic`), not the editor.
 
 ### Building blocks so far
 
@@ -69,17 +76,13 @@ Card (the one card frame), Sheet, Placeholder, Portrait (from the shared `TokenL
 
 ### Hero sheet and editor (placeholders to replace)
 
-1. **Choice controls**: done for skill, language, perk, kit, class ability and option choices (`ChoiceControl` on `ChoiceLogic`) and for characteristics. Still to do: the Skills & languages section and the rarer choice types (ancestry and ancestry feature choices, companion, complication, domain, domain feature, item, retainer, skill cancel, summon, tagged feature, title, toggle), which keep a placeholder. Level up, respite and conditional features will reuse them.
+1. **Choice controls**: done for every choice type except companion, retainer and summon (they pick monsters; they come with the Library's monster cards), plus characteristics and the Skills & languages section (`ChoiceControl`, `EditCharacteristics`, `EditSkills`, on `ChoiceLogic` and `ChoiceAssignmentLogic`). The respite and conditional features use them for their choices.
 2. **Dice roller** (below), for characteristic tests and the ability sheet.
-3. **Progress**: an XP stepper with victories and respite; wealth and renown as values on the sheet; a **level-up sheet** (one list, choices first, opened straight from Level Up). Hero tokens are a party resource: not on the hero sheet (they appear in the dice roller's after-roll cards).
-4. **Respite sheet**: its effects, the respite actions, choices made at a respite, then confirm.
-5. **Conditional features sheet**: the kit damage-bonus choice and feature toggles.
-6. **Titles, Treasures, Projects** sheets, from list rows, tags and a meter (the item, title and project cards are shared with the Library later).
-7. **Editor Options**: sourcebooks, tutorial mode, extensions.
-8. **Hero options, Customize hero, Rules reference** (the sheet's ⋯ menu and rules links).
-9. Card bodies for the remaining feature types (summons, kit and domain choices, and similar).
-10. **Retinue**: waits for the Library's monster cards.
-11. The More menu (compact and medium) is still an Ant drawer; make it a Sheet.
+3. **Retinue**: waits for the Library's monster cards.
+4. Extension details: the Extensions picker previews an extension's description only; its list of changes comes with the Library.
+5. Treasures and projects still to come: customizing an item (imbuements, the classic item editor), importing titles and items from a code, "show usable items only", and turning a finished crafting project into its item.
+6. Hero tokens are a party resource: not on the hero sheet (they appear in the dice roller's after-roll cards).
+7. The More menu (compact and medium) is still an Ant drawer; make it a Sheet.
 
 ### Dice roller
 
