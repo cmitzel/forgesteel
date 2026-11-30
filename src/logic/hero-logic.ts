@@ -442,6 +442,32 @@ export class HeroLogic {
 			.flatMap(f => f.data.selected);
 	};
 
+	// Every item the hero carries: the inventory, and items picked through features
+	static getCarriedItems = (hero: Hero) => {
+		return [
+			...hero.state.inventory,
+			...HeroLogic.getFeatures(hero)
+				.map(f => f.feature)
+				.flatMap(f => (f.type === FeatureType.ItemChoice ? f.data.selected : []))
+		];
+	};
+
+	// A hero can only use three leveled items at a time
+	static hasTooManyLeveledItems = (hero: Hero) => {
+		const leveled = [ ItemType.Leveled, ItemType.LeveledArmor, ItemType.LeveledImplement, ItemType.LeveledWeapon ];
+		return HeroLogic.getCarriedItems(hero).filter(i => leveled.includes(i.type)).length > 3;
+	};
+
+	// The elements in the hero's build that a sourcebook extension could be aimed at
+	static getExtensionTargetIDs = (hero: Hero) => {
+		return [
+			...(hero.ancestry ? [ hero.ancestry.id ] : []),
+			...(hero.class ? [ hero.class.id, ...hero.class.subclasses.filter(sc => sc.selected).map(sc => sc.id) ] : []),
+			...HeroLogic.getKits(hero).map(k => k.id),
+			...HeroLogic.getDomains(hero).map(d => d.id)
+		];
+	};
+
 	static getKits = (hero: Hero) => {
 		return HeroLogic.getFeatures(hero)
 			.map(f => f.feature)
@@ -1118,6 +1144,27 @@ export class HeroLogic {
 		});
 	};
 
+	// The kit damage bonuses the hero picks between (melee, ranged: each where two or more kits give different ones), with the one in use
+	static getSelectableKitDamageBonuses = (hero: Hero) => {
+		const options = HeroLogic.getKitDamageBonusOptions(hero);
+		return ([ 'melee', 'ranged' ] as const)
+			.map(type => {
+				const bonuses = options.filter(o => o.type === type);
+				const selectedKitID = type === 'melee' ? hero.selectedMeleeDamageBonus : hero.selectedRangedDamageBonus;
+				const selected = bonuses.find(b => b.kitIDs.includes(selectedKitID || '')) || bonuses[0];
+				return { type: type, options: bonuses, selected: selected };
+			})
+			.filter(t => t.options.length > 1);
+	};
+
+	static setKitDamageBonus = (hero: Hero, type: 'melee' | 'ranged', kitID: string) => {
+		if (type === 'melee') {
+			hero.selectedMeleeDamageBonus = kitID;
+		} else {
+			hero.selectedRangedDamageBonus = kitID;
+		}
+	};
+
 	static hasSelectableKitDamageBonuses = (hero: Hero) => {
 		return ([ 'melee', 'ranged' ] as const)
 			.some(type => HeroLogic.getKitDamageBonusOptions(hero).filter(option => option.type === type).length > 1);
@@ -1637,6 +1684,25 @@ export class HeroLogic {
 			.forEach(f => {
 				f.data.options.forEach(o => o.info.level = level);
 				f.data.selected.forEach(s => s.info.level = level);
+			});
+	};
+
+	// The choices a hero can change during a respite: those marked to be chosen then, and their kits
+	static getRespiteFeatures = (hero: Hero) => {
+		return HeroLogic.getFeatures(hero)
+			.map(f => f.feature)
+			.filter(f => {
+				switch (f.type) {
+					case FeatureType.Choice:
+					case FeatureType.Domain:
+					case FeatureType.LanguageChoice:
+					case FeatureType.SkillChoice:
+						return f.data.selectAt === 'respite';
+					case FeatureType.Kit:
+						return true;
+					default:
+						return false;
+				}
 			});
 	};
 

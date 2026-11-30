@@ -1,10 +1,10 @@
 import { Alert, Select, Space } from 'antd';
 import { Feature, FeatureDomainFeatureData } from '@/models/feature';
+import { ChoiceLogic } from '@/logic/choice-logic';
 import { FeaturePanel } from '@/components/panels/elements/feature-panel/feature-panel';
 import { Field } from '@/components/controls/field/field';
 import { HeaderText } from '@/components/controls/header-text/header-text';
 import { Hero } from '@/models/hero';
-import { HeroLogic } from '@/logic/hero-logic';
 import { NumberSpin } from '@/components/controls/number-spin/number-spin';
 import { PanelMode } from '@/enums/panel-mode';
 import { Sourcebook } from '@/models/sourcebook';
@@ -74,12 +74,7 @@ interface ConfigProps {
 }
 
 export const ConfigDomainFeature = (props: ConfigProps) => {
-	const options: Feature[] = [];
-	HeroLogic.getDomains(props.hero).forEach(d => {
-		d.featuresByLevel
-			.filter(lvl => lvl.level === props.data.level)
-			.forEach(lvl => options.push(...lvl.features));
-	});
+	const options = ChoiceLogic.getDomainFeatureOptions(props.data, props.hero);
 
 	if (options.length === 0) {
 		return (

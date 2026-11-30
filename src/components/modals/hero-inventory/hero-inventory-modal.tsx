@@ -1,6 +1,7 @@
 import { Alert, Button, Divider, Drawer, Space } from 'antd';
 import { CaretDownOutlined, CaretUpOutlined, DownloadOutlined, PlusOutlined } from '@ant-design/icons';
 import { ButtonGroup } from '@/components/controls/button-group/button-group';
+import { ChoiceLogic } from '@/logic/choice-logic';
 import { Collections } from '@/utils/collections';
 import { DangerButton } from '@/components/controls/danger-button/danger-button';
 import { Empty } from '@/components/controls/empty/empty';
@@ -13,7 +14,6 @@ import { ImportCodeModal } from '@/components/modals/import-code/import-code-mod
 import { Item } from '@/models/item';
 import { ItemPanel } from '@/components/panels/elements/item-panel/item-panel';
 import { ItemSelectModal } from '@/components/modals/select/item-select/item-select-modal';
-import { ItemType } from '@/enums/item-type';
 import { MarkdownEditor } from '@/components/controls/markdown/markdown';
 import { Modal } from '@/components/modals/modal/modal';
 import { PanelMode } from '@/enums/panel-mode';
@@ -92,7 +92,7 @@ export const HeroInventoryModal = (props: Props) => {
 	];
 
 	let warning = null;
-	if (items.filter(i => [ ItemType.Leveled, ItemType.LeveledArmor, ItemType.LeveledImplement, ItemType.LeveledWeapon ].includes(i.item.type)).length > 3) {
+	if (HeroLogic.hasTooManyLeveledItems(hero)) {
 		warning = (
 			<Alert
 				type='warning'
@@ -174,24 +174,7 @@ export const HeroInventoryModal = (props: Props) => {
 						{
 							shopVisible ?
 								<ItemSelectModal
-									types={[
-										ItemType.Artifact,
-										ItemType.Consumable1st,
-										ItemType.Consumable2nd,
-										ItemType.Consumable3rd,
-										ItemType.Consumable4th,
-										ItemType.ImbuedArmor,
-										ItemType.ImbuedImplement,
-										ItemType.ImbuedWeapon,
-										ItemType.Leveled,
-										ItemType.LeveledArmor,
-										ItemType.LeveledImplement,
-										ItemType.LeveledWeapon,
-										ItemType.Trinket1st,
-										ItemType.Trinket2nd,
-										ItemType.Trinket3rd,
-										ItemType.Trinket4th
-									]}
+									types={ChoiceLogic.inventoryItemTypes}
 									sourcebooks={props.sourcebooks}
 									hero={hero}
 									onSelect={addItem}

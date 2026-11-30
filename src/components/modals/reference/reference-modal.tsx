@@ -1,29 +1,21 @@
 import { Button, Flex, Segmented, Space, Tabs } from 'antd';
-import { AbilityData } from '@/data/ability-data';
 import { AbilityPanel } from '@/components/panels/elements/ability-panel/ability-panel';
-import { AbilityUsage } from '@/enums/ability-usage';
 import { ConditionLogic } from '@/logic/condition-logic';
-import { ConditionType } from '@/enums/condition-type';
 import { Empty } from '@/components/controls/empty/empty';
 import { Field } from '@/components/controls/field/field';
 import { HeaderText } from '@/components/controls/header-text/header-text';
 import { Hero } from '@/models/hero';
 import { HeroLogic } from '@/logic/hero-logic';
-import { LanguageType } from '@/enums/language-type';
 import { Markdown } from '@/components/controls/markdown/markdown';
 import { Modal } from '@/components/modals/modal/modal';
 import { PanelMode } from '@/enums/panel-mode';
+import { ReferenceLogic } from '@/logic/reference-logic';
 import { RollModifierPanel } from '@/components/panels/roll-modifier-panel/roll-modifier-panel';
-import { RollType } from '@/enums/roll-type';
-import { RulesData } from '@/data/rules-data';
 import { RulesPage } from '@/enums/rules-page';
 import { SearchBox } from '@/components/controls/text-input/text-input';
 import { SelectablePanel } from '@/components/controls/selectable-panel/selectable-panel';
-import { Skill } from '@/models/skill';
-import { SkillList } from '@/enums/skill-list';
 import { Sourcebook } from '@/models/sourcebook';
 import { SourcebookLogic } from '@/logic/sourcebook-logic';
-import { Utils } from '@/utils/utils';
 import { useState } from 'react';
 
 import './reference-modal.scss';
@@ -43,52 +35,9 @@ export const ReferenceModal = (props: Props) => {
 	const sourcebooks = props.hero ? props.sourcebooks.filter(sb => props.hero!.sourcebookIDs.includes(sb.id)) : props.sourcebooks;
 
 	const getRulesSection = () => {
-		const rules = [
-			RulesData.abilityDistance,
-			RulesData.abilityTarget,
-			RulesData.assist,
-			RulesData.burrowing,
-			RulesData.climbingAndSwimming,
-			RulesData.concealment,
-			RulesData.cover,
-			RulesData.crawling,
-			RulesData.criticalHit,
-			RulesData.damageAndEffect,
-			RulesData.damagingTerrain,
-			RulesData.difficultTerrain,
-			RulesData.duringTheMove,
-			RulesData.dyingAndDeath,
-			RulesData.falling,
-			RulesData.flanking,
-			RulesData.flying,
-			RulesData.forcedMovement,
-			RulesData.hiding,
-			RulesData.highGround,
-			RulesData.hover,
-			RulesData.invisibility,
-			RulesData.jumping,
-			RulesData.mainAction,
-			RulesData.mountedCombat,
-			RulesData.movement,
-			RulesData.naturalRoll,
-			RulesData.opportunityAttack,
-			RulesData.rollVsMultipleCreatures,
-			RulesData.shifting,
-			RulesData.slammingCreatures,
-			RulesData.slammingObjects,
-			RulesData.sneaking,
-			RulesData.suffocating,
-			RulesData.surprise,
-			RulesData.takingATurn,
-			RulesData.teleporting,
-			RulesData.underwaterCombat,
-			RulesData.wieldingTreasures
-		];
+		const rules = ReferenceLogic.rules;
 
-		const filteredRules = rules
-			.filter(r => Utils.textMatches([ r.label, r.content ], searchTerm))
-			.sort((a, b) => a.label.localeCompare(b.label))
-			.map(r => r.label);
+		const filteredRules = ReferenceLogic.getRules(searchTerm).map(r => r.label);
 
 		const rule = rules.find(r => r.label === selectedRule);
 
@@ -128,17 +77,7 @@ export const ReferenceModal = (props: Props) => {
 		return (
 			<div style={{ paddingBottom: '20px' }}>
 				{
-					[
-						ConditionType.Bleeding,
-						ConditionType.Dazed,
-						ConditionType.Frightened,
-						ConditionType.Grabbed,
-						ConditionType.Prone,
-						ConditionType.Restrained,
-						ConditionType.Slowed,
-						ConditionType.Taunted,
-						ConditionType.Weakened
-					].map(ct => (
+					ReferenceLogic.conditions.map(ct => (
 						<div key={ct}>
 							<HeaderText>{ct}</HeaderText>
 							<Markdown text={ConditionLogic.getDescription(ct)} />
@@ -153,22 +92,12 @@ export const ReferenceModal = (props: Props) => {
 		const allSkills = SourcebookLogic.getSkills(sourcebooks);
 		const skillNames = props.hero ? HeroLogic.getSkills(props.hero, sourcebooks).map(s => s.name) : [];
 		// Collected once; this page renders every skill in the game, and getFeatures walks the whole hero
-		const rollModifiers = props.hero
-			? HeroLogic.getRollModifiers(props.hero).filter(f => f.data.rollType === RollType.Test)
-			: [];
-		const modifiersFor = (skill: Skill) => rollModifiers
-			.filter(f => f.data.skills.includes(skill.name) || f.data.skillLists.includes(skill.list));
+		const modifiersFor = ReferenceLogic.getSkillModifiers(props.hero);
 
 		return (
 			<div>
 				{
-					[
-						SkillList.Crafting,
-						SkillList.Exploration,
-						SkillList.Interpersonal,
-						SkillList.Intrigue,
-						SkillList.Lore
-					].map((sl, n1) => (
+					ReferenceLogic.skillLists.map((sl, n1) => (
 						<div key={n1}>
 							<HeaderText>{sl}</HeaderText>
 							<Space orientation='vertical' style={{ paddingBottom: '20px', width: '100%' }}>
@@ -201,12 +130,7 @@ export const ReferenceModal = (props: Props) => {
 		return (
 			<div>
 				{
-					[
-						LanguageType.Common,
-						LanguageType.Regional,
-						LanguageType.Cultural,
-						LanguageType.Dead
-					].map((type, n1) => (
+					ReferenceLogic.languageTypes.map((type, n1) => (
 						<div key={n1}>
 							<HeaderText>{type} Languages</HeaderText>
 							<Space orientation='vertical' style={{ paddingBottom: '20px', width: '100%' }}>
@@ -241,95 +165,14 @@ export const ReferenceModal = (props: Props) => {
 	const getAbilitiesSection = () => {
 		return (
 			<Tabs
-				items={[
-					{
-						key: 'mains',
-						label: 'Main Actions',
-						children:
-							<Space orientation='vertical' style={{ paddingBottom: '20px', width: '100%' }}>
-								{
-									[
-										AbilityData.charge,
-										AbilityData.defend,
-										AbilityData.freeStrike,
-										AbilityData.heal,
-										AbilityData.swap
-									]
-										.filter(a => a.type.usage === AbilityUsage.MainAction)
-										.map(a => <SelectablePanel key={a.id}><AbilityPanel ability={a} hero={props.hero || undefined} mode={PanelMode.Full} /></SelectablePanel>)
-								}
-							</Space>
-					},
-					{
-						key: 'maneuvers',
-						label: 'Maneuvers',
-						children:
-							<Space orientation='vertical' style={{ paddingBottom: '20px', width: '100%' }}>
-								{
-									[
-										AbilityData.aidAttack,
-										AbilityData.catchBreath,
-										AbilityData.clawDirt,
-										AbilityData.escapeGrab,
-										AbilityData.goProne,
-										AbilityData.grab,
-										AbilityData.hide,
-										AbilityData.knockback,
-										AbilityData.makeAssistTest,
-										AbilityData.search,
-										AbilityData.standUp,
-										AbilityData.useConsumable
-									]
-										.filter(a => a.type.usage === AbilityUsage.Maneuver)
-										.map(a => <SelectablePanel key={a.id}><AbilityPanel ability={a} hero={props.hero || undefined} mode={PanelMode.Full} /></SelectablePanel>)
-								}
-							</Space>
-					},
-					{
-						key: 'moves',
-						label: 'Move Actions',
-						children:
-							<Space orientation='vertical' style={{ paddingBottom: '20px', width: '100%' }}>
-								{
-									[
-										AbilityData.advance,
-										AbilityData.disengage,
-										AbilityData.ride
-									]
-										.filter(a => a.type.usage === AbilityUsage.Move)
-										.map(a => <SelectablePanel key={a.id}><AbilityPanel ability={a} hero={props.hero || undefined} mode={PanelMode.Full} /></SelectablePanel>)
-								}
-							</Space>
-					},
-					{
-						key: 'triggers',
-						label: 'Triggers',
-						children:
-							<Space orientation='vertical' style={{ paddingBottom: '20px', width: '100%' }}>
-								{
-									[
-										AbilityData.opportunityAttack
-									]
-										.filter(a => a.type.usage === AbilityUsage.Trigger)
-										.map(a => <SelectablePanel key={a.id}><AbilityPanel ability={a} hero={props.hero || undefined} mode={PanelMode.Full} /></SelectablePanel>)
-								}
-							</Space>
-					},
-					{
-						key: 'free',
-						label: 'Free Strikes',
-						children:
-							<Space orientation='vertical' style={{ paddingBottom: '20px', width: '100%' }}>
-								{
-									[
-										AbilityData.freeStrikeMelee,
-										AbilityData.freeStrikeRanged
-									]
-										.map(a => <SelectablePanel key={a.id}><AbilityPanel ability={a} hero={props.hero || undefined} mode={PanelMode.Full} /></SelectablePanel>)
-								}
-							</Space>
-					}
-				]}
+				items={ReferenceLogic.getStandardAbilities().map(group => ({
+					key: group.key,
+					label: group.label,
+					children:
+						<Space orientation='vertical' style={{ paddingBottom: '20px', width: '100%' }}>
+							{group.abilities.map(a => <SelectablePanel key={a.id}><AbilityPanel ability={a} hero={props.hero || undefined} mode={PanelMode.Full} /></SelectablePanel>)}
+						</Space>
+				}))}
 			/>
 		);
 	};

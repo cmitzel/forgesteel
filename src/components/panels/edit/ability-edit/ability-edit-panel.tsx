@@ -1,4 +1,5 @@
 import { Ability, AbilitySectionField, AbilitySectionPackage, AbilitySectionRoll, AbilitySectionText, isAbility } from '@/models/ability';
+import { AbilityEditLogic, DistanceKind } from '@/logic/ability-edit-logic';
 import { Alert, AutoComplete, Button, Drawer, Popover, Segmented, Select, Space, Tabs } from 'antd';
 import { CaretDownOutlined, CaretUpOutlined, DownloadOutlined, PlusOutlined, SnippetsOutlined } from '@ant-design/icons';
 import { useBuiltInSourcebooks, useOptions } from '@/contexts/data-context';
@@ -217,57 +218,11 @@ export const AbilityEditPanel = (props: Props) => {
 			props.onChange(copy);
 		};
 
-		const getDistanceMainType = (index: number) => {
-			const distance = ability.distance[index];
-
-			switch (distance.type) {
-				case AbilityDistanceType.Self:
-					return 'Self';
-				case AbilityDistanceType.Melee:
-					return 'Melee';
-				case AbilityDistanceType.Ranged:
-					return 'Ranged';
-				case AbilityDistanceType.Aura:
-				case AbilityDistanceType.Burst:
-				case AbilityDistanceType.Cube:
-				case AbilityDistanceType.Wall:
-					return 'Area';
-				case AbilityDistanceType.Line:
-					return 'Line';
-				case AbilityDistanceType.Summoner:
-					return 'Summoner Range';
-				case AbilityDistanceType.Special:
-					return 'Special';
-			}
-		};
+		const getDistanceMainType = (index: number) => AbilityEditLogic.getDistanceKind(ability.distance[index]);
 
 		const setDistanceMainType = (index: number, value: string | null) => {
 			const copy = Utils.copy(ability);
-
-			switch (value) {
-				case 'Self':
-					copy.distance[index] = FactoryLogic.distance.createSelf();
-					break;
-				case 'Melee':
-				case null:
-					copy.distance[index] = FactoryLogic.distance.createMelee();
-					break;
-				case 'Ranged':
-					copy.distance[index] = FactoryLogic.distance.createRanged(10);
-					break;
-				case 'Area':
-					copy.distance[index] = FactoryLogic.distance.create({ type: AbilityDistanceType.Burst, value: 1 });
-					break;
-				case 'Line':
-					copy.distance[index] = FactoryLogic.distance.create({ type: AbilityDistanceType.Line, value: 1, value2: 5, within: 1 });
-					break;
-				case 'Summoner':
-					copy.distance[index] = FactoryLogic.distance.createSummoner();
-					break;
-				case 'Special':
-					copy.distance[index] = FactoryLogic.distance.createSpecial('');
-					break;
-			}
+			copy.distance[index] = AbilityEditLogic.createDistance(value as DistanceKind | null);
 
 			setAbility(copy);
 			props.onChange(copy);
@@ -390,7 +345,7 @@ export const AbilityEditPanel = (props: Props) => {
 											: null
 									}
 									{
-										(getDistanceMainType(n) !== 'Self') && (getDistanceMainType(n) !== 'Summoner Range') && (getDistanceMainType(n) !== 'Special') ?
+										AbilityEditLogic.getDistanceFields(getDistanceMainType(n)).value ?
 											<>
 												<HeaderText>Value</HeaderText>
 												<NumberSpin min={1} value={distance.value} onChange={value => setDistanceValue(n, value)} />
@@ -458,23 +413,9 @@ export const AbilityEditPanel = (props: Props) => {
 			const copy = Utils.copy(ability);
 			switch (type) {
 				case 'text':
-					copy.sections.push(FactoryLogic.createAbilitySectionText(''));
-					break;
 				case 'field':
-					copy.sections.push(FactoryLogic.createAbilitySectionField({
-						name: '',
-						effect: ''
-					}));
-					break;
 				case 'roll':
-					copy.sections.push(FactoryLogic.createAbilitySectionRoll(
-						FactoryLogic.createPowerRoll({
-							characteristic: Characteristic.Might,
-							tier1: '',
-							tier2: '',
-							tier3: ''
-						})
-					));
+					copy.sections.push(AbilityEditLogic.createSection(type));
 					break;
 				case 'package':
 					copy.sections.push(FactoryLogic.createAbilitySectionPackage(''));

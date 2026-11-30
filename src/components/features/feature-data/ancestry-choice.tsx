@@ -2,7 +2,7 @@ import { Drawer, Select, Space } from 'antd';
 import { Feature, FeatureAncestryChoiceData } from '@/models/feature';
 import { Ancestry } from '@/models/ancestry';
 import { AncestryPanel } from '@/components/panels/elements/ancestry-panel/ancestry-panel';
-import { Collections } from '@/utils/collections';
+import { ChoiceLogic } from '@/logic/choice-logic';
 import { Empty } from '@/components/controls/empty/empty';
 import { Field } from '@/components/controls/field/field';
 import { Hero } from '@/models/hero';
@@ -46,9 +46,7 @@ interface ConfigProps {
 export const ConfigAncestryChoice = (props: ConfigProps) => {
 	const [ selectedAncestry, setSelectedAncestry ] = useState<Ancestry | null>(null);
 
-	const ancestries = SourcebookLogic.getAncestries(props.sourcebooks);
-	const sortedAncestries = Collections.sort(ancestries, a => a.name);
-
+	const sortedAncestries = ChoiceLogic.getAncestryOptions(props.sourcebooks);
 	if (sortedAncestries.length === 0) {
 		return (
 			<Empty text='There are no options to choose for this feature.' />

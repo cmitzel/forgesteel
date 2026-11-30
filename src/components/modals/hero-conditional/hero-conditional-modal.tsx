@@ -26,15 +26,10 @@ export const HeroConditionalModal = (props: Props) => {
 	const [ hero, setHero ] = useState<Hero>(Utils.copy(props.hero));
 
 	const list = HeroLogic.getConditionalFeatures(hero);
-	const kitDamageBonuses = HeroLogic.getKitDamageBonusOptions(hero);
 
 	const setKitDamageBonus = (type: 'melee' | 'ranged', kitID: string) => {
 		const copy = Utils.copy(hero);
-		if (type === 'melee') {
-			copy.selectedMeleeDamageBonus = kitID;
-		} else {
-			copy.selectedRangedDamageBonus = kitID;
-		}
+		HeroLogic.setKitDamageBonus(copy, type, kitID);
 		setHero(copy);
 		props.onChange(copy);
 	};
@@ -56,14 +51,7 @@ export const HeroConditionalModal = (props: Props) => {
 					<HeaderText>Conditional Features</HeaderText>
 					<Space orientation='vertical' style={{ width: '100%' }}>
 						{
-							([ 'melee', 'ranged' ] as const).map(type => {
-								const bonuses = kitDamageBonuses.filter(bonus => bonus.type === type);
-								if (bonuses.length < 2) {
-									return null;
-								}
-
-								const selectedKitID = type === 'melee' ? hero.selectedMeleeDamageBonus : hero.selectedRangedDamageBonus;
-								const selected = bonuses.find(bonus => bonus.kitIDs.includes(selectedKitID || '')) || bonuses[0];
+							HeroLogic.getSelectableKitDamageBonuses(hero).map(({ type, options: bonuses, selected }) => {
 								const format = (value: number) => value > 0 ? `+${value}` : `${value}`;
 								return (
 									<SelectablePanel key={`kit-damage-${type}`}>

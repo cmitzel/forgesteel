@@ -2,7 +2,6 @@ import { Button, Divider, Space } from 'antd';
 import { Expander } from '@/components/controls/expander/expander';
 import { FeatureConfigPanel } from '@/components/panels/feature-config-panel/feature-config-panel';
 import { FeatureData } from '@/models/feature';
-import { FeatureType } from '@/enums/feature-type';
 import { HeaderText } from '@/components/controls/header-text/header-text';
 import { Hero } from '@/models/hero';
 import { HeroLogic } from '@/logic/hero-logic';
@@ -34,21 +33,7 @@ export const HeroRespiteModal = (props: Props) => {
 		props.onChange(copy);
 	};
 
-	const list = HeroLogic.getFeatures(hero)
-		.map(f => f.feature)
-		.filter(f => {
-			switch (f.type) {
-				case FeatureType.Choice:
-				case FeatureType.Domain:
-				case FeatureType.LanguageChoice:
-				case FeatureType.SkillChoice:
-					return f.data.selectAt === 'respite';
-				case FeatureType.Kit:
-					return true;
-				default:
-					return false;
-			}
-		});
+	const list = HeroLogic.getRespiteFeatures(hero);
 
 	return (
 		<Modal

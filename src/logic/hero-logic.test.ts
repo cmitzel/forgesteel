@@ -1353,3 +1353,66 @@ describe('getPrimaryCharacteristics', () => {
 		expect(HeroLogic.getPrimaryCharacteristics(heroClass)).toEqual([]);
 	});
 });
+
+describe('getExtensionTargetIDs', () => {
+	it('lists the ancestry, class and its chosen subclasses', () => {
+		const hero = FactoryLogic.createHero();
+		hero.ancestry = Utils.copy(SourcebookLogic.getAncestries([ core ])[0]);
+		hero.class = Utils.copy(SourcebookLogic.getClasses([ core ])[0]);
+		hero.class.subclasses[1].selected = true;
+
+		expect(HeroLogic.getExtensionTargetIDs(hero)).toEqual([ hero.ancestry.id, hero.class.id, hero.class.subclasses[1].id ]);
+	});
+
+	it('is empty for a new hero', () => {
+		expect(HeroLogic.getExtensionTargetIDs(FactoryLogic.createHero())).toEqual([]);
+	});
+});
+
+describe('hasTooManyLeveledItems', () => {
+	const leveled = (id: string) => FactoryLogic.createItem({ id: id, name: id, description: '', type: ItemType.LeveledWeapon });
+
+	it('allows three leveled items', () => {
+		const hero = FactoryLogic.createHero();
+		hero.state.inventory = [ leveled('a'), leveled('b'), leveled('c') ];
+
+		expect(HeroLogic.hasTooManyLeveledItems(hero)).toBe(false);
+	});
+
+	it('flags a fourth', () => {
+		const hero = FactoryLogic.createHero();
+		hero.state.inventory = [ leveled('a'), leveled('b'), leveled('c'), leveled('d') ];
+
+		expect(HeroLogic.hasTooManyLeveledItems(hero)).toBe(true);
+	});
+});
+
+describe('getRespiteFeatures', () => {
+	it('lists choices made at a respite and kits, not build choices', () => {
+		const hero = FactoryLogic.createHero();
+		hero.features = [
+			FactoryLogic.feature.createSkillChoice({ id: 'respite-skill', selectAt: 'respite' }),
+			FactoryLogic.feature.createSkillChoice({ id: 'build-skill', selectAt: 'build' }),
+			FactoryLogic.feature.createKitChoice({ id: 'kit' })
+		];
+
+		expect(HeroLogic.getRespiteFeatures(hero).map(f => f.id).sort()).toEqual([ 'kit', 'respite-skill' ]);
+	});
+});
+
+describe('getSelectableKitDamageBonuses', () => {
+	it('offers the melee bonuses to pick between, with the chosen one, and changes it', () => {
+		const hero = FactoryLogic.createHero();
+		const kitFeature = FactoryLogic.feature.createKitChoice({ id: 'test-kit' });
+		const createKit = (name: string, tier1: number, tier2: number, tier3: number) => ({ ...FactoryLogic.createKit(), id: name, name: name, meleeDamage: { tier1: tier1, tier2: tier2, tier3: tier3 } });
+		kitFeature.data.selected = [ createKit('Steady', 2, 2, 2), createKit('Big', 0, 0, 4) ];
+		hero.features.push(kitFeature);
+
+		const before = HeroLogic.getSelectableKitDamageBonuses(hero);
+		expect(before.map(t => t.type)).toEqual([ 'melee' ]);
+		expect(before[0].selected.kitIDs).toEqual([ 'Steady' ]);
+
+		HeroLogic.setKitDamageBonus(hero, 'melee', 'Big');
+		expect(HeroLogic.getSelectableKitDamageBonuses(hero)[0].selected.kitIDs).toEqual([ 'Big' ]);
+	});
+});

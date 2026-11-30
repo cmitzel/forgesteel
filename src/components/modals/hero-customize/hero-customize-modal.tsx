@@ -1,10 +1,12 @@
 import { Button, Flex, Popover, Segmented, Select, Space } from 'antd';
-import { Feature, FeatureAbility, FeatureAncestryFeatureChoice, FeatureBonus, FeatureCharacteristicBonus, FeatureClassAbility, FeatureConditionImmunity, FeatureDamageModifier, FeatureData, FeatureFollower, FeatureMovementMode, FeaturePerk, FeaturePotencyResistance, FeaturePotencyResistanceData, FeatureProficiency, FeatureRollModifier, FeatureSize } from '@/models/feature';
+import { Feature, FeatureAbility, FeatureAncestryFeatureChoice, FeatureBonus, FeatureCharacteristicBonus, FeatureClassAbility, FeatureConditionImmunity, FeatureDamageModifier, FeatureData, FeatureFollower, FeatureMovementMode, FeaturePerk, FeaturePotencyResistance, FeatureProficiency, FeatureRollModifier, FeatureSize } from '@/models/feature';
+import { Fragment, useState } from 'react';
 import { Ability } from '@/models/ability';
 import { AbilityEditPanel } from '@/components/panels/edit/ability-edit/ability-edit-panel';
 import { Characteristic } from '@/enums/characteristic';
 import { ConditionType } from '@/enums/condition-type';
 import { ConfigFeature } from '@/components/features/feature';
+import { CustomizationLogic } from '@/logic/customization-logic';
 import { DamageModifierType } from '@/enums/damage-modifier-type';
 import { DamageType } from '@/enums/damage-type';
 import { DangerButton } from '@/components/controls/danger-button/danger-button';
@@ -12,14 +14,10 @@ import { EditPotencyResistance } from '@/components/features/feature-data/potenc
 import { EditRollModifier } from '@/components/features/feature-data/roll-modifier';
 import { Empty } from '@/components/controls/empty/empty';
 import { Expander } from '@/components/controls/expander/expander';
-import { FactoryLogic } from '@/logic/factory-logic';
 import { FeatureField } from '@/enums/feature-field';
-import { FeatureLogic } from '@/logic/feature-logic';
 import { FeatureType } from '@/enums/feature-type';
 import { Follower } from '@/models/follower';
 import { FollowerEditPanel } from '@/components/panels/edit/follower-edit/follower-edit-panel';
-import { FollowerType } from '@/enums/follower-type';
-import { FormatLogic } from '@/logic/format-logic';
 import { HeaderText } from '@/components/controls/header-text/header-text';
 import { Hero } from '@/models/hero';
 import { HeroLogic } from '@/logic/hero-logic';
@@ -30,12 +28,10 @@ import { ModifierEditor } from '@/components/panels/edit/modifier-edit/modifier-
 import { NumberSpin } from '@/components/controls/number-spin/number-spin';
 import { PerkList } from '@/enums/perk-list';
 import { PlusOutlined } from '@ant-design/icons';
-import { RollModifierType } from '@/enums/roll-modifier-type';
 import { Sourcebook } from '@/models/sourcebook';
 import { SourcebookLogic } from '@/logic/sourcebook-logic';
 import { TextInput } from '@/components/controls/text-input/text-input';
 import { Utils } from '@/utils/utils';
-import { useState } from 'react';
 
 import './hero-customize-modal.scss';
 
@@ -46,35 +42,28 @@ interface Props {
 	onClose: () => void;
 }
 
-const getPotencyResistanceName = (data: FeaturePotencyResistanceData) => {
-	const characteristics = data.characteristics.length > 0 ? data.characteristics.join(', ') : 'All characteristics';
-	return `Resisting potencies: ${characteristics} +${data.value}`;
-};
-
 export const HeroCustomizeModal = (props: Props) => {
 	const [ hero, setHero ] = useState<Hero>(Utils.copy(props.hero));
 	const [ menuOpen, setMenuOpen ] = useState<boolean>(false);
 
 	const addFeature = (feature: Feature) => {
 		const heroCopy = Utils.copy(hero);
-		heroCopy.features.push(feature);
+		CustomizationLogic.add(heroCopy, feature);
 		setHero(heroCopy);
 		props.onChange(heroCopy);
 	};
 
 	const deleteFeature = (feature: Feature) => {
 		const heroCopy = Utils.copy(hero);
-		heroCopy.features = heroCopy.features.filter(f => f.id !== feature.id);
+		CustomizationLogic.remove(heroCopy, feature.id);
 		setHero(heroCopy);
 		props.onChange(heroCopy);
 	};
 
 	const setFeature = (featureID: string, feature: Feature) => {
 		const heroCopy = Utils.copy(hero);
-		const index = heroCopy.features.findIndex(f => f.id === featureID);
-		if (index !== -1) {
-			heroCopy.features[index] = feature;
-		}
+		// Renamed to match its values, where its name says what it does
+		CustomizationLogic.replace(heroCopy, { ...feature, id: featureID });
 		setHero(heroCopy);
 		props.onChange(heroCopy);
 	};
@@ -97,300 +86,29 @@ export const HeroCustomizeModal = (props: Props) => {
 				trigger='click'
 				content={
 					<Space orientation='vertical'>
-						<HeaderText level={3}>Abilities</HeaderText>
-						<div className='customize-option-section'>
-							<Button
-								block={true}
-								onClick={() => {
-									setMenuOpen(false);
-									addFeature(FactoryLogic.feature.createClassAbilityChoice({
-										id: Utils.guid(),
-										cost: 'signature'
-									}));
-								}}
-							>
-								Class Ability
-							</Button>
-							<Button
-								block={true}
-								onClick={() => {
-									setMenuOpen(false);
-									addFeature(FactoryLogic.feature.createAbility({
-										ability: FactoryLogic.createAbility({
-											id: Utils.guid(),
-											name: 'Unnamed Ability',
-											type: FactoryLogic.type.createMain(),
-											distance: [ FactoryLogic.distance.createSelf() ],
-											target: 'Self',
-											sections: []
-										})
-									}));
-								}}
-							>
-								Custom Ability
-							</Button>
-						</div>
-						<HeaderText level={3}>Bonuses</HeaderText>
-						<div className='customize-option-section'>
-							<Button
-								block={true}
-								onClick={() => {
-									setMenuOpen(false);
-									addFeature(FactoryLogic.feature.createCharacteristicBonus({
-										id: Utils.guid(),
-										name: `${Characteristic.Might} + 1`,
-										characteristic: Characteristic.Might,
-										value: 1
-									}));
-								}}
-							>
-								Characteristic Bonus
-							</Button>
-							<Button
-								block={true}
-								onClick={() => {
-									setMenuOpen(false);
-									addFeature(FactoryLogic.feature.createConditionImmunity({
-										id: Utils.guid(),
-										conditions: []
-									}));
-								}}
-							>
-								Condition Immunity
-							</Button>
-							<Button
-								block={true}
-								onClick={() => {
-									setMenuOpen(false);
-									addFeature(FactoryLogic.feature.createDamageModifier({
-										id: Utils.guid(),
-										modifiers: [ FactoryLogic.damageModifier.create({ damageType: DamageType.Fire, modifierType: DamageModifierType.Immunity, value: 2 }) ]
-									}));
-								}}
-							>
-								Damage Immunity / Weakness
-							</Button>
-							<Button
-								block={true}
-								onClick={() => {
-									setMenuOpen(false);
-									addFeature(FactoryLogic.feature.createPotencyResistance({
-										id: Utils.guid(),
-										name: getPotencyResistanceName({ characteristics: [], value: 1 }),
-										characteristics: []
-									}));
-								}}
-							>
-								Potency Resistance
-							</Button>
-							<Button
-								block={true}
-								onClick={() => {
-									setMenuOpen(false);
-									addFeature(FactoryLogic.feature.createRollModifier({
-										id: Utils.guid(),
-										name: `${RollModifierType.Edge}: All tests`,
-										modifier: RollModifierType.Edge
-									}));
-								}}
-							>
-								Roll Modifier
-							</Button>
-							<Button
-								block={true}
-								onClick={() => {
-									setMenuOpen(false);
-									addFeature(FactoryLogic.feature.createBonus({
-										id: Utils.guid(),
-										name: `${FeatureField.Stamina} + 6`,
-										field: FeatureField.Stamina,
-										value: 6
-									}));
-								}}
-							>
-								Stat Bonus
-							</Button>
-						</div>
-						<HeaderText level={3}>Game Content</HeaderText>
-						<div className='customize-option-section'>
-							<Button
-								block={true}
-								onClick={() => {
-									setMenuOpen(false);
-									addFeature(FactoryLogic.feature.createAncestryFeature({
-										id: Utils.guid(),
-										value: 1,
-										current: true,
-										former: true,
-										customID: ''
-									}));
-								}}
-							>
-								Ancestry Feature
-							</Button>
-							<Button
-								block={true}
-								onClick={() => {
-									setMenuOpen(false);
-									addFeature(FactoryLogic.feature.createComplication({
-										id: Utils.guid()
-									}));
-								}}
-							>
-								Complication
-							</Button>
-							<Button
-								block={true}
-								onClick={() => {
-									setMenuOpen(false);
-									addFeature(FactoryLogic.feature.createKitChoice({
-										id: Utils.guid()
-									}));
-								}}
-							>
-								Kit
-							</Button>
-							<Button
-								block={true}
-								onClick={() => {
-									setMenuOpen(false);
-									addFeature(FactoryLogic.feature.createPerk({
-										id: Utils.guid(),
-										lists: [ PerkList.Crafting, PerkList.Exploration, PerkList.Interpersonal, PerkList.Intrigue, PerkList.Lore, PerkList.Supernatural, PerkList.Special ]
-									}));
-								}}
-							>
-								Perk
-							</Button>
-						</div>
-						<HeaderText level={3}>NPCs</HeaderText>
-						<div className='customize-option-section'>
-							<Button
-								block={true}
-								onClick={() => {
-									setMenuOpen(false);
-									addFeature(FactoryLogic.feature.createFollower({
-										id: Utils.guid(),
-										follower: FactoryLogic.createFollower(FollowerType.Artisan)
-									}));
-								}}
-							>
-								Artisan
-							</Button>
-							<Button
-								block={true}
-								onClick={() => {
-									setMenuOpen(false);
-									addFeature(FactoryLogic.feature.createFollower({
-										id: Utils.guid(),
-										follower: FactoryLogic.createFollower(FollowerType.Sage)
-									}));
-								}}
-							>
-								Sage
-							</Button>
-							<Button
-								block={true}
-								onClick={() => {
-									setMenuOpen(false);
-									addFeature(FactoryLogic.feature.createRetainer({
-										id: Utils.guid()
-									}));
-								}}
-							>
-								Retainer
-							</Button>
-							<Button
-								block={true}
-								onClick={() => {
-									setMenuOpen(false);
-									addFeature(FactoryLogic.feature.createCompanion({
-										id: Utils.guid()
-									}));
-								}}
-							>
-								Companion / Mount
-							</Button>
-						</div>
-						<HeaderText level={3}>Skills</HeaderText>
-						<div className='customize-option-section'>
-							<Button
-								block={true}
-								onClick={() => {
-									setMenuOpen(false);
-									addFeature(FactoryLogic.feature.createSkillChoice({
-										id: Utils.guid(),
-										count: -1
-									}));
-								}}
-							>
-								Gain Skill
-							</Button>
-							<Button
-								block={true}
-								onClick={() => {
-									setMenuOpen(false);
-									addFeature(FactoryLogic.feature.createSkillCancelChoice({
-										id: Utils.guid(),
-										knownSkillsOnly: false,
-										count: -1
-									}));
-								}}
-							>
-								Lose Skill
-							</Button>
-						</div>
-						<HeaderText level={3}>Miscellaneous</HeaderText>
-						<div className='customize-option-section'>
-							<Button
-								block={true}
-								onClick={() => {
-									setMenuOpen(false);
-									addFeature(FactoryLogic.feature.createLanguageChoice({
-										id: Utils.guid(),
-										count: -1
-									}));
-								}}
-							>
-								Languages
-							</Button>
-							<Button
-								block={true}
-								onClick={() => {
-									setMenuOpen(false);
-									addFeature(FactoryLogic.feature.createMovementMode({
-										id: Utils.guid(),
-										mode: 'fly'
-									}));
-								}}
-							>
-								Movement Mode
-							</Button>
-							<Button
-								block={true}
-								onClick={() => {
-									setMenuOpen(false);
-									addFeature(FactoryLogic.feature.createProficiency({
-										id: Utils.guid()
-									}));
-								}}
-							>
-								Proficiencies
-							</Button>
-							<Button
-								block={true}
-								onClick={() => {
-									setMenuOpen(false);
-									addFeature(FactoryLogic.feature.createSize({
-										id: Utils.guid(),
-										sizeValue: 1,
-										sizeMod: 'M'
-									}));
-								}}
-							>
-								Size
-							</Button>
-						</div>
+						{
+							CustomizationLogic.getKindGroups().map(g => (
+								<Fragment key={g.group}>
+									<HeaderText level={3}>{g.group}</HeaderText>
+									<div className='customize-option-section'>
+										{
+											g.kinds.map(k => (
+												<Button
+													key={k.id}
+													block={true}
+													onClick={() => {
+														setMenuOpen(false);
+														addFeature(k.create());
+													}}
+												>
+													{k.name}
+												</Button>
+											))
+										}
+									</div>
+								</Fragment>
+							))
+						}
 					</Space>
 				}
 				open={menuOpen}
@@ -412,91 +130,78 @@ export const HeroCustomizeModal = (props: Props) => {
 		const setCharacteristic = (value: Characteristic) => {
 			const copy = Utils.copy(feature) as FeatureCharacteristicBonus;
 			copy.data.characteristic = value;
-			copy.name = `${copy.data.characteristic} + ${copy.data.value}`;
 			setFeature(feature.id, copy);
 		};
 
 		const setCharacteristicBonus = (value: number) => {
 			const copy = Utils.copy(feature) as FeatureCharacteristicBonus;
 			copy.data.value = value;
-			copy.name = `${copy.data.characteristic} + ${copy.data.value}`;
 			setFeature(feature.id, copy);
 		};
 
 		const setValueField = (value: FeatureField) => {
 			const copy = Utils.copy(feature) as FeatureBonus;
 			copy.data.field = value;
-			copy.name = `${copy.data.field} ${FormatLogic.getModifier(copy.data)}`;
 			setFeature(feature.id, copy);
 		};
 
 		const setValueBonus = (value: number) => {
 			const copy = Utils.copy(feature) as FeatureBonus;
 			copy.data.value = value;
-			copy.name = `${copy.data.field} ${FormatLogic.getModifier(copy.data)}`;
 			setFeature(feature.id, copy);
 		};
 
 		const setValuePerLevel = (value: number) => {
 			const copy = Utils.copy(feature) as FeatureBonus;
 			copy.data.valuePerLevel = value;
-			copy.name = `${copy.data.field} ${FormatLogic.getModifier(copy.data)}`;
 			setFeature(feature.id, copy);
 		};
 
 		const setValuePerEchelon = (value: number) => {
 			const copy = Utils.copy(feature) as FeatureBonus;
 			copy.data.valuePerEchelon = value;
-			copy.name = `${copy.data.field} ${FormatLogic.getModifier(copy.data)}`;
 			setFeature(feature.id, copy);
 		};
 
 		const setValueCharacteristics = (value: Characteristic[]) => {
 			const copy = Utils.copy(feature) as FeatureBonus;
 			copy.data.valueCharacteristics = value;
-			copy.name = `${copy.data.field} ${FormatLogic.getModifier(copy.data)}`;
 			setFeature(feature.id, copy);
 		};
 
 		const setDamageModifierDamageType = (value: DamageType) => {
 			const copy = Utils.copy(feature) as FeatureDamageModifier;
 			copy.data.modifiers[0].damageType = value;
-			copy.name = FormatLogic.getDamageModifier(copy.data.modifiers[0]);
 			setFeature(feature.id, copy);
 		};
 
 		const setDamageModifierType = (value: DamageModifierType) => {
 			const copy = Utils.copy(feature) as FeatureDamageModifier;
 			copy.data.modifiers[0].type = value;
-			copy.name = FormatLogic.getDamageModifier(copy.data.modifiers[0]);
 			setFeature(feature.id, copy);
 		};
 
 		const setDamageModifierBonus = (value: number) => {
 			const copy = Utils.copy(feature) as FeatureDamageModifier;
 			copy.data.modifiers[0].value = value;
-			copy.name = FormatLogic.getDamageModifier(copy.data.modifiers[0]);
 			setFeature(feature.id, copy);
 		};
 
 		const setDamageModifierValuePerLevel = (value: number) => {
 			const copy = Utils.copy(feature) as FeatureDamageModifier;
 			copy.data.modifiers[0].valuePerLevel = value;
-			copy.name = FormatLogic.getDamageModifier(copy.data.modifiers[0]);
 			setFeature(feature.id, copy);
 		};
 
 		const setDamageModifierValuePerEchelon = (value: number) => {
 			const copy = Utils.copy(feature) as FeatureDamageModifier;
 			copy.data.modifiers[0].valuePerEchelon = value;
-			copy.name = FormatLogic.getDamageModifier(copy.data.modifiers[0]);
 			setFeature(feature.id, copy);
 		};
 
 		const setDamageModifierCharacteristics = (value: Characteristic[]) => {
 			const copy = Utils.copy(feature) as FeatureDamageModifier;
 			copy.data.modifiers[0].valueCharacteristics = value;
-			copy.name = FormatLogic.getDamageModifier(copy.data.modifiers[0]);
 			setFeature(feature.id, copy);
 		};
 
@@ -542,7 +247,6 @@ export const HeroCustomizeModal = (props: Props) => {
 		const setAbility = (value: Ability) => {
 			const copy = Utils.copy(feature) as FeatureAbility;
 			copy.data.ability = value;
-			copy.name = value.name || 'Unnamed Ability';
 			setFeature(feature.id, copy);
 		};
 
@@ -608,7 +312,7 @@ export const HeroCustomizeModal = (props: Props) => {
 						<Select
 							style={{ width: '100%' }}
 							placeholder='Select field'
-							options={[ FeatureField.AncestryPoints, FeatureField.Disengage, FeatureField.ForcedMovementPush, FeatureField.ForcedMovementPull, FeatureField.ForcedMovementSlide, FeatureField.ProjectPoints, FeatureField.Recoveries, FeatureField.RecoveryValue, FeatureField.Renown, FeatureField.RolledDamage, FeatureField.Save, FeatureField.Speed, FeatureField.Stability, FeatureField.Stamina, FeatureField.Wealth ].map(o => ({ value: o }))}
+							options={CustomizationLogic.bonusFields.map(o => ({ value: o }))}
 							optionRender={option => <div className='ds-text'>{option.data.value}</div>}
 							value={feature.data.field}
 							onChange={setValueField}
@@ -630,7 +334,7 @@ export const HeroCustomizeModal = (props: Props) => {
 						<Select
 							style={{ width: '100%' }}
 							placeholder='Select characteristic'
-							options={[ Characteristic.Might, Characteristic.Agility, Characteristic.Reason, Characteristic.Intuition, Characteristic.Presence ].map(o => ({ value: o }))}
+							options={CustomizationLogic.characteristics.map(o => ({ value: o }))}
 							optionRender={option => <div className='ds-text'>{option.data.value}</div>}
 							value={feature.data.characteristic}
 							onChange={setCharacteristic}
@@ -655,15 +359,7 @@ export const HeroCustomizeModal = (props: Props) => {
 						<HeaderText>Ability Cost</HeaderText>
 						<Flex align='center' justify='center'>
 							<Segmented<'signature' | number>
-								options={[
-									{ value: 'signature', label: 'Signature' },
-									{ value: 3, label: '3pts' },
-									{ value: 5, label: '5pts' },
-									{ value: 7, label: '7pts' },
-									{ value: 9, label: '9pts' },
-									{ value: 11, label: '11pts' },
-									{ value: 0, label: 'Other' }
-								]}
+								options={CustomizationLogic.abilityCosts}
 								value={feature.data.cost}
 								onChange={setCost}
 							/>
@@ -676,7 +372,7 @@ export const HeroCustomizeModal = (props: Props) => {
 						style={{ width: '100%' }}
 						placeholder='Select condition'
 						mode='multiple'
-						options={[ ConditionType.Bleeding, ConditionType.Dazed, ConditionType.Frightened, ConditionType.Grabbed, ConditionType.Prone, ConditionType.Restrained, ConditionType.Slowed, ConditionType.Taunted, ConditionType.Weakened ].map(o => ({ value: o }))}
+						options={CustomizationLogic.conditions.map(o => ({ value: o }))}
 						optionRender={option => <div className='ds-text'>{option.data.value}</div>}
 						value={feature.data.conditions}
 						onChange={setConditionTypes}
@@ -689,7 +385,7 @@ export const HeroCustomizeModal = (props: Props) => {
 						<Select
 							style={{ width: '100%' }}
 							placeholder='Select field'
-							options={[ DamageType.Damage, DamageType.Acid, DamageType.Cold, DamageType.Corruption, DamageType.Fire, DamageType.Holy, DamageType.Lightning, DamageType.Poison, DamageType.Psychic, DamageType.Sonic ].map(o => ({ value: o }))}
+							options={CustomizationLogic.damageTypes.map(o => ({ value: o }))}
 							optionRender={option => <div className='ds-text'>{option.data.value}</div>}
 							value={feature.data.modifiers[0].damageType}
 							onChange={setDamageModifierDamageType}
@@ -738,7 +434,7 @@ export const HeroCustomizeModal = (props: Props) => {
 							mode='multiple'
 							allowClear={true}
 							placeholder='List'
-							options={[ PerkList.Crafting, PerkList.Exploration, PerkList.Interpersonal, PerkList.Intrigue, PerkList.Lore, PerkList.Supernatural, PerkList.Special ].map(pl => ({ label: pl, value: pl }))}
+							options={CustomizationLogic.perkLists.map(pl => ({ label: pl, value: pl }))}
 							optionRender={option => <div className='ds-text'>{option.data.label}</div>}
 							value={feature.data.lists}
 							onChange={setPerkLists}
@@ -754,7 +450,7 @@ export const HeroCustomizeModal = (props: Props) => {
 							placeholder='Weapons'
 							mode='tags'
 							allowClear={true}
-							options={[ KitWeapon.Bow, KitWeapon.Ensnaring, KitWeapon.Heavy, KitWeapon.Light, KitWeapon.Medium, KitWeapon.Polearm, KitWeapon.Unarmed, KitWeapon.Whip ].map(option => ({ value: option }))}
+							options={CustomizationLogic.weapons.map(option => ({ value: option }))}
 							optionRender={option => <div className='ds-text'>{option.data.value}</div>}
 							value={feature.data.weapons}
 							onChange={setProficiencyWeapons}
@@ -765,7 +461,7 @@ export const HeroCustomizeModal = (props: Props) => {
 							placeholder='Armor'
 							mode='tags'
 							allowClear={true}
-							options={[ KitArmor.Heavy, KitArmor.Light, KitArmor.Medium, KitArmor.Shield ].map(option => ({ value: option }))}
+							options={CustomizationLogic.armor.map(option => ({ value: option }))}
 							optionRender={option => <div className='ds-text'>{option.data.value}</div>}
 							value={feature.data.armor}
 							onChange={setProficiencyArmor}
@@ -780,7 +476,6 @@ export const HeroCustomizeModal = (props: Props) => {
 						setData={data => {
 							const copy = Utils.copy(feature) as FeaturePotencyResistance;
 							copy.data = data;
-							copy.name = getPotencyResistanceName(data);
 							setFeature(feature.id, copy);
 						}}
 					/>
@@ -793,7 +488,6 @@ export const HeroCustomizeModal = (props: Props) => {
 						setData={data => {
 							const copy = Utils.copy(feature) as FeatureRollModifier;
 							copy.data = data;
-							copy.name = `${data.modifier}: ${FeatureLogic.getRollModifierScope(data)}`;
 							setFeature(feature.id, copy);
 						}}
 					/>
@@ -833,8 +527,7 @@ export const HeroCustomizeModal = (props: Props) => {
 					</HeaderText>
 					<Space orientation='vertical' style={{ width: '100%' }}>
 						{
-							hero.features
-								.filter(f => f.id !== 'default-language')
+							CustomizationLogic.getCustomizations(hero)
 								.map(f => (
 									<Expander
 										key={f.id}
@@ -854,7 +547,7 @@ export const HeroCustomizeModal = (props: Props) => {
 								))
 						}
 						{
-							hero.features.filter(f => f.id !== 'default-language').length === 0 ?
+							CustomizationLogic.getCustomizations(hero).length === 0 ?
 								<Empty text='You have no customizations.' />
 								: null
 						}

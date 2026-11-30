@@ -2,6 +2,7 @@ import { Space, Steps } from 'antd';
 import { HeaderText } from '@/components/controls/header-text/header-text';
 import { Info } from '@/components/controls/info/info';
 import { Toggle } from '@/components/controls/toggle/toggle';
+import { TutorialLogic } from '@/logic/tutorial-logic';
 import { TutorialMode } from '@/enums/tutorial-mode';
 
 import './hero-tutorial-panel.scss';
@@ -57,36 +58,14 @@ export const HeroTutorialPanel = (props: Props) => {
 							orientation='vertical'
 							current={stateToIndex(props.value)}
 							onChange={value => props.onChange(indexToStage(value))}
-							items={[
-								{
-									title: 'Stage 1',
-									content: (
-										<ul>
-											<li>No triggered action abilities</li>
-											<li>No abilities with a heroic resource cost</li>
-											<li>No disengage bonus</li>
-											<li>No perks</li>
-										</ul>
-									)
-								},
-								{
-									title: 'Stage 2',
-									content: (
-										<ul>
-											<li>No abilities with a heroic resource cost of more than 3</li>
-											<li>No perks</li>
-										</ul>
-									)
-								},
-								{
-									title: 'Stage 3',
-									content: (
-										<ul>
-											<li>No perks</li>
-										</ul>
-									)
-								}
-							]}
+							items={TutorialLogic.stages.map(stage => ({
+								title: stage.name,
+								content: (
+									<ul>
+										{stage.restrictions.map(r => <li key={r}>{r}</li>)}
+									</ul>
+								)
+							}))}
 						/>
 						: null
 				}

@@ -29,11 +29,13 @@ import { Project } from '@/models/project';
 import { Random } from '@/utils/random';
 import { Skill } from '@/models/skill';
 import { SkillList } from '@/enums/skill-list';
+import { SourcebookType } from '@/enums/sourcebook-type';
 import { SubClass } from '@/models/subclass';
 import { TacticalMap } from '@/models/tactical-map';
 import { Terrain } from '@/models/terrain';
 import { Title } from '@/models/title';
 import { UpdateLogic } from './update/update-logic';
+import { Utils } from '@/utils/utils';
 
 export class SourcebookLogic {
 	// The built-in sourcebooks are loaded once at boot and then held in React state,
@@ -210,6 +212,21 @@ export class SourcebookLogic {
 		});
 
 		return Collections.sort(list, item => item.name);
+	};
+
+	// The sourcebooks a hero could use, by type (official first), leaving out any with nothing in them
+	static getSourcebooksByType = (sourcebooks: Sourcebook[]) => {
+		return [ SourcebookType.Official, SourcebookType.Homebrew, SourcebookType.ThirdParty, SourcebookType.Community ]
+			.map(type => ({ type: type, sourcebooks: sourcebooks.filter(sb => sb.type === type).filter(sb => SourcebookLogic.getElements(sb).length > 0) }))
+			.filter(group => group.sourcebooks.length > 0);
+	};
+
+	// A sourcebook from an imported file's text: parsed (ignoring a byte order mark), given a new ID, and brought up to date
+	static fromImportedText = (text: string): Sourcebook => {
+		const sourcebook = JSON.parse(text.replace(/^\uFEFF/, '')) as Sourcebook;
+		sourcebook.id = Utils.guid();
+		UpdateLogic.updateSourcebook(sourcebook);
+		return sourcebook;
 	};
 
 	/**

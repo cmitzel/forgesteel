@@ -1,17 +1,13 @@
 import { Feature, FeatureAncestryFeatureChoiceData } from '@/models/feature';
 import { Select, Space } from 'antd';
-import { Ancestry } from '@/models/ancestry';
-import { Collections } from '@/utils/collections';
+import { ChoiceLogic } from '@/logic/choice-logic';
 import { Empty } from '@/components/controls/empty/empty';
 import { FeaturePanel } from '@/components/panels/elements/feature-panel/feature-panel';
-import { FeatureType } from '@/enums/feature-type';
 import { Field } from '@/components/controls/field/field';
 import { HeaderText } from '@/components/controls/header-text/header-text';
 import { Hero } from '@/models/hero';
-import { HeroLogic } from '@/logic/hero-logic';
 import { NumberSpin } from '@/components/controls/number-spin/number-spin';
 import { Sourcebook } from '@/models/sourcebook';
-import { SourcebookLogic } from '@/logic/sourcebook-logic';
 import { Toggle } from '@/components/controls/toggle/toggle';
 import { Utils } from '@/utils/utils';
 import { useState } from 'react';
@@ -83,34 +79,9 @@ interface ConfigProps {
 }
 
 export const ConfigAncestryFeatureChoice = (props: ConfigProps) => {
-	const currentFeatureIDs = HeroLogic.getFeatures(props.hero)
-		.map(f => f.feature)
-		.filter(f => f.id !== props.feature.id)
-		.map(f => f.id);
-
-	const ancestries: Ancestry[] = [];
-	if (props.data.source.customID && props.sourcebooks) {
-		const a = SourcebookLogic.getAncestries(props.sourcebooks).find(a => a.id === props.data.source.customID);
-		if (a) {
-			ancestries.push(a);
-		}
-	} else {
-		if (props.data.source.current && props.hero.ancestry) {
-			ancestries.push(props.hero.ancestry);
-		}
-		if (props.data.source.former) {
-			ancestries.push(...HeroLogic.getFormerAncestries(props.hero));
-		}
-	}
-
-	const features = ancestries
-		.flatMap(a => a.features)
-		.filter(f => f.type === FeatureType.Choice)
-		.flatMap(f => f.data.options)
-		.filter(opt => props.data.value === opt.value)
-		.filter(opt => opt.feature.type !== FeatureType.AncestryFeatureChoice)
-		.map(opt => opt.feature);
-	const sortedFeatures = Collections.sort(features, f => f.name);
+	const choice = ChoiceLogic.getAncestryFeatureOptions(props.data, props.feature.id, props.hero, props.sourcebooks);
+	const sortedFeatures = choice.options;
+	const currentFeatureIDs = choice.takenIDs;
 
 	if (sortedFeatures.length === 0) {
 		return (
@@ -130,7 +101,7 @@ export const ConfigAncestryFeatureChoice = (props: ConfigProps) => {
 				value={props.data.selected ? props.data.selected.id : null}
 				onChange={value => {
 					const dataCopy = Utils.copy(props.data);
-					dataCopy.selected = features.find(f => f.id === value) || null;
+					dataCopy.selected = sortedFeatures.find(f => f.id === value) || null;
 					props.setData(dataCopy);
 				}}
 			/>

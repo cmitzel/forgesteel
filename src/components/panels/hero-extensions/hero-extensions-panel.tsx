@@ -24,15 +24,7 @@ interface Props {
 export const HeroExtensionsPanel = (props: Props) => {
 	const [ selected, setSelected ] = useState<Extension | null>(null);
 
-	// The elements in the hero's build that extensions could be aimed at
-	const targetIDs = [
-		...(props.hero.ancestry ? [ props.hero.ancestry.id ] : []),
-		...(props.hero.class ? [ props.hero.class.id, ...props.hero.class.subclasses.filter(sc => sc.selected).map(sc => sc.id) ] : []),
-		...HeroLogic.getKits(props.hero).map(k => k.id),
-		...HeroLogic.getDomains(props.hero).map(d => d.id)
-	];
-
-	const available = ExtensionLogic.getExtensionsFor(targetIDs, props.sourcebooks);
+	const available = ExtensionLogic.getExtensionsFor(HeroLogic.getExtensionTargetIDs(props.hero), props.sourcebooks);
 	if (available.length === 0) {
 		return null;
 	}

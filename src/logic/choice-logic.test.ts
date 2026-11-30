@@ -5,6 +5,7 @@ import { FeatureType } from '@/enums/feature-type';
 import { HeroLogic } from '@/logic/hero-logic';
 import { SkillList } from '@/enums/skill-list';
 import { core } from '@/data/sourcebooks/official/core';
+import { life } from '@/data/domains/life';
 
 describe('getSkillOptions', () => {
 	it('offers the list\'s skills the hero doesn\'t have, sorted', () => {
@@ -43,5 +44,33 @@ describe('getFeatureOptions', () => {
 		expect(options.showCosts).toBe(false);
 		expect(options.available.map(o => o.feature.id)).toEqual([ 'a', 'b' ]);
 		expect(choice.type).toBe(FeatureType.Choice);
+	});
+});
+
+describe('getDomainAsPicked', () => {
+	it('keeps only the feature\'s levels, without changing the domain itself', () => {
+		const choice = FactoryLogic.feature.createDomainChoice({ id: 'd', levels: [ 1 ] });
+		const picked = ChoiceLogic.getDomainAsPicked(life, choice.data);
+		expect(picked.featuresByLevel.every(lvl => lvl.level === 1)).toBe(true);
+		expect(life.featuresByLevel.some(lvl => lvl.level !== 1)).toBe(true);
+	});
+});
+
+describe('getTitleOptions', () => {
+	it('offers titles up to the hero\'s echelon, lowest echelon first', () => {
+		const hero = FactoryLogic.createHero();
+		const options = ChoiceLogic.getTitleOptions(hero, [ core ]);
+		expect(options.length).toBeGreaterThan(0);
+		expect(options.every(t => t.echelon === 1)).toBe(true);
+	});
+});
+
+describe('getProjectOptions', () => {
+	it('offers a custom project first, then the sourcebooks\' projects', () => {
+		const options = ChoiceLogic.getProjectOptions([ core ]);
+
+		expect(options[0].isCustom).toBe(true);
+		expect(options.length).toBeGreaterThan(1);
+		expect(options.slice(1).every(p => !p.isCustom)).toBe(true);
 	});
 });

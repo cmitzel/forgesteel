@@ -1,13 +1,11 @@
 import { Feature, FeatureTaggedFeatureChoiceData } from '@/models/feature';
 import { Select, Space } from 'antd';
-import { Collections } from '@/utils/collections';
+import { ChoiceLogic } from '@/logic/choice-logic';
 import { Empty } from '@/components/controls/empty/empty';
 import { FeaturePanel } from '@/components/panels/elements/feature-panel/feature-panel';
-import { FeatureType } from '@/enums/feature-type';
 import { Field } from '@/components/controls/field/field';
 import { HeaderText } from '@/components/controls/header-text/header-text';
 import { Hero } from '@/models/hero';
-import { HeroLogic } from '@/logic/hero-logic';
 import { NumberSpin } from '@/components/controls/number-spin/number-spin';
 import { PanelMode } from '@/enums/panel-mode';
 import { Sourcebook } from '@/models/sourcebook';
@@ -86,19 +84,9 @@ interface ConfigProps {
 }
 
 export const ConfigTaggedFeatureChoice = (props: ConfigProps) => {
-	const currentTaggedFeatureIDs = HeroLogic.getFeatures(props.hero)
-		.map(f => f.feature)
-		.filter(f => f.id !== props.feature.id)
-		.filter(f => f.type === FeatureType.TaggedFeatureChoice)
-		.filter(f => f.data.tag === props.data.tag)
-		.flatMap(f => f.data.selected)
-		.map(p => p.id);
-
-	const features = HeroLogic.getFeatures(props.hero)
-		.map(f => f.feature)
-		.filter(f => f.type === FeatureType.TaggedFeature)
-		.filter(f => f.data.tag === props.data.tag);
-	const sortedFeatures = Collections.sort(features, f => f.name);
+	const choice = ChoiceLogic.getTaggedFeatureOptions(props.data, props.feature.id, props.hero);
+	const sortedFeatures = choice.options;
+	const currentTaggedFeatureIDs = choice.takenIDs;
 
 	return (
 		<Space orientation='vertical' style={{ width: '100%' }}>
@@ -125,7 +113,7 @@ export const ConfigTaggedFeatureChoice = (props: ConfigProps) => {
 							const dataCopy = Utils.copy(props.data);
 							dataCopy.selected = [];
 							ids.forEach(id => {
-								const feature = features.find(f => f.id === id);
+								const feature = sortedFeatures.find(f => f.id === id);
 								if (feature) {
 									dataCopy.selected.push(feature);
 								}

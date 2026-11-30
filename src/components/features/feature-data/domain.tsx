@@ -1,11 +1,10 @@
 import { Drawer, Segmented, Select, Space } from 'antd';
 import { Feature, FeatureDomainData } from '@/models/feature';
 import { Characteristic } from '@/enums/characteristic';
-import { Collections } from '@/utils/collections';
+import { ChoiceLogic } from '@/logic/choice-logic';
 import { Domain } from '@/models/domain';
 import { DomainPanel } from '@/components/panels/elements/domain-panel/domain-panel';
 import { Empty } from '@/components/controls/empty/empty';
-import { FeatureLogic } from '@/logic/feature-logic';
 import { Field } from '@/components/controls/field/field';
 import { HeaderText } from '@/components/controls/header-text/header-text';
 import { Hero } from '@/models/hero';
@@ -15,7 +14,6 @@ import { NumberSpin } from '@/components/controls/number-spin/number-spin';
 import { PanelMode } from '@/enums/panel-mode';
 import { SelectionBox } from '@/components/panels/feature-config-panel/feature-config-panel';
 import { Sourcebook } from '@/models/sourcebook';
-import { SourcebookLogic } from '@/logic/sourcebook-logic';
 import { Utils } from '@/utils/utils';
 import { useState } from 'react';
 
@@ -126,9 +124,7 @@ interface ConfigProps {
 export const ConfigDomain = (props: ConfigProps) => {
 	const [ selectedDomain, setSelectedDomain ] = useState<Domain | null>(null);
 
-	const domains = SourcebookLogic.getDomains(props.sourcebooks);
-	const sortedDomains = Collections.sort(domains, d => d.name);
-
+	const sortedDomains = ChoiceLogic.getDomainOptions(props.sourcebooks);
 	if (sortedDomains.length === 0) {
 		return (
 			<Empty text='There are no options to choose for this feature.' />
@@ -158,12 +154,9 @@ export const ConfigDomain = (props: ConfigProps) => {
 					const dataCopy = Utils.copy(props.data);
 					dataCopy.selected = [];
 					ids.forEach(id => {
-						const domain = domains.find(k => k.id === id);
+						const domain = sortedDomains.find(k => k.id === id);
 						if (domain) {
-							const domainCopy = Utils.copy(domain);
-							domainCopy.featuresByLevel = domainCopy.featuresByLevel.filter(lvl => dataCopy.levels.includes(lvl.level));
-							[ ...domainCopy.defaultFeatures, ...domainCopy.featuresByLevel.flatMap(lvl => lvl.features) ].forEach(f => FeatureLogic.switchFeatureCharacteristic(f, Characteristic.Intuition, dataCopy.characteristic));
-							dataCopy.selected.push(domainCopy);
+							dataCopy.selected.push(ChoiceLogic.getDomainAsPicked(domain, dataCopy));
 						}
 					});
 					props.setData(dataCopy);

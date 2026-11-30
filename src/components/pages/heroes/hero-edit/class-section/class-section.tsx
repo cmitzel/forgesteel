@@ -67,7 +67,7 @@ export const ClassSection = (props: Props) => {
 			level: 0,
 			choices: [] as ReactNode[],
 			completed: !HeroLogic.canLevelUp(props.hero, appOptions)
-				&& (heroClass.primaryCharacteristics.length > 0)
+				&& (HeroLogic.getPrimaryCharacteristics(heroClass).length > 0)
 				&& heroClass.characteristics.some(ch => ch.value !== 0)
 				&& (heroClass.subclasses.filter(sc => sc.selected).length >= heroClass.subclassCount)
 		};
@@ -269,10 +269,13 @@ export const ClassSection = (props: Props) => {
 interface CharacteristicsProps {
 	heroClass: HeroClass;
 	selectPrimaryCharacteristics: (characteristics: Characteristic[]) => void;
-	selectCharacteristics: (array: { characteristic: Characteristic, value: number }[]) => void;
+	// With primary, the primary characteristics are recorded in the same change
+	selectCharacteristics: (array: { characteristic: Characteristic, value: number }[], primary?: Characteristic[]) => void;
 }
 
 export const Characteristics = (props: CharacteristicsProps) => {
+	// The recorded primary characteristics, or the class's only set when none was recorded
+	const primary = HeroLogic.getPrimaryCharacteristics(props.heroClass);
 	const [ array, setArray ] = useState<number[]>(() => HeroLogic.getCharacteristicArrayInUse(props.heroClass));
 	const [ values, setValues ] = useState<{ characteristic: Characteristic, value: number }[]>(props.heroClass.characteristics);
 
@@ -287,8 +290,12 @@ export const Characteristics = (props: CharacteristicsProps) => {
 							onClick={() => {
 								setArray([]);
 								setValues([]);
-								props.selectPrimaryCharacteristics([]);
-								props.selectCharacteristics([]);
+								// Clearing the primary characteristics also clears the values; a class with only one set keeps it
+								if (props.heroClass.primaryCharacteristicsOptions.length > 1) {
+									props.selectPrimaryCharacteristics([]);
+								} else {
+									props.selectCharacteristics([]);
+								}
 							}}
 						/>
 						: null
@@ -328,10 +335,10 @@ export const Characteristics = (props: CharacteristicsProps) => {
 				{getHeader()}
 				<Space orientation='vertical' style={{ width: '100%' }}>
 					<div className='ds-text'>
-						You start with a 2 in <b>{props.heroClass.primaryCharacteristics.join(' and ')}</b>. Choose the set of values you'd like for your other characteristics.
+						You start with a 2 in <b>{primary.join(' and ')}</b>. Choose the set of values you'd like for your other characteristics.
 					</div>
 					{
-						HeroLogic.getCharacteristicArrays(props.heroClass.primaryCharacteristics.length)
+						HeroLogic.getCharacteristicArrays(primary.length)
 							.map((a, n) => (
 								<Button key={n} block={true} onClick={() => setArray(a)}>
 									{a.join(', ')}
@@ -351,13 +358,14 @@ export const Characteristics = (props: CharacteristicsProps) => {
 					Choose your characteristics.
 				</div>
 				{
-					HeroLogic.calculateCharacteristicArrays(array, props.heroClass.primaryCharacteristics)
+					HeroLogic.calculateCharacteristicArrays(array, primary)
 						.map((a, n1) => (
 							<StatsRow
 								key={n1}
 								onClick={() => {
 									setValues(a);
-									props.selectCharacteristics(a);
+									// Record a class's only set of primary characteristics if it wasn't
+									props.selectCharacteristics(a, props.heroClass.primaryCharacteristics.length === 0 ? primary : undefined);
 								}}
 							>
 								{

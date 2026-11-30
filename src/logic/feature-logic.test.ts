@@ -27,6 +27,14 @@ describe('getChoiceInstruction', () => {
 	it('has nothing to add for other features', () => {
 		expect(FeatureLogic.getChoiceInstruction(FactoryLogic.feature.create({ id: 'i', name: 'Text', description: 'Words' }))).toBeNull();
 	});
+
+	it('says what to choose for kits, domains, items and titles', () => {
+		expect(FeatureLogic.getChoiceInstruction(FactoryLogic.feature.createKitChoice({ id: 'k' }))).toBe('Choose a kit.');
+		expect(FeatureLogic.getChoiceInstruction(FactoryLogic.feature.createKitChoice({ id: 'k2', types: [ 'Stormwight' ], count: 2 }))).toBe('Choose 2 Stormwight kits.');
+		expect(FeatureLogic.getChoiceInstruction(FactoryLogic.feature.createDomainChoice({ id: 'd', count: 2 }))).toBe('Choose 2 domains.');
+		expect(FeatureLogic.getChoiceInstruction(FactoryLogic.feature.createItemChoice({ id: 'i' }))).toBe('Choose an item.');
+		expect(FeatureLogic.getChoiceInstruction(FactoryLogic.feature.createTitleChoice({ id: 't', echelon: 2 }))).toBe('Choose an echelon 2 title.');
+	});
 });
 
 describe('getSummaryText', () => {

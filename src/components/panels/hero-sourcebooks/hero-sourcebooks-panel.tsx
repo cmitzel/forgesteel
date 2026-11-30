@@ -5,9 +5,7 @@ import { HeaderText } from '@/components/controls/header-text/header-text';
 import { Markdown } from '@/components/controls/markdown/markdown';
 import { Sourcebook } from '@/models/sourcebook';
 import { SourcebookLogic } from '@/logic/sourcebook-logic';
-import { SourcebookType } from '@/enums/sourcebook-type';
 import { Toggle } from '@/components/controls/toggle/toggle';
-import { UpdateLogic } from '@/logic/update/update-logic';
 import { Utils } from '@/utils/utils';
 import { useState } from 'react';
 
@@ -37,9 +35,7 @@ export const HeroSourcebooksPanel = (props: Props) => {
 			</div>
 			<Space orientation='vertical' style={{ width: '100%' }}>
 				{
-					[ SourcebookType.Official, SourcebookType.Homebrew, SourcebookType.ThirdParty, SourcebookType.Community ]
-						.map(type => ({ type: type, sourcebooks: props.sourcebooks.filter(sb => sb.type === type).filter(sb => SourcebookLogic.getElements(sb).length > 0) }))
-						.filter(item => item.sourcebooks.length > 0)
+					SourcebookLogic.getSourcebooksByType(props.sourcebooks)
 						.map(item => (
 							<div key={item.type} className='sourcebook-type-section'>
 								<HeaderText level={3}>{item.type} Sourcebooks</HeaderText>
@@ -69,12 +65,7 @@ export const HeroSourcebooksPanel = (props: Props) => {
 					beforeUpload={file => {
 						file
 							.text()
-							.then(json => {
-								const sourcebook = JSON.parse(json) as Sourcebook;
-								sourcebook.id = Utils.guid();
-								UpdateLogic.updateSourcebook(sourcebook);
-								props.onImportSourcebook(sourcebook);
-							});
+							.then(json => props.onImportSourcebook(SourcebookLogic.fromImportedText(json)));
 						return false;
 					}}
 				>

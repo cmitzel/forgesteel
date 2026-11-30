@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { AbilityUsage } from '@/enums/ability-usage';
 import { Collections } from '@/utils/collections';
+import { FactoryLogic } from '@/logic/factory-logic';
 import { FeatureType } from '@/enums/feature-type';
 import { SourcebookLogic } from '@/logic/sourcebook-logic';
+import { SourcebookType } from '@/enums/sourcebook-type';
 import { Utils } from '@/utils/utils';
 import { core } from '@/data/sourcebooks/official/core';
 import { elementalist } from '@/data/classes/elementalist/elementalist';
@@ -66,5 +68,28 @@ describe('getSubclassOptions', () => {
 		expect(options.homebrew.map(sc => sc.id)).toEqual([ 'homebrew-sc' ]);
 		expect(options.other.length).toBeGreaterThan(0);
 		expect(options.other.some(sc => heroClass.subclasses.some(own => own.id === sc.id))).toBe(false);
+	});
+});
+
+describe('getSourcebooksByType', () => {
+	it('groups by type, official first, and leaves out empty sourcebooks and types', () => {
+		const empty = FactoryLogic.createSourcebook();
+		const homebrew = { ...FactoryLogic.createSourcebook(), ancestries: Utils.copy(core.ancestries.slice(0, 1)) };
+
+		const groups = SourcebookLogic.getSourcebooksByType([ empty, homebrew, core ]);
+
+		expect(groups.map(g => g.type)).toEqual([ SourcebookType.Official, SourcebookType.Homebrew ]);
+		expect(groups[1].sourcebooks.map(sb => sb.id)).toEqual([ homebrew.id ]);
+	});
+});
+
+describe('fromImportedText', () => {
+	it('parses a file with a byte order mark and gives it a new ID', () => {
+		const original = { ...FactoryLogic.createSourcebook(), name: 'Imported' };
+
+		const sourcebook = SourcebookLogic.fromImportedText(`\uFEFF${JSON.stringify(original)}`);
+
+		expect(sourcebook.name).toBe('Imported');
+		expect(sourcebook.id).not.toBe(original.id);
 	});
 });

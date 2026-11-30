@@ -1,6 +1,6 @@
 import { Button, Drawer, Segmented, Space } from 'antd';
 import { Feature, FeatureSkillCancelChoiceData } from '@/models/feature';
-import { Collections } from '@/utils/collections';
+import { ChoiceLogic } from '@/logic/choice-logic';
 import { Field } from '@/components/controls/field/field';
 import { HeaderText } from '@/components/controls/header-text/header-text';
 import { Hero } from '@/models/hero';
@@ -84,11 +84,7 @@ export const ConfigSkillCancelChoice = (props: ConfigProps) => {
 	const [ skillSelectorOpen, setSkillSelectorOpen ] = useState<boolean>(false);
 
 	// Skills which have already been cancelled - by this feature or any other - can't be chosen again
-	const cancelledSkills = HeroLogic.getCancelledSkillNames(props.hero);
-	const skills = (props.data.knownSkillsOnly ? HeroLogic.getSkills(props.hero, props.sourcebooks) : SourcebookLogic.getSkills(props.sourcebooks))
-		.filter(skill => !cancelledSkills.includes(skill.name));
-	const distinctSkills = Collections.distinct(skills, s => s.name);
-	const sortedSkills = Collections.sort(distinctSkills, s => s.name);
+	const sortedSkills = ChoiceLogic.getSkillCancelOptions(props.data, props.hero, props.sourcebooks);
 
 	return (
 		<Space orientation='vertical' style={{ width: '100%' }}>
@@ -130,7 +126,7 @@ export const ConfigSkillCancelChoice = (props: ConfigProps) => {
 					skills={sortedSkills}
 					sourcebooks={props.sourcebooks}
 					restrictToSkills={props.data.knownSkillsOnly}
-					excludeSkills={cancelledSkills}
+					excludeSkills={HeroLogic.getCancelledSkillNames(props.hero)}
 					onSelect={s => {
 						setSkillSelectorOpen(false);
 

@@ -1188,6 +1188,36 @@ export class FeatureLogic {
 				const lists = feature.data.lists.length > 0 ? ` from ${feature.data.lists.join(' or ')}` : '';
 				return count > 1 ? `Choose ${count} perks${lists}.` : `Choose a perk${lists}.`;
 			}
+			case FeatureType.Kit: {
+				const count = feature.data.count;
+				const types = feature.data.types.filter(t => !!t).join(' or ');
+				const kind = types ? `${types} ` : '';
+				return count > 1 ? `Choose ${count} ${kind}kits.` : `Choose a ${kind}kit.`;
+			}
+			case FeatureType.Domain:
+				return feature.data.count > 1 ? `Choose ${feature.data.count} domains.` : 'Choose a domain.';
+			case FeatureType.DomainFeature:
+				return feature.data.count > 1 ? `Choose ${feature.data.count} level ${feature.data.level} domain features.` : `Choose a level ${feature.data.level} domain feature.`;
+			case FeatureType.ItemChoice:
+				return feature.data.count > 1 ? `Choose ${feature.data.count} items.` : 'Choose an item.';
+			case FeatureType.TitleChoice:
+				return feature.data.count > 1 ? `Choose ${feature.data.count} echelon ${feature.data.echelon} titles.` : `Choose an echelon ${feature.data.echelon} title.`;
+			case FeatureType.SummonChoice:
+				return feature.data.count > 1 ? `Choose ${feature.data.count} of these to summon.` : 'Choose one of these to summon.';
+			case FeatureType.TaggedFeatureChoice:
+				return feature.data.count > 1 ? `Choose ${feature.data.count} options.` : 'Choose an option.';
+			case FeatureType.SkillCancelChoice:
+				return feature.data.count > 1 ? `Choose ${feature.data.count} skills to lose.` : 'Choose a skill to lose.';
+			case FeatureType.AncestryChoice:
+				return 'Choose an ancestry.';
+			case FeatureType.AncestryFeatureChoice:
+				return 'Choose an ancestry trait.';
+			case FeatureType.Complication:
+				return 'Choose a complication.';
+			case FeatureType.Companion:
+				return 'Choose a companion.';
+			case FeatureType.Retainer:
+				return 'Choose a retainer.';
 			default:
 				return null;
 		}

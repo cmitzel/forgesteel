@@ -1,14 +1,13 @@
 import { Button, Space } from 'antd';
 import { Analytics } from '@/utils/analytics';
+import { ChoiceLogic } from '@/logic/choice-logic';
 import { Empty } from '@/components/controls/empty/empty';
-import { FactoryLogic } from '@/logic/factory-logic';
 import { Modal } from '@/components/modals/modal/modal';
 import { Project } from '@/models/project';
 import { ProjectPanel } from '@/components/panels/elements/project-panel/project-panel';
 import { SearchBox } from '@/components/controls/text-input/text-input';
 import { SelectablePanel } from '@/components/controls/selectable-panel/selectable-panel';
 import { Sourcebook } from '@/models/sourcebook';
-import { SourcebookLogic } from '@/logic/sourcebook-logic';
 import { Utils } from '@/utils/utils';
 import { useState } from 'react';
 
@@ -29,13 +28,7 @@ export const ProjectSelectModal = (props: Props) => {
 		props.onSelect(project);
 	};
 
-	const projects = [
-		FactoryLogic.createProject({
-			name: 'Custom Project',
-			isCustom: true
-		}),
-		...SourcebookLogic.getProjects(props.sourcebooks, true, true)
-	]
+	const projects = ChoiceLogic.getProjectOptions(props.sourcebooks)
 		.filter(item => Utils.textMatches([
 			item.name,
 			item.description,
