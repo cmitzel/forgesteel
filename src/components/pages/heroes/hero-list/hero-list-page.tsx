@@ -269,15 +269,7 @@ export const HeroListPage = (props: Props) => {
 									actions={[
 										{ key: 'find', label: 'Find', icon: <SearchOutlined />, shortcut: '/', onClick: () => setFindOpen(true) },
 										{ key: 'new', label: 'New Hero', icon: <PlusOutlined />, onClick: () => props.addHero(currentTab) },
-										{ key: 'import', label: 'Import', icon: <DownloadOutlined />, onClick: () => importInput.current?.click() }
-									]}
-									menu={[
-										{
-											key: 'random',
-											label: 'Generate a Random Hero',
-											icon: <ThunderboltOutlined />,
-											onClick: () => props.importHero(HeroLogic.createRandomHero(props.sourcebooks.filter(sb => !hiddenSourcebookIDs.includes(sb.id))), currentTab)
-										},
+										{ key: 'import', label: 'Import', icon: <DownloadOutlined />, onClick: () => importInput.current?.click() },
 										getPartyAction()
 									]}
 								/>

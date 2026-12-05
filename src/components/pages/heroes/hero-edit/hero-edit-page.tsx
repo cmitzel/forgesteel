@@ -5,6 +5,7 @@ import { CultureData, EnvironmentData, OrganizationData, UpbringingData } from '
 import { EditFolderButton, EditPortrait, EditableName } from '@/components/panels/new-ui/hero-edit/edit-identity';
 import { Feature, FeatureClassAbilityData, FeatureData } from '@/models/feature';
 import { Hero, HeroEditTab } from '@/models/hero';
+import { HeroLogic, RandomizeCategory } from '@/logic/hero-logic';
 import { useEffect, useMemo, useState } from 'react';
 import { useHeroes, useOptions } from '@/contexts/data-context';
 import { Ancestry } from '@/models/ancestry';
@@ -33,7 +34,6 @@ import { Format } from '@/utils/format';
 import { HeroClass } from '@/models/class';
 import { HeroDraftLogic } from '@/logic/hero-draft-logic';
 import { HeroIdentityLine } from '@/components/panels/new-ui/hero-identity/hero-identity';
-import { HeroLogic } from '@/logic/hero-logic';
 import { HeroState } from '@/models/hero-state';
 import { HeroUpdateLogic } from '@/logic/update/hero-update-logic';
 import { PageState } from '@/enums/page-state';
@@ -669,6 +669,12 @@ const HeroEditor = (props: Props) => {
 		setDirty(true);
 	};
 
+	// New UI: the hero's unlocked parts drawn at random from its sourcebooks
+	const randomize = (locked: RandomizeCategory[]) => {
+		setHero(HeroLogic.randomizeHero(hero, locked, heroSourcebooks));
+		setDirty(true);
+	};
+
 	const saveChanges = () => {
 		// New UI: back to the hero's page the editor was opened from, rather than a new history entry for it
 		// A draft becomes a real hero here, and opens in place of its editor
@@ -1057,6 +1063,7 @@ const HeroEditor = (props: Props) => {
 									importSourcebook={props.importSourcebook}
 									isNewHero={isNewHero}
 									fillFromPregen={fillFromPregen}
+									randomize={randomize}
 								/>
 								:
 								<>

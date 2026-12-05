@@ -1416,3 +1416,69 @@ describe('getSelectableKitDamageBonuses', () => {
 		expect(HeroLogic.getSelectableKitDamageBonuses(hero)[0].selected.kitIDs).toEqual([ 'Big' ]);
 	});
 });
+
+describe('randomizeHero', () => {
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
+	const sourcebooks = [ core, orden ];
+	const base = () => {
+		vi.spyOn(Math, 'random').mockImplementation(Random.getSeededRNG('randomize-base'));
+		const hero = HeroLogic.createRandomHero(sourcebooks);
+		vi.restoreAllMocks();
+		return hero;
+	};
+
+	it('keeps locked parts and leaves the original alone', () => {
+		const hero = base();
+		const snapshot = Utils.copy(hero);
+		vi.spyOn(Math, 'random').mockImplementation(Random.getSeededRNG('randomize-locked'));
+		const result = HeroLogic.randomizeHero(hero, [ 'name', 'ancestry', 'class', 'characteristics' ], sourcebooks);
+
+		expect(hero).toEqual(snapshot);
+		expect(result.id).toBe(hero.id);
+		expect(result.name).toBe(hero.name);
+		expect(result.ancestry).toEqual(hero.ancestry);
+		expect(result.class).toEqual(hero.class);
+	});
+
+	it('fills the parts that are open', () => {
+		const hero = FactoryLogic.createHero();
+		hero.name = 'Kept';
+		vi.spyOn(Math, 'random').mockImplementation(Random.getSeededRNG('randomize-open'));
+		const result = HeroLogic.randomizeHero(hero, [ 'name' ], sourcebooks);
+
+		expect(result.name).toBe('Kept');
+		expect(result.ancestry).not.toBeNull();
+		expect(result.culture).not.toBeNull();
+		expect(result.career?.incitingIncidents.selected).not.toBeNull();
+		expect(result.class).not.toBeNull();
+		expect(result.complication).not.toBeNull();
+	});
+
+	it('gives a new class the hero\'s level and new characteristics', () => {
+		const hero = base();
+		hero.class!.level = 3;
+		vi.spyOn(Math, 'random').mockImplementation(Random.getSeededRNG('randomize-class'));
+		const result = HeroLogic.randomizeHero(hero, [ 'characteristics' ], sourcebooks);
+
+		expect(result.class?.level).toBe(3);
+		// Characteristics follow the new class, even though they were locked: its primary characteristics are one of its options
+		const primary = [ ...result.class!.primaryCharacteristics ].sort();
+		expect(result.class!.primaryCharacteristicsOptions.some(o => Utils.copy(o).sort().join() === primary.join())).toBe(true);
+		expect(result.class!.characteristics).toHaveLength(5);
+	});
+
+	it('only makes choices that are still open', () => {
+		const hero = base();
+		const chosen = HeroLogic.getFeatures(hero).map(f => f.feature).filter(f => FeatureLogic.isChoice(f) && FeatureLogic.isChosen(f, hero, sourcebooks));
+		vi.spyOn(Math, 'random').mockImplementation(Random.getSeededRNG('randomize-choices'));
+		const result = HeroLogic.randomizeHero(hero, [ 'name', 'ancestry', 'culture', 'career', 'class', 'characteristics', 'complication' ], sourcebooks);
+		const after = HeroLogic.getFeatures(result).map(f => f.feature);
+
+		chosen.forEach(feature => {
+			expect(after.find(f => f.id === feature.id)?.data).toEqual(feature.data);
+		});
+	});
+});

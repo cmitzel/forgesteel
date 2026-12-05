@@ -1,0 +1,87 @@
+// The Randomize sheet's locks (edit-randomize.tsx)
+html[data-ui='new'] {
+	.nu-randomize {
+		padding: var(--nu-space-3) var(--nu-space-4) var(--nu-space-4);
+	}
+
+	.nu-randomize-intro {
+		margin: 0 0 var(--nu-space-3);
+		font-size: var(--nu-text-body);
+	}
+
+	.nu-randomize-rows {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.nu-randomize-row {
+		display: flex;
+		align-items: center;
+		gap: var(--nu-space-3);
+		padding: var(--nu-space-2) 0;
+		border-bottom: 1px solid var(--nu-hairline);
+
+		&:last-child {
+			border-bottom: 0;
+		}
+	}
+
+	.nu-randomize-text {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	.nu-randomize-label {
+		font-family: var(--nu-font-chapter);
+		font-size: var(--nu-text-meta);
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	.nu-randomize-value {
+		overflow: hidden;
+		color: var(--nu-ink-muted);
+		font-size: var(--nu-text-meta);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	// The lock: Random (open) or Kept (locked, filled)
+	.nu-randomize-lock {
+		display: inline-flex;
+		flex: 0 0 auto;
+		align-items: center;
+		justify-content: center;
+		gap: 6px;
+		min-width: 104px;
+		min-height: var(--nu-touch-min);
+		padding: 0 var(--nu-space-3);
+		border: 1px solid var(--nu-control-border);
+		border-radius: var(--nu-radius-sm);
+		background: var(--fs-surface-raised);
+		color: var(--fs-text);
+		font-family: var(--nu-font-chapter);
+		font-size: var(--nu-text-meta);
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		cursor: pointer;
+
+		&[aria-pressed='true'] {
+			border-color: var(--nu-gold);
+			background: color-mix(in srgb, var(--nu-gold) 18%, var(--fs-surface-raised));
+		}
+
+		&:disabled {
+			opacity: 0.5;
+			cursor: default;
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--nu-focus);
+			outline-offset: 2px;
+		}
+	}
+}

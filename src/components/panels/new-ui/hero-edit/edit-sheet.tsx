@@ -1,4 +1,4 @@
-import { ArrowDownOutlined, SearchOutlined, UnorderedListOutlined, UserAddOutlined } from '@ant-design/icons';
+import { ArrowDownOutlined, SearchOutlined, ThunderboltOutlined, UnorderedListOutlined, UserAddOutlined } from '@ant-design/icons';
 import { Button, Input } from 'antd';
 import { CurrentSectionBar, ScrollPageRail } from '@/components/controls/new-ui/scroll-page/scroll-page-nav';
 import { EditFolderButton, EditPortrait, EditableName } from '@/components/panels/new-ui/hero-edit/edit-identity';
@@ -32,6 +32,8 @@ import { HeroState } from '@/models/hero-state';
 import { PickerGroup } from '@/components/panels/new-ui/hero-edit/element-picker';
 import { Pregen } from '@/models/pregen';
 import { QuickActions } from '@/components/controls/new-ui/quick-actions/quick-actions';
+import { RandomizeCategory } from '@/logic/hero-logic';
+import { RandomizeSheet } from '@/components/panels/new-ui/hero-edit/edit-randomize';
 import { SectionHead } from '@/components/controls/new-ui/section-head/section-head';
 import { Sourcebook } from '@/models/sourcebook';
 import { StatusMark } from '@/components/panels/new-ui/hero-edit/edit-part';
@@ -136,6 +138,8 @@ interface Props {
 	// A hero being created: it can start from a premade example, which fills it in
 	isNewHero: boolean;
 	fillFromPregen: (pregen: Pregen) => void;
+	// Randomize: the hero's unlocked parts drawn at random
+	randomize: (locked: RandomizeCategory[]) => void;
 }
 
 /**
@@ -162,6 +166,7 @@ export const EditSheet = (props: Props) => {
 	// The lists as they were when the dialog opened, so they don't empty while it closes
 	const [ pickGroups, setPickGroups ] = useState<PickerGroup[]>([]);
 	const [ pregenOpen, setPregenOpen ] = useState<boolean>(false);
+	const [ randomizeOpen, setRandomizeOpen ] = useState<boolean>(false);
 	const pregenGroups = getPregenGroups(props.sourcebooks, props.fillFromPregen);
 
 	usePinnedHeight(rootRef, pinnedRef);
@@ -539,12 +544,12 @@ export const EditSheet = (props: Props) => {
 						...(rail ? [] : [ { key: 'jump', label: 'Jump', icon: <UnorderedListOutlined />, onClick: () => setMenuOpen(true) } ]),
 						...(totalOpen > 0 ? [ { key: 'next', label: `Next choice (${totalOpen})`, icon: <ArrowDownOutlined />, onClick: nextOpen } ] : [])
 					]}
-					menu={
-						props.isNewHero ?
-							[ { key: 'pregen', label: 'Premade example', icon: <UserAddOutlined />, onClick: () => setPregenOpen(true) } ]
-							: undefined
-					}
+					menu={[
+						{ key: 'randomize', label: 'Randomize', icon: <ThunderboltOutlined />, onClick: () => setRandomizeOpen(true) },
+						...(props.isNewHero ? [ { key: 'pregen', label: 'Premade example', icon: <UserAddOutlined />, onClick: () => setPregenOpen(true) } ] : [])
+					]}
 				/>
+				<RandomizeSheet open={randomizeOpen} hero={hero} onRandomize={props.randomize} onClose={() => setRandomizeOpen(false)} />
 				<PickDialog
 					open={pregenOpen}
 					title='Choose an example'

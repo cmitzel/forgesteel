@@ -43,6 +43,9 @@ import { SummonLogic } from '@/logic/summon-logic';
 import { TutorialMode } from '@/enums/tutorial-mode';
 import { Utils } from '@/utils/utils';
 
+// The parts of a hero Randomize can draw (HeroLogic.randomizeHero); a locked one is kept
+export type RandomizeCategory = 'name' | 'ancestry' | 'culture' | 'career' | 'class' | 'characteristics' | 'complication' | 'choices';
+
 export class HeroLogic {
 	static getPartyHeroes = (heroes: Hero[], party: string) => {
 		return heroes.filter(h => h.folder === party).filter(h => h.isActive);
@@ -1737,28 +1740,74 @@ export class HeroLogic {
 
 	///////////////////////////////////////////////////////////////////////////
 
+	/**
+	 * A hero with every part but a complication drawn at random from the sourcebooks.
+	 */
 	static createRandomHero = (sourcebooks: Sourcebook[]) => {
 		const hero = FactoryLogic.createHero();
-		hero.name = NameGenerator.generateName();
 		hero.sourcebookIDs = sourcebooks.map(sb => sb.id);
-		// Everything taken from the sourcebooks is copied, because the choices below are written into it
-		hero.ancestry = Utils.copy(Collections.draw(SourcebookLogic.getAncestries(sourcebooks)));
-		hero.culture = Utils.copy(Collections.draw(SourcebookLogic.getCultures(sourcebooks, true)));
-		hero.career = Utils.copy(Collections.draw(SourcebookLogic.getCareers(sourcebooks)));
-		hero.class = Utils.copy(Collections.draw(SourcebookLogic.getClasses(sourcebooks)));
+		// Complications are optional, so a random hero has none
+		return HeroLogic.randomizeHero(hero, [ 'complication' ], sourcebooks);
+	};
 
-		hero.class.primaryCharacteristics = Collections.draw(hero.class.primaryCharacteristicsOptions);
-		const array = Collections.draw(HeroLogic.getCharacteristicArrays(hero.class.primaryCharacteristics.length));
-		hero.class.characteristics = Collections.draw(HeroLogic.calculateCharacteristicArrays(array, hero.class.primaryCharacteristics));
+	/**
+	 * A copy of the hero with its unlocked parts drawn at random from the sourcebooks (new UI's Randomize, and createRandomHero).
+	 * A new class brings new characteristics, at the hero's level. With Choices unlocked, only choices still open are made;
+	 * what's already chosen stays.
+	 */
+	static randomizeHero = (original: Hero, locked: RandomizeCategory[], sourcebooks: Sourcebook[]) => {
+		const hero = Utils.copy(original);
+		const isLocked = (category: RandomizeCategory) => locked.includes(category);
+		const level = hero.class?.level ?? 1;
 
-		while (hero.class.subclasses.filter(sc => sc.selected).length < hero.class.subclassCount) {
-			const options = hero.class.subclasses.filter(sc => !sc.selected);
-			Collections.draw(options).selected = true;
+		if (!isLocked('name')) {
+			hero.name = NameGenerator.generateName();
+		}
+		// Everything taken from the sourcebooks is copied, because choices are written into it
+		if (!isLocked('ancestry')) {
+			hero.ancestry = Utils.copy(Collections.draw(SourcebookLogic.getAncestries(sourcebooks)));
+		}
+		if (!isLocked('culture')) {
+			hero.culture = Utils.copy(Collections.draw(SourcebookLogic.getCultures(sourcebooks, true)));
+		}
+		if (!isLocked('career')) {
+			hero.career = Utils.copy(Collections.draw(SourcebookLogic.getCareers(sourcebooks)));
+			hero.career.incitingIncidents.selected = Utils.copy(Collections.draw(hero.career.incitingIncidents.options));
+		}
+		const newClass = !isLocked('class');
+		if (newClass) {
+			hero.class = Utils.copy(Collections.draw(SourcebookLogic.getClasses(sourcebooks)));
+			hero.class.level = level;
+			while (hero.class.subclasses.filter(sc => sc.selected).length < hero.class.subclassCount) {
+				const options = hero.class.subclasses.filter(sc => !sc.selected);
+				if (options.length === 0) {
+					break;
+				}
+				Collections.draw(options).selected = true;
+			}
+		}
+		if (hero.class && (newClass || !isLocked('characteristics'))) {
+			hero.class.primaryCharacteristics = Collections.draw(hero.class.primaryCharacteristicsOptions);
+			const array = Collections.draw(HeroLogic.getCharacteristicArrays(hero.class.primaryCharacteristics.length));
+			hero.class.characteristics = Collections.draw(HeroLogic.calculateCharacteristicArrays(array, hero.class.primaryCharacteristics));
+		}
+		if (!isLocked('complication')) {
+			hero.complication = Utils.copy(Collections.draw(SourcebookLogic.getComplications(sourcebooks)));
+		}
+		if (!isLocked('choices')) {
+			HeroLogic.makeRandomChoices(hero, sourcebooks);
 		}
 
+		return hero;
+	};
+
+	// Every choice the hero has open, made at random
+	private static makeRandomChoices = (hero: Hero, sourcebooks: Sourcebook[]) => {
 		const choices = HeroLogic.getFeatures(hero)
 			.map(f => f.feature)
-			.filter(feature => FeatureLogic.isChoice(feature));
+			.filter(feature => FeatureLogic.isChoice(feature))
+			// What's already chosen stays
+			.filter(feature => !FeatureLogic.isChosen(feature, hero, sourcebooks));
 
 		[
 			// Skills can only be cancelled once they've all been chosen
@@ -2001,10 +2050,9 @@ export class HeroLogic {
 				};
 			});
 
-		// Choose career inciting incident
-		hero.career.incitingIncidents.selected = Utils.copy(Collections.draw(hero.career.incitingIncidents.options));
-
-		return hero;
+		if (hero.career && !hero.career.incitingIncidents.selected) {
+			hero.career.incitingIncidents.selected = Utils.copy(Collections.draw(hero.career.incitingIncidents.options));
+		}
 	};
 
 	static createOverview = (hero: Hero) => {
