@@ -23,6 +23,17 @@ export const useNavigation = () => {
 		goToHeroEdit: (heroID: string, page: HeroEditTab, fromHeroView: boolean = false) => {
 			return navigate(`/hero/edit/${heroID}/${page}`, fromHeroView ? { state: { fromHeroView: true } } : undefined);
 		},
+		// A new, unsaved hero's editor, opened from the list (so leaving it can go back there; see leaveNewHero)
+		goToNewHero: (heroID: string) => {
+			return navigate(`/hero/edit/${heroID}/start`, { state: { fromHeroList: true } });
+		},
+		// Leaving a new hero's editor without saving: back to the list it was opened from, or else in place of the editor
+		leaveNewHero: (folder?: string) => {
+			if ((location.state as { fromHeroList?: boolean } | null)?.fromHeroList) {
+				return navigate(-1);
+			}
+			return navigate(folder ? `/hero/${encodeURIComponent(folder)}` : '/hero', { replace: true });
+		},
 		// Leaving the editor for the hero's page: back to the entry it was opened from, or else in place of the editor,
 		// so the history never runs page > editor > page (where Back would bounce between them)
 		leaveHeroEdit: (heroID: string) => {

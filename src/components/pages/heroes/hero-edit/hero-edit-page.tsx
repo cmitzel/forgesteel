@@ -31,6 +31,7 @@ import { FeatureLogic } from '@/logic/feature-logic';
 import { FeatureType } from '@/enums/feature-type';
 import { Format } from '@/utils/format';
 import { HeroClass } from '@/models/class';
+import { HeroDraftLogic } from '@/logic/hero-draft-logic';
 import { HeroIdentityLine } from '@/components/panels/new-ui/hero-identity/hero-identity';
 import { HeroLogic } from '@/logic/hero-logic';
 import { HeroState } from '@/models/hero-state';
@@ -91,7 +92,7 @@ export const HeroEditPage = (props: Props) => {
 	const newUI = useNewUI();
 
 	// A link to a hero that isn't loaded (deleted, or only on another device or data source) says so, as the hero view does
-	if (!heroes.some(h => h.id === heroID)) {
+	if (!heroes.some(h => h.id === heroID) && !HeroDraftLogic.isDraft(heroID)) {
 		return (
 			<div className='hero-edit-page'>
 				{newUI ? <PageToolbar eyebrow='Heroes' title='Hero Builder' /> : <AppHeader subheader='Hero Builder' />}
@@ -125,12 +126,14 @@ const HeroEditor = (props: Props) => {
 	const { heroID, page: urlPage } = useParams<{ heroID: string; page: HeroEditTab }>();
 	// The classic editor's tabs. The new UI's sheet reads the URL page itself, so its old part URLs still open the right place
 	const page: HeroEditTab = toClassicTab(urlPage!);
-	const originalHero = useMemo(() => heroes.find(h => h.id === heroID)!, [ heroID, heroes ]);
+	// A new hero (new UI) is a draft until it's saved: it isn't in the hero list yet
+	const isDraft = useMemo(() => HeroDraftLogic.isDraft(heroID), [ heroID ]);
+	const originalHero = useMemo(() => heroes.find(h => h.id === heroID) ?? HeroDraftLogic.get(heroID)!, [ heroID, heroes ]);
 	const [ hero, setHero ] = useState<Hero>(Utils.copy(originalHero));
 	// A hero with nothing picked when the editor opened is being created rather than edited
 	// On phones the portrait, name and folder sit at the top of the sheet, to keep the top of the screen clear
 	const phone = useLayout() === 'compact';
-	const isNewHero = !originalHero.name && !originalHero.ancestry && !originalHero.culture && !originalHero.career && !originalHero.class;
+	const isNewHero = isDraft || (!originalHero.name && !originalHero.ancestry && !originalHero.culture && !originalHero.career && !originalHero.class);
 	const [ dirty, setDirty ] = useState<boolean>(false);
 	const [ searchTerm, setSearchTerm ] = useState<string>('');
 	useTitle('Hero Builder');
@@ -660,8 +663,19 @@ const HeroEditor = (props: Props) => {
 
 	const saveChanges = () => {
 		// New UI: back to the hero's page the editor was opened from, rather than a new history entry for it
-		props.saveChanges(hero, newUI ? () => navigation.leaveHeroEdit(heroID!) : undefined);
+		// A draft becomes a real hero here, and opens in place of its editor
+		props.saveChanges(hero, newUI ? () => { HeroDraftLogic.discard(heroID); navigation.leaveHeroEdit(heroID!); } : undefined);
 		setDirty(false);
+	};
+
+	// Leaving: a draft is discarded and the list it came from shows again; an existing hero's page shows again
+	const leave = () => {
+		if (isDraft) {
+			HeroDraftLogic.discard(heroID);
+			navigation.leaveNewHero(hero.folder);
+		} else {
+			navigation.leaveHeroEdit(heroID!);
+		}
 	};
 
 	// Leaving with unsaved changes asks first: save, discard, or keep editing
@@ -680,7 +694,7 @@ const HeroEditor = (props: Props) => {
 		if (!newUI) {
 			return;
 		}
-		chrome.setBackHandler(() => confirmLeave(() => navigation.leaveHeroEdit(heroID!)));
+		chrome.setBackHandler(() => confirmLeave(leave));
 		return () => chrome.setBackHandler(null);
 	});
 
@@ -696,19 +710,22 @@ const HeroEditor = (props: Props) => {
 		saveChanges();
 	};
 
-	const leaveMessage = `${hero.name || 'This hero'} has changes that haven't been saved.`;
+	const leaveMessage = isDraft ?
+		`${hero.name || 'This new hero'} hasn't been saved yet. Save it to your heroes, or discard it?`
+		: `${hero.name || 'This hero'} has changes that haven't been saved.`;
+	const leaveTitle = isDraft ? 'Save this hero?' : 'Save your changes?';
 
 	// Phones: a bottom sheet with full-width choices, Save first; elsewhere a small dialog
 	const getLeaveDialog = () => {
 		if (phone) {
 			return (
-				<Sheet open={!!pendingLeave} onClose={() => setPendingLeave(null)} title='Save your changes?'>
+				<Sheet open={!!pendingLeave} onClose={() => setPendingLeave(null)} title={leaveTitle}>
 					{
 						pendingLeave ?
 							<div className='nu-leave-sheet'>
 								<p>{leaveMessage}</p>
 								<Button type='primary' block={true} onClick={leaveSave}>Save</Button>
-								<Button danger={true} block={true} onClick={leaveDiscard}>Discard changes</Button>
+								<Button danger={true} block={true} onClick={leaveDiscard}>{isDraft ? 'Discard hero' : 'Discard changes'}</Button>
 								<Button block={true} onClick={() => setPendingLeave(null)}>Keep editing</Button>
 							</div>
 							: null
@@ -720,11 +737,11 @@ const HeroEditor = (props: Props) => {
 		return (
 			<Modal
 				open={!!pendingLeave}
-				title='Save your changes?'
+				title={leaveTitle}
 				onCancel={() => setPendingLeave(null)}
 				footer={[
 					<Button key='keep' onClick={() => setPendingLeave(null)}>Keep editing</Button>,
-					<Button key='discard' danger={true} onClick={leaveDiscard}>Discard</Button>,
+					<Button key='discard' danger={true} onClick={leaveDiscard}>{isDraft ? 'Discard hero' : 'Discard'}</Button>,
 					<Button key='save' type='primary' onClick={leaveSave}>Save</Button>
 				]}
 			>
@@ -979,7 +996,7 @@ const HeroEditor = (props: Props) => {
 							secondary={
 								stacked ?
 									[]
-									: [ { key: 'cancel', label: 'Cancel', icon: <CloseOutlined />, onClick: () => confirmLeave(() => navigation.leaveHeroEdit(heroID!)) } ]
+									: [ { key: 'cancel', label: 'Cancel', icon: <CloseOutlined />, onClick: () => confirmLeave(leave) } ]
 							}
 							primary={{ key: 'save', label: stacked ? 'Save' : 'Save Changes', icon: <SaveOutlined />, disabled: !dirty, onClick: saveChanges }}
 							primaryInHeader={true}

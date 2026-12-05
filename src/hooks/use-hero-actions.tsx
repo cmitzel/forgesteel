@@ -4,6 +4,7 @@ import { EncounterLogic } from '@/logic/encounter-logic';
 import { EncounterSlot } from '@/models/encounter';
 import { FactoryLogic } from '@/logic/factory-logic';
 import { Hero } from '@/models/hero';
+import { HeroDraftLogic } from '@/logic/hero-draft-logic';
 import { HeroLogic } from '@/logic/hero-logic';
 import { HeroUpdateLogic } from '@/logic/update/hero-update-logic';
 import { MinionSlotModal } from '@/components/modals/minion-slot/minion-slot-modal';
@@ -42,6 +43,12 @@ export const useHeroActions = (props: Props) => {
 			.map(sb => sb.id);
 
 		setDrawer(null);
+		if (options.newUI) {
+			// New UI: the hero is only created when the editor is saved; until then it's a draft
+			HeroDraftLogic.add(hero);
+			navigation.goToNewHero(hero.id);
+			return;
+		}
 		persistHero(hero).then(() => navigation.goToHeroEdit(hero.id, 'start'));
 	};
 
