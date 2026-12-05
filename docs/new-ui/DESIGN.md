@@ -345,7 +345,17 @@ Wide layouts only (1024px and up with a mouse or trackpad). `chrome` background,
 
 ### PageToolbar
 
-Same three slots on every page: eyebrow + title on the left; secondary buttons, exactly one primary (`rust-fill`) button, and a "⋯" menu on the right. 2px `ink-text` rule beneath. On compact the title and icon actions move into the header bar.
+Same three slots on every page: eyebrow + title on the left; secondary buttons, exactly one primary (`rust-fill`) button, and a "⋯" menu on the right. 2px `ink-text` rule beneath. On compact the title and icon actions move into the header bar. Pages with Quick actions (below) keep only their title here, plus mode switches (the hero's Sheet / Classic) and form actions (the editor's Save).
+
+### Quick actions
+
+`QuickActions` (decided 2026-12-04): one floating button, bottom right, on every layout (above the BottomNav on touch layouts). It's where a page's quick actions live, so a page declares them once and every layout shows them the same way: getting around (Find, Jump), creating (New Hero, Import), the page's main action (Edit hero, Next choice). Form actions (Save, Cancel) and confirmations stay in the page.
+
+- Tapping opens a dial of labelled actions stacked above it, the first nearest the button: four places on phones and six elsewhere, More included. More holds what didn't fit and the page's other actions (an ActionSheet on phones, a dropdown elsewhere). A page with one action runs it straight from the button.
+- The button's ring fills in `gold` as the page scrolls, showing how far down it is.
+- Keys: a shortcut runs its action from anywhere on the page (`/` opens Find); in the dial, arrows move, Esc closes and returns focus to the button.
+- Find is on every layout (the Find sheet; on desktop too, since an installed PWA has no browser find). Jump is on touch layouts; the desktop rail does its job there.
+- The page's scroll content takes `nu-fab-clear`, so its end can scroll clear of the button.
 
 ### Roll button
 
@@ -369,9 +379,9 @@ The hero view is a single scrolling page modelled on the printed Forge Steel cha
 - **No duplicates.** Anything in the pinned vitals (conditions, surges, heroic resource, victories) never also appears as a page section.
 - **Potency is reference, not a stat.** Abilities print it resolved, so it only appears on the Surges sheet.
 - **Hero tokens are party-level**, so they're not shown on the hero sheet.
-- **Navigation.** Desktop: a sticky section rail beside the content with scroll-spy, and the browser's own find. Phone: a slim current-section bar, a "Jump" floating button opening a full-screen section menu, and "Find on page" in the header's ⋯ menu.
+- **Navigation.** Desktop: a sticky section rail beside the content with scroll-spy. Phone and tablet: a slim current-section bar and Jump, opening the section menu. Find on page on every layout. Find, Jump and Edit hero are in the Quick actions button.
 - **Layout details.** No filler cells to square off a grid: five characteristic tiles go three then two centred. Read-out boxes centre their contents. Speed and Stability don't get prime spots. They sit with Size and Disengage beside or above the characteristic tiles.
-- **Header actions.** Phone header: back, portrait, name, ⋯ (Edit hero, Find on page). Tutorial mode is rarely used and lives in the section menu or ⋯, never as a header button; sourcebooks are in the editor's General section.
+- **Header actions.** Phone header: back and name; Edit hero, Find and the rest are in the Quick actions button. Tutorial mode is rarely used and lives in the section menu or ⋯, never as a header button; sourcebooks are in the editor's General section.
 
 ### Hero sheet top bar (shrinks on scroll)
 

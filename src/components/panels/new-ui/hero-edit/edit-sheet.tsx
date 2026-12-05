@@ -1,3 +1,4 @@
+import { ArrowDownOutlined, SearchOutlined, UnorderedListOutlined } from '@ant-design/icons';
 import { Button, Input } from 'antd';
 import { CurrentSectionBar, ScrollPageRail } from '@/components/controls/new-ui/scroll-page/scroll-page-nav';
 import { EditFolderButton, EditPortrait, EditableName } from '@/components/panels/new-ui/hero-edit/edit-identity';
@@ -28,6 +29,7 @@ import { Hero } from '@/models/hero';
 import { HeroClass } from '@/models/class';
 import { HeroState } from '@/models/hero-state';
 import { PickerGroup } from '@/components/panels/new-ui/hero-edit/element-picker';
+import { QuickActions } from '@/components/controls/new-ui/quick-actions/quick-actions';
 import { SectionHead } from '@/components/controls/new-ui/section-head/section-head';
 import { Sourcebook } from '@/models/sourcebook';
 import { StatusMark } from '@/components/panels/new-ui/hero-edit/edit-part';
@@ -473,7 +475,7 @@ export const EditSheet = (props: Props) => {
 							/>
 							: null
 					}
-					<div ref={contentRef} className='nu-hero-sections'>
+					<div ref={contentRef} className='nu-hero-sections nu-fab-clear'>
 						{
 							sections.map((s, n) => (
 								<section
@@ -497,18 +499,25 @@ export const EditSheet = (props: Props) => {
 						: (
 							<SectionJump
 								open={menuOpen}
-								onOpen={() => setMenuOpen(true)}
 								onClose={() => setMenuOpen(false)}
 								caption='Building'
 								sections={navItems}
 								currentID={current?.id}
 								onJump={jumpTo}
 								actions={nextAction}
-								onFind={() => setFindOpen(true)}
 							/>
 						)
 				}
-				{wide ? null : <FindSheet open={findOpen} onClose={() => setFindOpen(false)} root={contentRef} />}
+				<FindSheet open={findOpen} onClose={() => setFindOpen(false)} root={contentRef} />
+				<QuickActions
+					title={props.hero.name || 'Unnamed Hero'}
+					scrollRef={rootRef}
+					actions={[
+						{ key: 'find', label: 'Find', icon: <SearchOutlined />, shortcut: '/', onClick: () => setFindOpen(true) },
+						...(wide ? [] : [ { key: 'jump', label: 'Jump', icon: <UnorderedListOutlined />, onClick: () => setMenuOpen(true) } ]),
+						...(totalOpen > 0 ? [ { key: 'next', label: `Next choice (${totalOpen})`, icon: <ArrowDownOutlined />, onClick: nextOpen } ] : [])
+					]}
+				/>
 				<PickDialog open={pickOpen} title={PICK_TITLES[pickKey]} groups={pickGroups} pickedIDs={getPickedIDs(pickKey, hero)} onClose={() => setPickOpen(false)} />
 			</div>
 		</div>

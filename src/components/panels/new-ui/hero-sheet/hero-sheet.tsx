@@ -1,14 +1,16 @@
 import { CurrentSectionBar, ScrollPageRail } from '@/components/controls/new-ui/scroll-page/scroll-page-nav';
+import { EditOutlined, SearchOutlined, UnorderedListOutlined } from '@ant-design/icons';
 import { HeroCharacteristicChips, HeroSheetContext, getHeroSheetSections, getStandardAbilityFindSources } from '@/components/panels/new-ui/hero-sheet/hero-sheet-sections';
 import { HeroSheetMenuAction, SectionJump } from '@/components/panels/new-ui/elements/section-jump/section-jump';
+import { QuickAction, QuickActions } from '@/components/controls/new-ui/quick-actions/quick-actions';
 import { ReactNode, useRef, useState } from 'react';
 import { usePinnedHeight, useScrollSpy } from '@/hooks/use-scroll-spy';
 import { Ability } from '@/models/ability';
 import { AbilitySheet } from '@/components/panels/new-ui/elements/ability-sheet/ability-sheet';
-import { EditOutlined } from '@ant-design/icons';
 import { FindSheet } from '@/components/panels/new-ui/elements/find-sheet/find-sheet';
 import { HeroVitals } from '@/components/panels/new-ui/hero-sheet/hero-vitals';
 import { SectionHead } from '@/components/controls/new-ui/section-head/section-head';
+import { ToolbarAction } from '@/components/panels/new-ui/nav-types';
 import { scrollBehavior } from '@/utils/motion';
 import { useLayout } from '@/hooks/use-layout';
 
@@ -16,7 +18,7 @@ import '@/components/controls/new-ui/scroll-page/scroll-page.scss';
 import './hero-sheet.scss';
 
 interface Props extends HeroSheetContext {
-	// Phone and tablet: the Find button above Jump opens Find on page
+	// Find on page, from the quick actions (or /)
 	findOpen: boolean;
 	onOpenFind: () => void;
 	onCloseFind: () => void;
@@ -24,12 +26,17 @@ interface Props extends HeroSheetContext {
 	actions: HeroSheetMenuAction[];
 	// Desktop: the page's header (portrait, name, identity line, actions), the first row of the top bar
 	header?: ReactNode;
+	// The page's own quick actions (after Find and Jump) and its other actions, for the floating button
+	quickActions: QuickAction[];
+	menu: ToolbarAction[];
+	title: string;
 }
 
 /**
  * The hero view as one scrolling page that reads like the printed character sheet (docs/new-ui/DESIGN.md → Hero sheet).
  * Desktop: a pinned top bar (header, vitals, characteristic chips) and a sticky section rail.
- * Phone and tablet: the vitals scroll away with the header; a current-section bar stays, with a Jump button and Find on page.
+ * Phone and tablet: the vitals scroll away with the header; a current-section bar stays. Find, Jump (not on desktop, which has
+ * the rail) and the page's actions are in the floating button.
  */
 export const HeroSheet = (props: Props) => {
 	const layout = useLayout();
@@ -104,7 +111,7 @@ export const HeroSheet = (props: Props) => {
 						/>
 						: null
 				}
-				<div ref={contentRef} className='nu-hero-sections'>
+				<div ref={contentRef} className='nu-hero-sections nu-fab-clear'>
 					{
 						sections.map((s, n) => (
 							<section
@@ -148,22 +155,26 @@ export const HeroSheet = (props: Props) => {
 				!wide ?
 					<SectionJump
 						open={menuOpen}
-						onOpen={() => setMenuOpen(true)}
 						onClose={() => setMenuOpen(false)}
 						caption='Sections'
 						sections={sections.map(s => ({ id: s.id, label: s.label }))}
 						currentID={current?.id}
 						onJump={jumpTo}
 						actions={props.actions}
-						onFind={props.onOpenFind}
 					/>
 					: null
 			}
-			{
-				!wide ?
-					<FindSheet open={props.findOpen} onClose={props.onCloseFind} root={contentRef} sources={props.findOpen ? getStandardAbilityFindSources(ctx) : undefined} />
-					: null
-			}
+			<FindSheet open={props.findOpen} onClose={props.onCloseFind} root={contentRef} sources={props.findOpen ? getStandardAbilityFindSources(ctx) : undefined} />
+			<QuickActions
+				title={props.title}
+				scrollRef={rootRef}
+				actions={[
+					{ key: 'find', label: 'Find', icon: <SearchOutlined />, shortcut: '/', onClick: props.onOpenFind },
+					...(wide ? [] : [ { key: 'jump', label: 'Jump', icon: <UnorderedListOutlined />, onClick: () => setMenuOpen(true) } ]),
+					...props.quickActions
+				]}
+				menu={props.menu}
+			/>
 			<AbilitySheet ability={ability} hero={props.hero} sourcebooks={props.sourcebooks} onChangeHero={props.onChangeHero} onClose={() => setAbility(null)} />
 		</div>
 	);

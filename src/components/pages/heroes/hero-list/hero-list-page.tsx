@@ -1,7 +1,8 @@
 import { AppFooter, FooterParams } from '@/components/panels/app-footer/app-footer';
 import { Button, Divider, Space, Tabs, Upload } from 'antd';
-import { DownloadOutlined, PlusOutlined, TeamOutlined, ThunderboltOutlined } from '@ant-design/icons';
+import { DownloadOutlined, PlusOutlined, SearchOutlined, TeamOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import { Hero, HeroOverview } from '@/models/hero';
+import { HeroList, getHeroListMeta } from '@/components/panels/new-ui/hero-list/hero-list';
 import { useHeroes, useHiddenSourcebookIDs, useOptions } from '@/contexts/data-context';
 import { useMemo, useRef, useState } from 'react';
 import { AppHeader } from '@/components/panels/app-header/app-header';
@@ -10,7 +11,7 @@ import { Collections } from '@/utils/collections';
 import { Empty } from '@/components/controls/empty/empty';
 import { ErrorBoundary } from '@/components/controls/error-boundary/error-boundary';
 import { Expander } from '@/components/controls/expander/expander';
-import { HeroList } from '@/components/panels/new-ui/hero-list/hero-list';
+import { FindSheet } from '@/components/panels/new-ui/elements/find-sheet/find-sheet';
 import { HeroLogic } from '@/logic/hero-logic';
 import { HeroOverviewPanel } from '@/components/panels/hero-overview/hero-overview-panel';
 import { PageToolbar } from '@/components/panels/new-ui/page-toolbar/page-toolbar';
@@ -18,6 +19,7 @@ import { PartySheet } from '@/components/panels/new-ui/hero-list/party-sheet';
 import { PregenData } from '@/data/pregen-data';
 import { PregenInfo } from '@/components/panels/token/token';
 import { PregenLogic } from '@/logic/pregen-logic';
+import { QuickActions } from '@/components/controls/new-ui/quick-actions/quick-actions';
 import { SearchBox } from '@/components/controls/text-input/text-input';
 import { SelectablePanel } from '@/components/controls/selectable-panel/selectable-panel';
 import { Sourcebook } from '@/models/sourcebook';
@@ -51,6 +53,9 @@ export const HeroListPage = (props: Props) => {
 	// New UI: the folder whose Party sheet is open
 	const [ partyFolder, setPartyFolder ] = useState<string | null>(null);
 	const importInput = useRef<HTMLInputElement>(null);
+	// New UI: the list's scroller (for the floating button's ring) and Find a hero
+	const listRef = useRef<HTMLDivElement>(null);
+	const [ findOpen, setFindOpen ] = useState<boolean>(false);
 	useTitle('Heroes');
 	const newUI = useNewUI();
 	const options = useOptions();
@@ -154,33 +159,7 @@ export const HeroListPage = (props: Props) => {
 			<div className='hero-list-page'>
 				{
 					newUI ?
-						<PageToolbar
-							eyebrow='Heroes'
-							title='Your Heroes'
-							secondary={[
-								{ key: 'import', label: 'Import', icon: <DownloadOutlined />, onClick: () => importInput.current?.click() }
-							]}
-							primary={{ key: 'new', label: 'New Hero', icon: <PlusOutlined />, onClick: () => props.addHero(currentTab) }}
-							menu={[
-								{
-									key: 'random',
-									label: 'Generate a Random Hero',
-									icon: <ThunderboltOutlined />,
-									onClick: () => props.importHero(HeroLogic.createRandomHero(props.sourcebooks.filter(sb => !hiddenSourcebookIDs.includes(sb.id))), currentTab)
-								},
-								{
-									key: 'premades',
-									label: 'Use a premade example',
-									children: PregenData.getPregens().map((p): ToolbarAction => ({
-										key: p.id,
-										label: p.name,
-										onClick: () => props.importHero(PregenLogic.pregenToHero(p, props.sourcebooks, options), currentTab)
-									}))
-								},
-								getPartyAction()
-							]}
-							extra={<SearchBox searchTerm={searchTerm} setSearchTerm={setSearchTerm} />}
-						/>
+						<PageToolbar eyebrow='Heroes' title='Your Heroes' />
 						:
 						<AppHeader subheader='Heroes'>
 							<ButtonGroup
@@ -259,16 +238,58 @@ export const HeroListPage = (props: Props) => {
 				<ErrorBoundary>
 					{
 						newUI ?
-							<div className='hero-list-page-content nu-hero-list-page'>
+							<div ref={listRef} className='hero-list-page-content nu-hero-list-page nu-fab-clear'>
 								<HeroList
 									heroes={fullHeroes}
-									searchTerm={searchTerm}
+									searchTerm=''
 									onOpen={hero => navigation.goToHeroView(hero.id)}
 									onSetActive={setActive}
 									onShowParty={setPartyFolder}
 									onNewHero={() => props.addHero(currentTab)}
 								/>
 								<PartySheet folder={partyFolder} heroes={fullHeroes} sourcebooks={props.sourcebooks} onClose={() => setPartyFolder(null)} />
+								<FindSheet
+									open={findOpen}
+									onClose={() => setFindOpen(false)}
+									title='Find a hero'
+									hint='Search by name, ancestry, class, career or folder.'
+									noun={[ 'hero', 'heroes' ]}
+									sources={
+										fullHeroes.map(h => ({
+											title: h.name || 'Unnamed hero',
+											section: h.folder,
+											text: [ getHeroListMeta(h), h.culture?.name, h.career?.name, h.complication?.name, h.folder ].filter(x => !!x).join(' · '),
+											onPick: () => navigation.goToHeroView(h.id)
+										}))
+									}
+								/>
+								<QuickActions
+									title='Heroes'
+									scrollRef={listRef}
+									actions={[
+										{ key: 'find', label: 'Find', icon: <SearchOutlined />, shortcut: '/', onClick: () => setFindOpen(true) },
+										{ key: 'new', label: 'New Hero', icon: <PlusOutlined />, onClick: () => props.addHero(currentTab) },
+										{ key: 'import', label: 'Import', icon: <DownloadOutlined />, onClick: () => importInput.current?.click() }
+									]}
+									menu={[
+										{
+											key: 'random',
+											label: 'Generate a Random Hero',
+											icon: <ThunderboltOutlined />,
+											onClick: () => props.importHero(HeroLogic.createRandomHero(props.sourcebooks.filter(sb => !hiddenSourcebookIDs.includes(sb.id))), currentTab)
+										},
+										{
+											key: 'premades',
+											label: 'Use a premade example',
+											children: PregenData.getPregens().map((p): ToolbarAction => ({
+												key: p.id,
+												label: p.name,
+												onClick: () => props.importHero(PregenLogic.pregenToHero(p, props.sourcebooks, options), currentTab)
+											}))
+										},
+										getPartyAction()
+									]}
+								/>
 							</div>
 							:
 							<div className='hero-list-page-content'>

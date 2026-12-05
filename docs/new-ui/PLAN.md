@@ -47,7 +47,7 @@ One scrolling page that reads like the printed character sheet (DESIGN.md → "H
 - **Header and vitals.** Desktop: a two-row ledger (portrait, name, identity line, Edit, Sheet | Classic switch, ⋯; then the vitals as divided cells and five characteristic chips with Size, Speed, Disengage, Stability). Phone and tablet: the vitals scroll away with the header and only the current-section bar is pinned. Each vital (Stamina, Recoveries, Victories, the heroic resource, Surges) opens its own sheet with a stepper.
 - **Sections**, in the table's order (what's used in play first) on every screen (decided 2026-11-29): Characteristics & resources (phones and tablets; desktop has them in the top bar), Conditions, Skills (read-only, "Show unknown" switch), Abilities (book-style cards in usage groups, each group with a "Standard Maneuvers ⓘ" sheet), Retinue, Equipment & kit, Class features, Ancestry traits & perks, Culture, Career & complication, Titles & treasures, Projects, Other features, Notes and roll modifiers; Retinue and Other features only when the hero has them.
 - **Nothing appears twice**; potency shows resolved inside ability text and as a reference on the Surges sheet.
-- **Getting around.** Desktop: the notched section rail with scroll-spy. Phone and tablet: the current-section bar, a **Jump** button and menu, and a **Find** button that opens the Find sheet (matches per card; picking one scrolls there and highlights it).
+- **Getting around.** Desktop: the notched section rail with scroll-spy. Phone and tablet: the current-section bar and a **Jump** menu. Every layout: **Find** (or `/`) opens the Find sheet (matches per card; picking one scrolls there and highlights it). Find and Jump are in the Quick actions button.
 - **Ability sheet**: the card (with Customize and Done, no tabs), "Customized" marked on the card, "Reset to default".
 - **Element links** (ancestry, culture, career, class, complication, kit, title) open the **ElementSheet**.
 
@@ -70,7 +70,7 @@ One continuous scroll in book order, with the hero sheet's navigation (decided 2
 
 ### Heroes list
 
-The list page on every screen (decided 2026-12-01; the mockups' list-beside-sheet predates the sheet becoming its own page): heroes grouped by folder (named folders, then Unfiled), each a row with its portrait, name and "Level 1 · Dwarf Fury"; on wide screens the rows fill columns. Search filters the rows. A row opens the hero's sheet; its eye hides the hero from the party and new encounters (`isActive`). A folder with two or more shown heroes offers **Party**, also in the ⋯ menu: a sheet comparing the party's resources, characteristics, skills, languages and equipment (`HeroList`, `PartySheet`), replacing the classic Party dialog.
+The list page on every screen (decided 2026-12-01; the mockups' list-beside-sheet predates the sheet becoming its own page): heroes grouped by folder (named folders, then Unfiled), each a row with its portrait, name and "Level 1 · Dwarf Fury"; on wide screens the rows fill columns. Find (Quick actions, or `/`) lists matching heroes and opens the one picked; New Hero and Import are beside it, the rest under More. A row opens the hero's sheet; its eye hides the hero from the party and new encounters (`isActive`). A folder with two or more shown heroes offers **Party**, also under More: a sheet comparing the party's resources, characteristics, skills, languages and equipment (`HeroList`, `PartySheet`), replacing the classic Party dialog.
 
 ### Settings
 

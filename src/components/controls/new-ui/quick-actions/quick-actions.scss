@@ -1,0 +1,171 @@
+// The page's floating action button and its dial (quick-actions.tsx).
+html[data-ui='new'] {
+	// Bottom right, above the bottom nav (phones and tablets) or the window's edge (desktop)
+	.nu-quick {
+		position: fixed;
+		right: calc(var(--nu-space-4) + env(safe-area-inset-right));
+		bottom: calc(var(--nu-nav-bar) + env(safe-area-inset-bottom) + var(--nu-space-4));
+		z-index: 30;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		gap: var(--nu-space-2);
+	}
+
+	.nu-quick--wide {
+		right: var(--nu-space-6);
+		bottom: var(--nu-space-6);
+	}
+
+	// Catches a tap outside the dial, to close it
+	.nu-quick-backdrop {
+		position: fixed;
+		inset: 0;
+		z-index: 29;
+	}
+
+	.nu-quick-main {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 2px;
+		width: 60px;
+		height: 60px;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		border-radius: var(--nu-radius-sm);
+		background: var(--nu-rust-fill);
+		box-shadow: var(--nu-shadow-pop);
+		color: var(--nu-on-rust);
+		font-family: var(--nu-font-chapter);
+		cursor: pointer;
+
+		&:disabled {
+			opacity: 0.6;
+			cursor: default;
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--nu-focus);
+			outline-offset: 3px;
+		}
+	}
+
+	.nu-quick-main-icon {
+		font-size: 20px;
+		line-height: 1;
+	}
+
+	.nu-quick-main-label {
+		max-width: 54px;
+		overflow: hidden;
+		font-size: 10px;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		text-overflow: ellipsis;
+		text-transform: uppercase;
+		white-space: nowrap;
+	}
+
+	// The ring around the button's edge: a faint track, filled in gold as the page scrolls
+	.nu-quick-ring {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		pointer-events: none;
+
+		rect {
+			fill: none;
+			stroke-width: 3;
+		}
+	}
+
+	.nu-quick-ring-track {
+		stroke: rgba(242, 238, 227, 0.25);
+	}
+
+	.nu-quick-ring-fill {
+		stroke: var(--nu-gold);
+		transition: stroke-dasharray 120ms linear;
+	}
+
+	// The dial: labelled actions stacked above the button, the first nearest it
+	.nu-quick-dial {
+		display: flex;
+		flex-direction: column-reverse;
+		align-items: flex-end;
+		gap: var(--nu-space-2);
+	}
+
+	.nu-quick-item {
+		display: flex;
+		align-items: center;
+		gap: var(--nu-space-2);
+		margin: 0;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--fs-text);
+		font: inherit;
+		cursor: pointer;
+
+		&:disabled {
+			opacity: 0.5;
+			cursor: default;
+		}
+
+		&:focus-visible {
+			outline: none;
+
+			.nu-quick-item-icon {
+				outline: 2px solid var(--nu-focus);
+				outline-offset: 2px;
+			}
+		}
+
+		&:hover:not(:disabled) .nu-quick-item-icon {
+			border-color: var(--nu-gold);
+		}
+	}
+
+	.nu-quick-item-label {
+		padding: 4px 10px;
+		border: 1px solid var(--nu-control-border);
+		border-radius: var(--nu-radius-sm);
+		background: var(--fs-surface-raised);
+		box-shadow: var(--nu-shadow-pop);
+		font-family: var(--nu-font-chapter);
+		font-size: 15px;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		white-space: nowrap;
+	}
+
+	.nu-quick-item-icon {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: var(--nu-touch-min);
+		height: var(--nu-touch-min);
+		margin-right: 8px;
+		border: 1px solid var(--nu-control-border);
+		border-radius: var(--nu-radius-sm);
+		background: var(--fs-surface-raised);
+		box-shadow: var(--nu-shadow-pop);
+		font-size: 18px;
+	}
+
+	.nu-quick-item--danger {
+		color: var(--nu-danger);
+	}
+}
+
+// On a page with the floating button: room at the end of its content, so the last of it can scroll clear of the button
+html[data-ui='new'] .nu-fab-clear {
+	padding-bottom: calc(60px + var(--nu-space-6) * 2);
+}

@@ -16,10 +16,16 @@ export interface FindSource {
 interface Props {
 	open: boolean;
 	onClose: () => void;
-	// The part of the page to search
-	root: RefObject<HTMLElement | null>;
+	// The part of the page to search; without it, only the sources are searched
+	root?: RefObject<HTMLElement | null>;
 	// Listed after the page's matches
 	sources?: FindSource[];
+	// The sheet's title and the field's placeholder; Find on page by default
+	title?: string;
+	// Shown before anything is typed
+	hint?: string;
+	// What a result is, for the count: place by default
+	noun?: [ string, string ];
 }
 
 interface FindResult {
@@ -150,7 +156,7 @@ const findSources = (sources: FindSource[], pattern: RegExp, from: number): Find
 };
 
 /**
- * Find on page, for phones and tablets (browser find isn't reachable in an installed PWA): a sheet with a search field
+ * Find on page, on every layout (browser find isn't reachable in an installed PWA; on desktop / opens it too): a sheet with a search field
  * and a list of matches, one per card. Picking one closes the sheet, scrolls to it and highlights the matches there.
  */
 export const FindSheet = (props: Props) => {
@@ -162,7 +168,7 @@ export const FindSheet = (props: Props) => {
 
 	const run = (value: string) => {
 		const pattern = getPattern(value);
-		const onPage = pattern && props.root.current ? findResults(props.root.current, pattern) : [];
+		const onPage = pattern && props.root?.current ? findResults(props.root.current, pattern) : [];
 		const all = pattern ? [ ...onPage, ...findSources(props.sources ?? [], pattern, onPage.length) ] : [];
 		setTruncated(all.length > MAX_RESULTS);
 		setResults(all.slice(0, MAX_RESULTS));
@@ -214,16 +220,17 @@ export const FindSheet = (props: Props) => {
 
 	const getStatus = () => {
 		if (!query.trim()) {
-			return 'Search abilities, features, skills and more on this page.';
+			return props.hint ?? 'Search abilities, features, skills and more on this page.';
 		}
 		if (results.length === 0) {
 			return 'No matches';
 		}
-		return truncated ? `First ${MAX_RESULTS} places` : `${results.length} ${results.length === 1 ? 'place' : 'places'}`;
+		const [ one, many ] = props.noun ?? [ 'place', 'places' ];
+		return truncated ? `First ${MAX_RESULTS} ${many}` : `${results.length} ${results.length === 1 ? one : many}`;
 	};
 
 	return (
-		<Sheet open={props.open} onClose={props.onClose} title='Find on page'>
+		<Sheet open={props.open} onClose={props.onClose} title={props.title ?? 'Find on page'}>
 			{
 				props.open ?
 					<div className='nu-find-sheet' role='search'>
@@ -232,8 +239,8 @@ export const FindSheet = (props: Props) => {
 							<input
 								className='nu-find-input'
 								type='search'
-								aria-label='Find on page'
-								placeholder='Find on page'
+								aria-label={props.title ?? 'Find on page'}
+								placeholder={props.title ?? 'Find on page'}
 								autoFocus={true}
 								enterKeyHint='search'
 								value={query}

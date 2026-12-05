@@ -211,7 +211,7 @@ export const HeroViewPage = (props: Props) => {
 		: undefined;
 	const stacked = layout !== 'wide';
 
-	const editAction: ToolbarAction = { key: 'edit', label: stacked ? 'Edit hero' : 'Edit', icon: <EditOutlined />, accent: true, onClick: () => navigation.goToHeroEdit(heroID!, 'start', true) };
+	const editAction: ToolbarAction = { key: 'edit', label: useSheet || stacked ? 'Edit hero' : 'Edit', icon: <EditOutlined />, accent: true, onClick: () => navigation.goToHeroEdit(heroID!, 'start', true) };
 	// Desktop: a two-way switch beside Edit. Phone: a menu entry naming the other view
 	const viewSwitch: ToolbarAction = {
 		key: 'view',
@@ -269,6 +269,9 @@ export const HeroViewPage = (props: Props) => {
 			findOpen={findOpen}
 			onOpenFind={() => setFindOpen(true)}
 			onCloseFind={() => setFindOpen(false)}
+			title={hero.name || 'Unnamed Hero'}
+			quickActions={levelUp ? [ editAction, levelUp ] : [ editAction ]}
+			menu={stacked ? [ viewMenuAction, ...otherActions ] : otherActions}
 			actions={[
 				{ key: 'pdf', label: 'Export · PDF sheet', onClick: () => exportPdf('standard') },
 				{ key: 'tutorial', label: `Tutorial mode · ${getTutorialModeName((sheetHero.hero ?? hero).state.tutorialMode)}`, onClick: () => setTutorialOpen(true) }
@@ -333,12 +336,14 @@ export const HeroViewPage = (props: Props) => {
 			<PageToolbar
 				eyebrow={hero.folder ? `Heroes · ${hero.folder}` : 'Heroes'}
 				title={hero.name || 'Unnamed Hero'}
-				secondary={stacked ? [] : [ editAction, viewSwitch ]}
-				primary={levelUp}
+				// The sheet's actions are in its floating button (HeroSheet); the desktop toolbar keeps the view switch.
+				// Outside the sheet (the Classic view) the toolbar has them all
+				secondary={useSheet ? (stacked ? [] : [ viewSwitch ]) : (stacked ? [] : [ editAction, viewSwitch ])}
+				primary={useSheet ? undefined : levelUp}
 				menu={
-					stacked ?
-						[ editAction, viewMenuAction, ...otherActions ]
-						: otherActions
+					useSheet ?
+						undefined
+						: (stacked ? [ editAction, viewMenuAction, ...otherActions ] : otherActions)
 				}
 				leading={<Portrait token={TokenLogic.fromHero(hero)} size={isSmall ? 48 : 64} />}
 				details={<HeroIdentityLine hero={hero} onSelectAncestry={showAncestry} onSelectClass={showClass} onSelectCareer={showCareer} />}

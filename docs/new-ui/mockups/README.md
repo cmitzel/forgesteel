@@ -17,7 +17,7 @@ Static HTML exports of the new-UI design canvas. Open any file in a browser; lin
 | `HeroesAbilitySheet.html` | Side sheet: ability details |
 | `SessionStatSheet.html` | Side sheet: monster stat block from the turn order (abilities have roll buttons) |
 | `LibraryStatSheet.html` | Side sheet: full stat block from the Library (no roll buttons) |
-| `PhoneHeroes.html` | Phone: hero list, bottom nav, the one place a floating "New Hero" button is used |
+| `PhoneHeroes.html` | Phone: hero list, bottom nav, a floating "New Hero" button (now the Quick actions button on every page: DESIGN.md → Quick actions) |
 | `PhoneAbilitySheet.html` | Phone bottom sheet: ability details |
 | `PhoneLibrary.html` | Phone: Undead list |
 | `PhoneSession.html` | Phone: turn order with the acting combatant in a bottom sheet |
