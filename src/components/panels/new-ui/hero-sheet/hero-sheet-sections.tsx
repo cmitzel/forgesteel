@@ -217,9 +217,13 @@ export const HeroCharacteristicChips = (props: { ctx: HeroSheetContext }) => {
 		if (!el) {
 			return;
 		}
+		// The row wraps (so nothing is cut off when even the glyph-only chips don't fit), so the width it needs with
+		// labels is measured from the chips themselves, while they show them
 		const check = () => {
 			if (!el.classList.contains('nu-hero-chips--compact')) {
-				fullWidth.current = el.scrollWidth;
+				const items = Array.from(el.children) as HTMLElement[];
+				const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
+				fullWidth.current = items.reduce((sum, item) => sum + item.offsetWidth + parseFloat(getComputedStyle(item).marginLeft || '0'), 0) + (gap * Math.max(0, items.length - 1));
 			}
 			setCompact(fullWidth.current > el.clientWidth);
 		};

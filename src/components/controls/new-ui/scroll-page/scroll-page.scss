@@ -166,12 +166,14 @@ html[data-ui='new'] {
 		}
 	}
 
+	// A container, so the sections' layouts follow the room they have (@container), not the screen's layout
 	.nu-hero-sections {
 		flex: 1 1 auto;
 		min-width: 0;
 		display: flex;
 		flex-direction: column;
 		gap: var(--nu-space-8);
+		container: nu-sections / inline-size;
 	}
 
 	.nu-hero-section {

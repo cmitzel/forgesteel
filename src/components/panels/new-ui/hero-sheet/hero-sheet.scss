@@ -286,7 +286,7 @@ html[data-ui='new'] {
 	}
 
 	// Phone: three tiles then two, centred (no filler cell)
-	.nu-hero-sheet--stacked .nu-stat-tiles-row {
+	.nu-hero-sheet--compact .nu-stat-tiles-row {
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: center;
@@ -590,8 +590,11 @@ html[data-ui='new'] {
 		}
 	}
 
-	.nu-hero-sheet--stacked .nu-conditions-grid {
-		grid-template-columns: minmax(0, 1fr);
+	// Side by side once both fit (tablet landscape and desktop); one column below that
+	@container nu-sections (width < 680px) {
+		.nu-conditions-grid {
+			grid-template-columns: minmax(0, 1fr);
+		}
 	}
 
 	.nu-condition-row--active th {
