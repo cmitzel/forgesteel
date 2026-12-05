@@ -32,7 +32,7 @@ import { SourcebookLogic } from '@/logic/sourcebook-logic';
 import { Stepper } from '@/components/controls/new-ui/stepper/stepper';
 import { Title } from '@/models/title';
 import { Utils } from '@/utils/utils';
-import { withRulesGlyphs } from '@/components/controls/new-ui/glyph/glyph-text';
+import { heroRulesText } from '@/components/controls/new-ui/glyph/glyph-text';
 
 import './choice-control.scss';
 
@@ -530,7 +530,7 @@ export const ChoiceControl = (props: Props) => {
 		const active = data.checked ? data.featureChecked : data.featureUnchecked;
 		return (
 			<Card bare={true} className='nu-choice' title={props.feature.name}>
-				{props.feature.description ? <Markdown className='nu-feature-text' text={withRulesGlyphs(AbilityLogic.getTextEffect(props.feature.description, props.hero))} /> : null}
+				{props.feature.description ? <Markdown className='nu-feature-text' text={heroRulesText(props.feature.description, props.hero)} /> : null}
 				<label className='nu-choice-toggle'>
 					<Switch checked={data.checked} onChange={checked => props.setData(props.feature.id, { ...Utils.copy(data), checked: checked })} />
 					<span>{data.condition || 'On'}</span>
@@ -565,7 +565,7 @@ export const ChoiceControl = (props: Props) => {
 
 	return (
 		<Card bare={true} className='nu-choice' title={props.feature.name}>
-			{props.feature.description ? <Markdown className='nu-feature-text' text={withRulesGlyphs(AbilityLogic.getTextEffect(props.feature.description, props.hero))} /> : null}
+			{props.feature.description ? <Markdown className='nu-feature-text' text={heroRulesText(props.feature.description, props.hero)} /> : null}
 			<div className='nu-choice-status'>{model.status}</div>
 			{
 				model.chosen.length > 0 ?

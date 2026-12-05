@@ -151,13 +151,13 @@ html[data-ui='new'] {
 
 	.nu-ref-entry-text {
 		color: var(--nu-ink-mid);
-		font-size: 15px;
+		font-size: var(--nu-text-body);
 	}
 
 	.nu-ref-related {
 		margin-top: var(--nu-space-1);
 		color: var(--nu-ink-muted);
-		font-size: 14px;
+		font-size: var(--nu-text-meta);
 		font-style: italic;
 	}
 }

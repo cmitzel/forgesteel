@@ -34,6 +34,7 @@ import { StatusMark } from '@/components/panels/new-ui/hero-edit/edit-part';
 import { SubClass } from '@/models/subclass';
 import { TutorialMode } from '@/enums/tutorial-mode';
 import { Utils } from '@/utils/utils';
+import { scrollBehavior } from '@/utils/motion';
 import { useLayout } from '@/hooks/use-layout';
 
 import '@/components/controls/new-ui/scroll-page/scroll-page.scss';
@@ -407,13 +408,13 @@ export const EditSheet = (props: Props) => {
 			?? targets.find(el => el !== last)
 			?? targets[0];
 		lastOpenRef.current = next;
-		next.scrollIntoView({ behavior: 'smooth', block: 'center' });
+		next.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
 	};
 
 	const jumpTo = (id: string) => {
 		setMenuOpen(false);
 		const el = rootRef.current?.querySelector<HTMLElement>(`[data-section='${id}'], #nu-part-${id}`);
-		el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		el?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
 		el?.querySelector<HTMLElement>('.nu-hero-section-heading')?.focus({ preventScroll: true });
 	};
 

@@ -58,7 +58,7 @@ html[data-ui='new'] {
 
 	.nu-edit-details-helper {
 		color: var(--nu-ink-muted);
-		font-size: 13px;
+		font-size: var(--nu-text-meta);
 	}
 
 	.nu-edit-portrait-menu {

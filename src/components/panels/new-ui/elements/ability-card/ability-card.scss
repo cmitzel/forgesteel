@@ -21,8 +21,7 @@ html[data-ui='new'] {
 		cursor: pointer;
 
 		.nu-d10 {
-			width: 18px;
-			height: 18px;
+			font-size: 18px;
 		}
 
 		&:hover {
@@ -73,18 +72,9 @@ html[data-ui='new'] {
 		text-transform: uppercase;
 	}
 
-	.nu-abl-cost {
-		color: var(--nu-gold-soft);
-		font-family: var(--nu-font-chapter);
-		font-size: 13px;
-		font-weight: 700;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
-		white-space: nowrap;
-	}
 
 	.nu-abl .nu-sheet-card-body {
-		font-size: 15px;
+		font-size: var(--nu-text-body);
 		line-height: 1.4;
 
 		p {
@@ -117,7 +107,7 @@ html[data-ui='new'] {
 		padding: 4px 8px;
 		border-left: 3px solid var(--nu-rust);
 		background: var(--nu-selected-wash);
-		font-size: 14px;
+		font-size: var(--nu-text-body);
 
 		.nu-condition-icon {
 			width: 18px;
@@ -156,6 +146,17 @@ html[data-ui='new'] {
 		white-space: nowrap;
 	}
 
+	// Keywords, charge and action-type icons (glyphs.ts); the action type's in the card's ability colour
+	.nu-abl-icon {
+		font-size: 17px;
+		line-height: 1;
+		vertical-align: -2px;
+	}
+
+	.nu-abl-type-icon {
+		color: var(--nu-card-accent, var(--nu-ink-muted));
+	}
+
 	.nu-abl-dt .nu-glyph {
 		font-size: 18px;
 		line-height: 1;
@@ -189,7 +190,7 @@ html[data-ui='new'] {
 		background: transparent;
 		color: var(--nu-ink-muted);
 		font: inherit;
-		font-size: 14px;
+		font-size: var(--nu-text-body);
 		font-weight: 400;
 		cursor: pointer;
 
@@ -205,9 +206,10 @@ html[data-ui='new'] {
 		font-weight: 600;
 	}
 
+	// DS Open's tier badges are 2.17em wide, so the column fits one at 18px
 	.nu-abl-tier {
 		display: grid;
-		grid-template-columns: 54px 1fr;
+		grid-template-columns: 40px 1fr;
 		align-items: center;
 		gap: 8px;
 		padding: 5px 0;
@@ -223,7 +225,7 @@ html[data-ui='new'] {
 
 	.nu-abl-tier-glyph {
 		color: var(--fs-text);
-		font-size: 28px;
+		font-size: 18px;
 		line-height: 1;
 	}
 

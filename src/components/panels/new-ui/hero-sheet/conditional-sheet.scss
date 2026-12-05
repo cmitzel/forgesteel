@@ -50,7 +50,7 @@ html[data-ui='new'] {
 
 	.nu-cond-option-name {
 		color: var(--nu-ink-muted);
-		font-size: 14px;
+		font-size: var(--nu-text-body);
 	}
 
 	.nu-cond-option-check {

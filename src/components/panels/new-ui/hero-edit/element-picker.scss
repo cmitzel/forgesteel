@@ -145,7 +145,7 @@ html[data-ui='new'] {
 	.nu-picker-row-summary {
 		overflow: hidden;
 		color: var(--nu-ink-muted);
-		font-size: 13px;
+		font-size: var(--nu-text-meta);
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}

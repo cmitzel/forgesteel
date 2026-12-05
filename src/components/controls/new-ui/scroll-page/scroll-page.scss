@@ -156,7 +156,7 @@ html[data-ui='new'] {
 		background: transparent;
 		color: var(--nu-ink-muted);
 		font: inherit;
-		font-size: 14px;
+		font-size: var(--nu-text-meta);
 		text-align: left;
 		cursor: pointer;
 

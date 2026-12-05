@@ -1,3 +1,4 @@
+import { CommunityGlyph } from '@/components/controls/new-ui/glyph/glyphs';
 import { ReactNode } from 'react';
 
 import '@/components/controls/new-ui/glyph/glyph.scss';
@@ -6,7 +7,7 @@ import './stat-tiles.scss';
 export interface StatTile {
 	key: string;
 	label: string;
-	// A Draw Steel Glyphs letter shown before the label (m a r i p)
+	// A glyph shown before the label, e.g. a characteristic's block (glyphs.ts)
 	glyph?: string;
 	value: number;
 	// Small text after the number, such as a potency resistance ("+1")
@@ -31,13 +32,8 @@ export const formatStat = (value: number) => value < 0 ? `−${Math.abs(value)}`
 
 const signed = (value: number) => value < 0 ? `−${Math.abs(value)}` : `+${value}`;
 
-// The rust d10 that marks every rollable value, and nothing else
-export const D10Glyph = () => (
-	<svg className='nu-d10' viewBox='0 0 24 24' aria-hidden='true'>
-		<path d='M12 2 L21 9.5 L12 22 L3 9.5 Z' fill='none' stroke='currentColor' strokeWidth='1.8' strokeLinejoin='round' />
-		<path d='M3 9.5 L12 13 L21 9.5 M12 13 V22' fill='none' stroke='currentColor' strokeWidth='1.4' strokeLinejoin='round' />
-	</svg>
-);
+// The 2d10 dice (DS Community Glyphs+) that mark every rollable value, and nothing else
+export const D10Glyph = () => <span className='nu-glyph nu-glyph--community nu-d10' aria-hidden='true'>{CommunityGlyph.dice}</span>;
 
 /**
  * The five characteristics as tap-to-roll tiles (docs/new-ui/DESIGN.md → StatTiles).

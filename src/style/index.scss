@@ -47,6 +47,28 @@
 	font-style: normal;
 	font-display: swap;
 }
+// The new UI's glyph fonts (components/controls/new-ui/glyph/glyphs.ts); the classic UI keeps Draw Steel Glyphs
+@font-face {
+	font-family: 'DS Open Glyphs';
+	src: url('../assets/fonts/ds-open-glyphs/DSOpenGlyphs-2.001.ttf') format('truetype');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'DS Community Glyphs Plus';
+	src: url('../assets/fonts/ds-community-glyphs/DSCommunityGlyphsPlus.ttf') format('truetype');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'DS Community Glyphs Monsters';
+	src: url('../assets/fonts/ds-community-glyphs/DSCommunityGlyphsMonsters.ttf') format('truetype');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
 @font-face {
 	font-family: 'Roboto Slab';
 	src: url('../assets/fonts/roboto-slab/RobotoSlab-Variable.ttf') format('truetype-variations');

@@ -12,7 +12,7 @@ html[data-ui='new'] {
 		gap: var(--nu-space-2);
 		align-self: flex-start;
 		color: var(--nu-ink-muted);
-		font-size: 14px;
+		font-size: var(--nu-text-body);
 		cursor: pointer;
 	}
 

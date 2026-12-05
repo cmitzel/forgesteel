@@ -4,6 +4,8 @@ import { FeatureItemChoiceData, FeatureTitleChoiceData } from '@/models/feature'
 import { PickerItem, summarise } from '@/components/panels/new-ui/hero-edit/element-picker';
 import { ChoiceLogic } from '@/logic/choice-logic';
 import { FactoryLogic } from '@/logic/factory-logic';
+import { Glyph } from '@/components/controls/new-ui/glyph/glyphs';
+import { GlyphIcon } from '@/components/controls/new-ui/glyph/glyph-icon';
 import { Hero } from '@/models/hero';
 import { HeroLogic } from '@/logic/hero-logic';
 import { HeroState } from '@/models/hero-state';
@@ -76,12 +78,16 @@ export const EditTreasures = (props: Props) => {
 	);
 };
 
-// A project's full text: what it is, what it needs, and its goal
+// A project glyph (glyphs.ts) as HTML, for the markdown below
+const icon = (glyph: string) => `<span class="nu-glyph nu-project-icon" aria-hidden="true">${glyph}</span>`;
+
+// A project's full text: what it is, what it needs, what it rolls, and its goal, each with the book's project glyph
 const projectText = (project: Project) => [
 	project.description,
-	project.itemPrerequisites ? `**Item prerequisites:** ${project.itemPrerequisites}` : '',
-	project.source ? `**Source:** ${project.source}` : '',
-	project.goal > 0 ? `**Goal:** ${project.goal} project points` : ''
+	project.itemPrerequisites ? `${icon(Glyph.prerequisites)} **Item prerequisites:** ${project.itemPrerequisites}` : '',
+	project.source ? `${icon(Glyph.projectSource)} **Source:** ${project.source}` : '',
+	project.characteristic.length > 0 ? `${icon(Glyph.dice)} **Project roll:** ${project.characteristic.join(' or ')}` : '',
+	project.goal > 0 ? `${icon(Glyph.projectGoal)} **Goal:** ${project.goal} project points` : ''
 ].filter(t => !!t).join('\n\n');
 
 /**
@@ -133,8 +139,8 @@ export const EditProjects = (props: Props) => {
 									<Input aria-label='Project name' placeholder='Project name' value={project.name} onChange={e => change({ ...Utils.copy(project), name: e.target.value })} />
 									: null
 							}
-							{project.itemPrerequisites ? <Checkbox checked={progressOf(project).prerequisites} onChange={e => setProgress(project, { prerequisites: e.target.checked })}>Have the prerequisites: {project.itemPrerequisites}</Checkbox> : null}
-							{project.source ? <Checkbox checked={progressOf(project).source} onChange={e => setProgress(project, { source: e.target.checked })}>Have the source: {project.source}</Checkbox> : null}
+							{project.itemPrerequisites ? <Checkbox checked={progressOf(project).prerequisites} onChange={e => setProgress(project, { prerequisites: e.target.checked })}><GlyphIcon glyph={Glyph.prerequisites} className='nu-project-icon' /> Have the prerequisites: {project.itemPrerequisites}</Checkbox> : null}
+							{project.source ? <Checkbox checked={progressOf(project).source} onChange={e => setProgress(project, { source: e.target.checked })}><GlyphIcon glyph={Glyph.projectSource} className='nu-project-icon' /> Have the source: {project.source}</Checkbox> : null}
 							<div className='nu-possessions-steppers'>
 								<Stepper size='small' label='Points' value={progressOf(project).points} min={0} suffix={project.goal > 0 ? `/ ${project.goal}` : undefined} onChange={value => setProgress(project, { points: value })} />
 								{project.isCustom ? <Stepper size='small' label='Goal' value={project.goal} min={0} onChange={value => change({ ...Utils.copy(project), goal: value })} /> : null}

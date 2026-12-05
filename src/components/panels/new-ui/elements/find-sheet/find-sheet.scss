@@ -44,7 +44,7 @@ html[data-ui='new'] {
 
 	.nu-find-status {
 		color: var(--nu-ink-muted);
-		font-size: 13px;
+		font-size: var(--nu-text-meta);
 	}
 
 	.nu-find-results {
@@ -98,13 +98,13 @@ html[data-ui='new'] {
 	.nu-find-result-section,
 	.nu-find-result-count {
 		color: var(--nu-ink-muted);
-		font-size: 12px;
+		font-size: var(--nu-text-meta);
 		white-space: nowrap;
 	}
 
 	.nu-find-result-snippet {
 		color: var(--nu-ink-mid);
-		font-size: 14px;
+		font-size: var(--nu-text-body);
 		line-height: 1.4;
 	}
 

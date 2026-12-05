@@ -3,7 +3,7 @@ html[data-ui='new'] {
 	.nu-feature-meta {
 		margin: calc(-1 * var(--nu-space-1)) 0 var(--nu-space-2);
 		color: var(--nu-ink-muted);
-		font-size: 13px;
+		font-size: var(--nu-text-meta);
 	}
 
 	.nu-feature-text {
@@ -55,7 +55,7 @@ html[data-ui='new'] {
 	.nu-feature-part-cost {
 		margin-left: var(--nu-space-2);
 		color: var(--nu-gold-text);
-		font-size: 12px;
+		font-size: var(--nu-text-meta);
 		letter-spacing: 0.08em;
 	}
 
@@ -72,7 +72,7 @@ html[data-ui='new'] {
 		align-items: baseline;
 		gap: var(--nu-space-1) var(--nu-space-3);
 		margin-top: var(--nu-space-2);
-		font-size: 15px;
+		font-size: var(--nu-text-body);
 	}
 
 	.nu-feature-stat-label {

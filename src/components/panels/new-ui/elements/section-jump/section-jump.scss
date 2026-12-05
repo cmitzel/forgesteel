@@ -3,7 +3,7 @@ html[data-ui='new'] {
 	// Find above Jump, bottom right above the bottom nav
 	.nu-hero-fabs {
 		position: fixed;
-		right: var(--nu-space-4);
+		right: calc(var(--nu-space-4) + env(safe-area-inset-right));
 		bottom: calc(60px + env(safe-area-inset-bottom) + var(--nu-space-4));
 		z-index: 20;
 		display: flex;
@@ -84,13 +84,13 @@ html[data-ui='new'] {
 	// A part within a section: indented, smaller, and with no diamond
 	.nu-hero-menu-item--indent {
 		padding-left: var(--nu-space-6);
-		font-size: 14px;
+		font-size: var(--nu-text-body);
 	}
 
 	.nu-hero-menu-extra {
 		margin-left: auto;
 		color: var(--nu-gold-text);
-		font-size: 13px;
+		font-size: var(--nu-text-meta);
 		letter-spacing: 0.04em;
 	}
 
@@ -102,6 +102,6 @@ html[data-ui='new'] {
 
 	.nu-hero-menu-action {
 		color: var(--nu-ink-muted);
-		font-size: 14px;
+		font-size: var(--nu-text-body);
 	}
 }

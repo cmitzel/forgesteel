@@ -2,9 +2,9 @@ import { Space, Tag } from 'antd';
 import { LogoPanel } from '@/components/panels/logo/logo-panel';
 import { Modal } from '@/components/modals/modal/modal';
 import { SelectablePanel } from '@/components/controls/selectable-panel/selectable-panel';
-
 import pbds from '@/assets/powered-by-draw-steel.png';
 import pkg from '../../../../package.json';
+import { useNewUI } from '@/hooks/use-new-ui';
 
 import './about-modal.scss';
 
@@ -13,6 +13,8 @@ interface Props {
 }
 
 export const AboutModal = (props: Props) => {
+	const newUI = useNewUI();
+
 	return (
 		<Modal
 			content={
@@ -61,6 +63,19 @@ export const AboutModal = (props: Props) => {
 							<div>
 								<a href='https://mcdm.gg/DrawSteel/DrawSteelGlyphs.zip' target='_blank'>Draw Steel Glyphs Font</a> by <a href='https://mcdmproductions.com/' target='_blank'>MCDM Productions</a> is licensed under <a href='https://creativecommons.org/licenses/by-sa/4.0/' target='_blank'>CC BY-SA 4.0</a>.
 							</div>
+							{
+								// The new UI draws its glyphs with these community fonts (src/assets/fonts), so it credits them
+								newUI ?
+									<>
+										<div>
+											Featuring symbols from the font <a href='https://mrmattdollar.itch.io/draw-steel-symbols-font' target='_blank'>DS Open Glyphs</a> by MrMattDollar, licensed under <a href='https://creativecommons.org/licenses/by-sa/4.0/' target='_blank'>CC BY-SA 4.0</a>.
+										</div>
+										<div>
+											Featuring symbols from the fonts <a href='https://tintenseher.itch.io/ds-community-plus' target='_blank'>DS Community Glyphs+ and DS Community Glyphs Monsters</a> by Jonas Tintenseher, licensed under <a href='https://creativecommons.org/licenses/by-sa/4.0/' target='_blank'>CC BY-SA 4.0</a>.
+										</div>
+									</>
+									: null
+							}
 						</Space>
 					</SelectablePanel>
 				</div>

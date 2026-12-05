@@ -70,8 +70,7 @@ html[data-ui='new'] {
 	}
 
 	.nu-d10 {
-		width: 14px;
-		height: 14px;
+		font-size: 15px;
 		color: var(--nu-rust);
 	}
 
@@ -86,7 +85,7 @@ html[data-ui='new'] {
 		display: none;
 		margin-top: var(--nu-space-2);
 		color: var(--nu-ink-muted);
-		font-size: 14px;
+		font-size: var(--nu-text-meta);
 		font-style: italic;
 		text-align: center;
 	}

@@ -1,4 +1,6 @@
 import { Ability, AbilitySectionField, AbilitySectionPackage, AbilitySectionRoll, AbilitySectionText } from '@/models/ability';
+import { Glyph, abilityTypeGlyph, distanceGlyph } from '@/components/controls/new-ui/glyph/glyphs';
+import { bodyLabelHTML, spendBadgeHTML, withBodyLabel, withRulesGlyphs } from '@/components/controls/new-ui/glyph/glyph-text';
 import { AbilityDistanceType } from '@/enums/ability-distance-type';
 import { AbilityKeyword } from '@/enums/ability-keyword';
 import { AbilityLogic } from '@/logic/ability-logic';
@@ -10,11 +12,11 @@ import { ConditionType } from '@/enums/condition-type';
 import { D10Glyph } from '@/components/controls/new-ui/stat-tiles/stat-tiles';
 import { FeatureType } from '@/enums/feature-type';
 import { FormatLogic } from '@/logic/format-logic';
+import { GlyphIcon } from '@/components/controls/new-ui/glyph/glyph-icon';
 import { Hero } from '@/models/hero';
 import { HeroLogic } from '@/logic/hero-logic';
 import { Markdown } from '@/components/controls/markdown/markdown';
 import { useState } from 'react';
-import { withRulesGlyphs } from '@/components/controls/new-ui/glyph/glyph-text';
 
 import '@/components/controls/new-ui/glyph/glyph.scss';
 import './ability-card.scss';
@@ -35,11 +37,11 @@ interface Props {
 	className?: string;
 }
 
-// Draw Steel Glyphs letters (docs/new-ui/DESIGN.md → Book touches)
+// The tier badges (glyphs.ts; docs/new-ui/DESIGN.md → Book touches)
 const tiers = [
-	{ glyph: '!', label: 'Tier 1, 11 or lower' },
-	{ glyph: '@', label: 'Tier 2, 12 to 16' },
-	{ glyph: '#', label: 'Tier 3, 17 or higher' }
+	{ glyph: Glyph.tier1, label: 'Tier 1, 11 or lower' },
+	{ glyph: Glyph.tier2, label: 'Tier 2, 12 to 16' },
+	{ glyph: Glyph.tier3, label: 'Tier 3, 17 or higher' }
 ];
 
 const getUsageClass = (ability: Ability) => {
@@ -96,20 +98,23 @@ export const HeroAbilityCard = (props: Props) => {
 	// The hero has changed it (ability sheet, Customize)
 	const customized = !!hero && hero.abilityCustomizations.some(ac => ac.abilityID === ability.id);
 	const distanceText = ability.distance.map(d => AbilityLogic.getDistance(d, ability, hero)).join(' or ');
+	const typeGlyph = abilityTypeGlyph(ability.type);
 	const warnings = AbilityLogic.getWarnings(ability, hero);
 	// The hero's numbers worked in, and potencies drawn with their characteristic's glyph
-	const parse = (text: string) => withRulesGlyphs(AbilityLogic.getTextEffect(text, hero));
+	const resourceNames = resources.map(r => r.name);
+	const parse = (text: string) => withRulesGlyphs(AbilityLogic.getTextEffect(text, hero), resourceNames);
 
-	// The book puts "Effect:" in front of the main effect
+	// The book puts EFFECT in front of the main effect; text that opens with its own Effect, Special or Trigger label
+	// gets the same boxed badge
 	let effectLabelled = false;
 	const getText = (text: string) => {
 		const parsed = parse(text);
 		if (!effectLabelled && !/^\s*\*\*/.test(parsed)) {
 			effectLabelled = true;
-			return `**Effect:** ${parsed}`;
+			return `${bodyLabelHTML('Effect')} ${parsed}`;
 		}
 		effectLabelled = true;
-		return parsed;
+		return withBodyLabel(parsed);
 	};
 
 	const getRoll = (section: AbilitySectionRoll, index: number) => {
@@ -164,7 +169,7 @@ export const HeroAbilityCard = (props: Props) => {
 					tiers.map((t, n) => (
 						<div key={t.glyph} className={props.highlightTier === n + 1 ? 'nu-abl-tier nu-abl-tier--hit' : 'nu-abl-tier'}>
 							<span className='nu-glyph nu-abl-tier-glyph' role='img' aria-label={t.label}>{t.glyph}</span>
-							<Markdown useSpan={true} text={withRulesGlyphs(AbilityLogic.getTierEffectCreature(values[n], n + 1, ability, distance, hero))} />
+							<Markdown useSpan={true} text={withRulesGlyphs(AbilityLogic.getTierEffectCreature(values[n], n + 1, ability, distance, hero), resourceNames)} />
 						</div>
 					))
 				}
@@ -193,8 +198,19 @@ export const HeroAbilityCard = (props: Props) => {
 	};
 
 	const getField = (section: AbilitySectionField, index: number) => {
-		const extra = section.value ? ` ${section.value}${section.repeatable ? '+' : ''} ${resourceName}` : '';
-		return <Markdown key={index} className='nu-abl-text' text={`**${section.name}${extra}:** ${parse(section.effect)}`} />;
+		// The cost as the book's boxed badge: "SPEND 2" for a plain spend (homebrew may leave the name empty), or the name in
+		// bold and the amount boxed after it ("Persist 1"). The resource is the hero's, named on the card's band
+		const name = section.name?.trim() ?? '';
+		const plainSpend = !name || /^spend$/i.test(name);
+		const effect = parse(section.effect);
+		let label = '';
+		if (section.value) {
+			const badge = spendBadgeHTML(section.value, section.repeatable, resourceName, plainSpend);
+			label = plainSpend ? badge : `**${name}** ${badge}`;
+		} else if (name) {
+			label = bodyLabelHTML(name) ?? `**${name}:**`;
+		}
+		return <Markdown key={index} className='nu-abl-text' text={label ? `${label} ${effect}` : effect} />;
 	};
 
 	const getPackage = (section: AbilitySectionPackage, index: number) => (
@@ -228,7 +244,7 @@ export const HeroAbilityCard = (props: Props) => {
 			band={
 				<>
 					<h3 className='nu-abl-name'>{ability.name || 'Unnamed ability'}</h3>
-					{cost > 0 ? <span className='nu-abl-cost'>{cost}{ability.repeatable ? '+' : ''} {resourceName}</span> : null}
+					{cost > 0 ? <span className='nu-resource nu-resource--band'>{cost}{ability.repeatable ? '+' : ''} {resourceName}</span> : null}
 				</>
 			}
 			foot={hasRoll ? getRollButton() : null}
@@ -254,18 +270,30 @@ export const HeroAbilityCard = (props: Props) => {
 				))
 			}
 			<div className='nu-abl-kw'>
-				{keywords.length > 0 ? <span>{keywords.join(', ')}</span> : null}
-				<span className='nu-abl-type'>{FormatLogic.getAbilityType(ability.type)}</span>
+				{
+					keywords.length > 0 ?
+						<span>
+							<GlyphIcon glyph={Glyph.keywords} className='nu-abl-icon' />
+							{' '}{keywords.join(', ')}
+							{keywords.includes(AbilityKeyword.Charge) ? <> <GlyphIcon glyph={Glyph.charge} className='nu-abl-icon' label='Charge ability' /></> : null}
+						</span>
+						: null
+				}
+				<span className='nu-abl-type'>
+					{typeGlyph ? <><GlyphIcon glyph={typeGlyph} className='nu-abl-icon nu-abl-type-icon' />{' '}</> : null}
+					{FormatLogic.getAbilityType(ability.type)}
+					{ability.type.freeStrike && (ability.type.usage !== AbilityUsage.FreeStrike) ? <> <GlyphIcon glyph={Glyph.freeStrike} className='nu-abl-icon' label='Free strike' /></> : null}
+				</span>
 			</div>
 			{
 				distanceText || ability.target ?
 					<div className='nu-abl-dt'>
-						{distanceText ? <span><span className='nu-glyph' aria-hidden='true'>o</span> <Markdown useSpan={true} text={distanceText} /></span> : <span />}
-						{ability.target ? <span className='nu-abl-target'><span className='nu-glyph' aria-hidden='true'>x</span> <Markdown useSpan={true} text={ability.target} /></span> : null}
+						{distanceText ? <span><GlyphIcon glyph={distanceGlyph(ability.distance)} /> <Markdown useSpan={true} text={distanceText} /></span> : <span />}
+						{ability.target ? <span className='nu-abl-target'><span className='nu-glyph' aria-hidden='true'>{Glyph.target}</span> <Markdown useSpan={true} text={ability.target} /></span> : null}
 					</div>
 					: null
 			}
-			{ability.type.trigger ? <Markdown className='nu-abl-text' text={`**Trigger:** ${ability.type.trigger}`} /> : null}
+			{ability.type.trigger ? <Markdown className='nu-abl-text' text={`${bodyLabelHTML('Trigger')} ${ability.type.trigger}`} /> : null}
 			{(ability.sections || []).map(getSection)}
 		</Card>
 	);

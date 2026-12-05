@@ -9,6 +9,7 @@ import { EditOutlined } from '@ant-design/icons';
 import { FindSheet } from '@/components/panels/new-ui/elements/find-sheet/find-sheet';
 import { HeroVitals } from '@/components/panels/new-ui/hero-sheet/hero-vitals';
 import { SectionHead } from '@/components/controls/new-ui/section-head/section-head';
+import { scrollBehavior } from '@/utils/motion';
 import { useLayout } from '@/hooks/use-layout';
 
 import '@/components/controls/new-ui/scroll-page/scroll-page.scss';
@@ -51,7 +52,7 @@ export const HeroSheet = (props: Props) => {
 	const jumpTo = (id: string) => {
 		setMenuOpen(false);
 		const el = rootRef.current?.querySelector<HTMLElement>(`[data-section='${id}']`);
-		el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		el?.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
 		el?.querySelector<HTMLElement>('.nu-hero-section-heading')?.focus({ preventScroll: true });
 	};
 

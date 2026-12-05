@@ -2,6 +2,7 @@ import { Button, Switch, Tooltip } from 'antd';
 import { Card, Empty, Link, SheetGrid } from '@/components/controls/new-ui/sheet-card/sheet-card';
 import { D10Glyph, StatTiles } from '@/components/controls/new-ui/stat-tiles/stat-tiles';
 import { Feature, FeatureSkillChoice } from '@/models/feature';
+import { Glyph, characteristicGlyph } from '@/components/controls/new-ui/glyph/glyphs';
 import { Hero, HeroEditTab } from '@/models/hero';
 import { HeroConditionDefences, HeroConditionsTable } from '@/components/panels/new-ui/hero-sheet/hero-conditions';
 import { ReactNode, useLayoutEffect, useRef, useState } from 'react';
@@ -23,6 +24,7 @@ import { FindSource } from '@/components/panels/new-ui/elements/find-sheet/find-
 import { Fixture } from '@/models/fixture';
 import { Follower } from '@/models/follower';
 import { FormatLogic } from '@/logic/format-logic';
+import { GlyphIcon } from '@/components/controls/new-ui/glyph/glyph-icon';
 import { HeroAbilityCard } from '@/components/panels/new-ui/elements/ability-card/ability-card';
 import { HeroClass } from '@/models/class';
 import { HeroLogic } from '@/logic/hero-logic';
@@ -43,7 +45,6 @@ import { Sourcebook } from '@/models/sourcebook';
 import { SourcebookLogic } from '@/logic/sourcebook-logic';
 import { SummoningInfo } from '@/models/summon';
 import { Title } from '@/models/title';
-import { characteristicGlyph } from '@/components/controls/new-ui/glyph/characteristic-mark';
 
 export interface HeroSheetContext {
 	hero: Hero;
@@ -138,10 +139,10 @@ export const HeroCharacteristics = (props: { ctx: HeroSheetContext, showHint: bo
 	return (
 		<div className='nu-characteristics'>
 			<div className='nu-characteristics-stats'>
-				<span><b>{FormatLogic.getSize(HeroLogic.getSize(hero))}</b> Size</span>
-				<span><b>{speed.value}</b> Speed{speedModes}</span>
+				<span><GlyphIcon glyph={Glyph.size} className='nu-stat-icon' /> <b>{FormatLogic.getSize(HeroLogic.getSize(hero))}</b> Size</span>
+				<span><GlyphIcon glyph={Glyph.speed} className='nu-stat-icon' /> <b>{speed.value}</b> Speed{speedModes}</span>
 				<span><b>{HeroLogic.getDisengage(hero)}</b> Disengage</span>
-				<span><b>{HeroLogic.getStability(hero)}</b> Stability</span>
+				<span><GlyphIcon glyph={Glyph.stability} className='nu-stat-icon' /> <b>{HeroLogic.getStability(hero)}</b> Stability</span>
 			</div>
 			<StatTiles
 				signed={true}
@@ -175,9 +176,11 @@ export const HeroCharacteristics = (props: { ctx: HeroSheetContext, showHint: bo
 const speedRule = RulesData.movement.content.split('\n').find(p => p.startsWith('Your hero starts with a speed')) ?? '';
 const disengageRule = AbilityData.disengage.sections.filter(s => s.type === 'text').map(s => s.text).join(' ');
 
-const ChipStat = (props: { value: ReactNode, label: string, rule?: string, source?: string }) => {
+// Disengage has no glyph of its own; the others get theirs from glyphs.ts
+const ChipStat = (props: { value: ReactNode, label: string, glyph?: string, rule?: string, source?: string }) => {
 	const stat = (
 		<span className='nu-hero-chip-stat' tabIndex={props.rule ? 0 : undefined}>
+			{props.glyph ? <><GlyphIcon glyph={props.glyph} className='nu-stat-icon' />{' '}</> : null}
 			<b>{props.value}</b> {props.label}
 		</span>
 	);
@@ -254,10 +257,10 @@ export const HeroCharacteristicChips = (props: { ctx: HeroSheetContext }) => {
 					);
 				})
 			}
-			<ChipStat value={FormatLogic.getSize(HeroLogic.getSize(hero))} label='Size' />
-			<ChipStat value={FormatLogic.getSpeed(HeroLogic.getSpeed(hero))} label='Speed' rule={speedRule} source='Movement' />
+			<ChipStat value={FormatLogic.getSize(HeroLogic.getSize(hero))} label='Size' glyph={Glyph.size} />
+			<ChipStat value={FormatLogic.getSpeed(HeroLogic.getSpeed(hero))} label='Speed' glyph={Glyph.speed} rule={speedRule} source='Movement' />
 			<ChipStat value={HeroLogic.getDisengage(hero)} label='Disengage' rule={disengageRule} source='Disengage move action' />
-			<ChipStat value={HeroLogic.getStability(hero)} label='Stability' />
+			<ChipStat value={HeroLogic.getStability(hero)} label='Stability' glyph={Glyph.stability} />
 		</div>
 	);
 };
@@ -312,9 +315,9 @@ const EquipmentSection = (props: { ctx: HeroSheetContext }) => {
 				damage.map(d => (
 					<Card key={d.type} title={`${d.type === 'melee' ? 'Melee' : 'Ranged'} damage bonus`}>
 						<div className='nu-sheet-numbers'>
-							<span><b>{signed(d.tier1)}</b> <span className='nu-glyph nu-kit-tier' role='img' aria-label='Tier 1, 11 or lower'>!</span></span>
-							<span><b>{signed(d.tier2)}</b> <span className='nu-glyph nu-kit-tier' role='img' aria-label='Tier 2, 12 to 16'>@</span></span>
-							<span><b>{signed(d.tier3)}</b> <span className='nu-glyph nu-kit-tier' role='img' aria-label='Tier 3, 17 or higher'>#</span></span>
+							<span><b>{signed(d.tier1)}</b> <span className='nu-glyph nu-kit-tier' role='img' aria-label='Tier 1, 11 or lower'>{Glyph.tier1}</span></span>
+							<span><b>{signed(d.tier2)}</b> <span className='nu-glyph nu-kit-tier' role='img' aria-label='Tier 2, 12 to 16'>{Glyph.tier2}</span></span>
+							<span><b>{signed(d.tier3)}</b> <span className='nu-glyph nu-kit-tier' role='img' aria-label='Tier 3, 17 or higher'>{Glyph.tier3}</span></span>
 						</div>
 					</Card>
 				))
@@ -701,7 +704,7 @@ const ProjectsSection = (props: { ctx: HeroSheetContext }) => {
 						projects.map(p => (
 							<Card key={p.id} title={<Link onClick={() => props.ctx.onEditHero('projects')}>{p.name}</Link>}>
 								<div className='nu-sheet-numbers'>
-									<span><b>{p.progress?.points ?? 0}</b> / {p.goal} points</span>
+									<span><GlyphIcon glyph={Glyph.projectGoal} className='nu-project-icon' /> <b>{p.progress?.points ?? 0}</b> / {p.goal} points</span>
 								</div>
 							</Card>
 						))
@@ -765,7 +768,7 @@ const NotesSection = (props: { ctx: HeroSheetContext }) => {
 						<SheetGrid>
 							{
 								modifiers.map(m => (
-									<Card key={m.id} title={m.name}>
+									<Card key={m.id} title={<>{m.name} <RollMark modifier={m.data.modifier} /></>}>
 										<Markdown text={m.description} />
 									</Card>
 								))

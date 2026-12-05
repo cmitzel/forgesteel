@@ -154,7 +154,7 @@ html[data-ui='new'] {
 
 	.nu-think-helper {
 		color: var(--nu-ink-muted);
-		font-size: 13px;
+		font-size: var(--nu-text-body);
 	}
 
 	// Phones: the portrait beside the name field and folder, at the top of the sheet

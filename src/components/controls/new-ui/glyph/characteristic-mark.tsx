@@ -1,9 +1,7 @@
 import { Characteristic } from '@/enums/characteristic';
+import { characteristicGlyph } from '@/components/controls/new-ui/glyph/glyphs';
 
 import './glyph.scss';
-
-// The Draw Steel Glyphs letter for a characteristic's block (m a r i p)
-export const characteristicGlyph = (ch: Characteristic) => ch.charAt(0).toLowerCase();
 
 /**
  * A characteristic drawn as its glyph block, alone or with its name beside it ("Agility"), like a condition's icon.

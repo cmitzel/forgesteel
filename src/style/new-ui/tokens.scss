@@ -90,6 +90,10 @@ html[data-ui='new'] {
 	--nu-radius-round: 50%;
 
 	--nu-touch-min: 44px;
+	// Type: sentences (rules text, notes, helpers) never go below body; one-line meta (counts, sources, summaries) below meta.
+	// Uppercase chapter-face labels can be smaller; they're short and letter-spaced.
+	--nu-text-body: 16px;
+	--nu-text-meta: 14px;
 	--nu-header-bar: 52px;
 	--nu-nav-bar: 60px;
 	--nu-measure: 72ch;

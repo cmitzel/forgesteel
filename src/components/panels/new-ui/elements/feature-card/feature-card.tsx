@@ -1,6 +1,5 @@
 import { Feature, FeatureChoice, FeatureClassAbility, FeatureHeroicResource, FeaturePackage, FeaturePerk, FeaturePotencyResistance, FeatureSurgeGain } from '@/models/feature';
 import { Ability } from '@/models/ability';
-import { AbilityLogic } from '@/logic/ability-logic';
 import { Card } from '@/components/controls/new-ui/sheet-card/sheet-card';
 import { FeatureLogic } from '@/logic/feature-logic';
 import { FeatureType } from '@/enums/feature-type';
@@ -13,7 +12,7 @@ import { Perk } from '@/models/perk';
 import { Placeholder } from '@/components/controls/new-ui/placeholder/placeholder';
 import { ResourceGainFrequency } from '@/enums/resource-gain-frequency';
 import { Sourcebook } from '@/models/sourcebook';
-import { withRulesGlyphs } from '@/components/controls/new-ui/glyph/glyph-text';
+import { heroRulesText } from '@/components/controls/new-ui/glyph/glyph-text';
 
 import '@/components/controls/new-ui/condition-icon/condition-icon.scss';
 import '@/components/controls/new-ui/glyph/glyph.scss';
@@ -42,7 +41,7 @@ const Text = (props: { feature: Feature, hero: Hero }) => {
 	const text = customization?.description || props.feature.description;
 	return (
 		<>
-			{text ? <Markdown className='nu-feature-text' text={withRulesGlyphs(AbilityLogic.getTextEffect(text, props.hero))} /> : null}
+			{text ? <Markdown className='nu-feature-text' text={heroRulesText(text, props.hero)} /> : null}
 			{customization?.notes ? <Markdown className='nu-feature-text' text={`**Notes:** ${customization.notes}`} /> : null}
 		</>
 	);
@@ -156,7 +155,7 @@ const PackageBody = (props: { feature: FeaturePackage, hero: Hero }) => {
 
 	return (
 		<>
-			{contents.map(f => <Markdown key={f.id} className='nu-feature-text' text={`**${f.name}:** ${withRulesGlyphs(AbilityLogic.getTextEffect(f.description, props.hero))}`} />)}
+			{contents.map(f => <Markdown key={f.id} className='nu-feature-text' text={`**${f.name}:** ${heroRulesText(f.description, props.hero)}`} />)}
 		</>
 	);
 };
@@ -381,7 +380,7 @@ const HeroicResourceBody = (props: { feature: FeatureHeroicResource, hero: Hero,
 					<Stat key={n} label={`+${g.value}${g.frequency !== ResourceGainFrequency.AtWill ? ` ${g.frequency}` : ''}`} value={g.trigger} />
 				))
 			}
-			{data.details ? <Markdown className='nu-feature-text' text={withRulesGlyphs(AbilityLogic.getTextEffect(data.details, props.hero))} /> : null}
+			{data.details ? <Markdown className='nu-feature-text' text={heroRulesText(data.details, props.hero)} /> : null}
 			{
 				data.thresholds.map(t => (
 					<div key={t.feature.id} className='nu-feature-part'>

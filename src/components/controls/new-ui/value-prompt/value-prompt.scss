@@ -46,7 +46,7 @@ html[data-ui='new'] {
 
 	.nu-prompt-detail {
 		font-family: var(--nu-font-body);
-		font-size: 14px;
+		font-size: var(--nu-text-body);
 		font-weight: 400;
 		opacity: 0.75;
 	}

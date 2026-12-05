@@ -50,12 +50,12 @@ html[data-ui='new'] {
 
 	.nu-picked-summary {
 		color: var(--nu-ink-muted);
-		font-size: 14px;
+		font-size: var(--nu-text-body);
 	}
 
 	.nu-picked-warning {
 		color: var(--nu-danger);
-		font-size: 14px;
+		font-size: var(--nu-text-body);
 	}
 
 	// The pick's own choices, or its full text

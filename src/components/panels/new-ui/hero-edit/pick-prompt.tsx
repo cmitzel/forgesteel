@@ -79,7 +79,7 @@ export const PickDialog = (props: PickDialogProps) => {
 				width='min(1100px, 92vw)'
 				onCancel={props.onClose}
 				destroyOnHidden={true}
-				styles={{ body: { maxHeight: '75vh', overflowY: 'auto' } }}
+				styles={{ body: { maxHeight: '75dvh', overflowY: 'auto' } }}
 			>
 				{picker}
 			</AntModal>

@@ -7,7 +7,7 @@ html[data-ui='new'] {
 
 	.nu-possessions-note {
 		color: var(--nu-ink-muted);
-		font-size: 14px;
+		font-size: var(--nu-text-body);
 	}
 
 	// Project points, and a note when bonuses change the total

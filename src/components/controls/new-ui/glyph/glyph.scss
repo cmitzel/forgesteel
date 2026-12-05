@@ -1,11 +1,28 @@
-// Draw Steel Glyphs: tier badges, characteristic letters and distance/target marks (docs/new-ui/DESIGN.md → Book touches).
+// DS Open Glyphs, plus DS Community Glyphs for what it lacks (glyphs.ts): tier badges, characteristic letters and distance/target marks (docs/new-ui/DESIGN.md → Book touches).
 // Imported by every component that draws glyphs (stat tiles, ability cards).
 html[data-ui='new'] {
 	.nu-glyph {
-		font-family: 'Draw Steel Glyphs', sans-serif;
+		font-family: 'DS Open Glyphs', sans-serif;
 		font-weight: 400;
 		letter-spacing: 0;
 		text-transform: none;
+	}
+
+	// Glyphs DS Open doesn't have (glyphs.ts): damage types, forced movement, Malice; monster roles, organizations, terrain
+	.nu-glyph--community {
+		font-family: 'DS Community Glyphs Plus', sans-serif;
+	}
+
+	.nu-glyph--monsters {
+		font-family: 'DS Community Glyphs Monsters', sans-serif;
+	}
+
+	// The 2d10 dice (CommunityGlyph.dice) on roll buttons, chips and tiles; each place sets its font-size. The glyph sits
+	// low in its box (-0.28em to 0.88em), so it's raised to centre on the text beside it
+	.nu-d10 {
+		display: inline-block;
+		line-height: 1;
+		vertical-align: -0.12em;
 	}
 
 	// A characteristic letter as a small block (m a r i p)
@@ -42,4 +59,63 @@ html[data-ui='new'] .nu-char-mark {
 	align-items: center;
 	gap: 0.3em;
 	white-space: nowrap;
+}
+
+// A heroic resource amount ("2 Focus", "1+ Nerve"): in rules text (glyph-text.ts) and as an ability's cost on its card's band.
+// The chapter face in gold, in a gold-edged chip, so a cost reads apart from the conditions' rust wash
+html[data-ui='new'] .nu-resource {
+	display: inline-block;
+	padding: 0 0.4em;
+	border: 1px solid color-mix(in srgb, var(--nu-gold) 55%, transparent);
+	border-radius: var(--nu-radius-sm);
+	background: color-mix(in srgb, var(--nu-gold) 12%, transparent);
+	color: var(--nu-gold-text);
+	font-family: var(--nu-font-chapter);
+	font-size: 0.82em;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	line-height: 1.45;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+
+// On a card's dark band, the band's own gold
+html[data-ui='new'] .nu-resource--band {
+	color: var(--nu-gold-soft);
+	font-size: 13px;
+	border-color: color-mix(in srgb, var(--nu-gold-soft) 45%, transparent);
+	background: color-mix(in srgb, var(--nu-gold-soft) 8%, transparent);
+}
+
+// A spend badge ("SPEND 2") or body label (TRIGGER, EFFECT, SPECIAL) in rules text (glyph-text.ts): the font's boxed
+// label at the text's size, sat on the baseline
+html[data-ui='new'] :is(.nu-spend, .nu-label-badge) {
+	white-space: nowrap;
+
+	.nu-glyph {
+		font-size: 1.15em;
+		line-height: 1;
+		vertical-align: -0.12em;
+	}
+}
+
+// A damage type ("fire damage") or forced movement ("push 3") in rules text (glyph-text.ts): its DS Community Glyphs+
+// icon before the words, kept together
+html[data-ui='new'] :is(.nu-damage-type, .nu-forced-move) {
+	white-space: nowrap;
+
+	.nu-glyph {
+		margin-right: 0.15em;
+		font-size: 1.05em;
+		line-height: 1;
+		vertical-align: -0.1em;
+	}
+}
+
+// A project's prerequisites, source, roll and goal icons (hero sheet, editor)
+html[data-ui='new'] .nu-project-icon {
+	font-size: 1.1em;
+	line-height: 1;
+	vertical-align: -0.12em;
+	color: var(--nu-ink-muted);
 }

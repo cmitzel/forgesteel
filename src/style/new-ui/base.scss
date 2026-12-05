@@ -103,3 +103,15 @@ html[data-ui='new'] .nu-sr-only {
 	white-space: nowrap;
 	border: 0;
 }
+
+// Reduced motion: no transitions or animations anywhere in the new UI (the sheet also skips its slide, in sheet.scss)
+@media (prefers-reduced-motion: reduce) {
+	html[data-ui='new'] *,
+	html[data-ui='new'] *::before,
+	html[data-ui='new'] *::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}

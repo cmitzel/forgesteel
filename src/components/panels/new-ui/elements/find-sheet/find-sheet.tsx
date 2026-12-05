@@ -1,6 +1,7 @@
 import { RefObject, useEffect, useRef, useState } from 'react';
 import { SearchOutlined } from '@ant-design/icons';
 import { Sheet } from '@/components/controls/new-ui/sheet/sheet';
+import { scrollBehavior } from '@/utils/motion';
 
 import './find-sheet.scss';
 
@@ -195,7 +196,7 @@ export const FindSheet = (props: Props) => {
 		}
 		// After the sheet has let go of the page's scrolling
 		window.setTimeout(() => {
-			target.scrollIntoView({ block: 'center', behavior: 'smooth' });
+			target.scrollIntoView({ block: 'center', behavior: scrollBehavior() });
 			if (supportsHighlights() && (result.ranges.length > 0)) {
 				CSS.highlights.set('nu-find', new Highlight(...result.ranges));
 				CSS.highlights.set('nu-find-current', new Highlight(result.ranges[0]));

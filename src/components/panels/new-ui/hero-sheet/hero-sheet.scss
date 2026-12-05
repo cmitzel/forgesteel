@@ -416,7 +416,7 @@ html[data-ui='new'] {
 	.nu-vsheet-note {
 		margin: 0;
 		color: var(--nu-ink-muted);
-		font-size: 14px;
+		font-size: var(--nu-text-body);
 	}
 
 	// The respite's choices: each its own block, apart from the note and from each other
@@ -509,6 +509,10 @@ html[data-ui='new'] {
 		color: var(--nu-success);
 	}
 
+	.nu-conditions-scroll {
+		overflow-x: auto;
+	}
+
 	.nu-conditions-table {
 		width: 100%;
 		border-collapse: collapse;
@@ -520,10 +524,22 @@ html[data-ui='new'] {
 			text-align: center;
 		}
 
+		// The end columns stay square around their 44px toggles; the condition name takes the rest of the width
+		:is(th, td):not(:first-child) {
+			width: calc(var(--nu-touch-min) + 8px);
+			padding: 4px 0;
+		}
+
+		td[colspan] {
+			width: auto;
+		}
+
 		thead th {
 			color: var(--nu-ink-muted);
 			font-family: var(--nu-font-chapter);
 			font-size: 11px;
+			line-height: 1.15;
+			vertical-align: bottom;
 			font-weight: 700;
 			letter-spacing: 0.08em;
 			text-transform: uppercase;
@@ -585,7 +601,7 @@ html[data-ui='new'] {
 	.nu-condition-toggle {
 		appearance: none;
 		width: var(--nu-touch-min);
-		height: 36px;
+		height: var(--nu-touch-min);
 		margin: 0;
 		padding: 0;
 		border: 0;
@@ -767,7 +783,7 @@ html[data-ui='new'] {
 		.nu-vbox-line {
 			color: var(--nu-ink-muted);
 			font-family: var(--nu-font-body);
-			font-size: 13px;
+			font-size: var(--nu-text-meta);
 			font-weight: 400;
 			letter-spacing: 0;
 			text-transform: none;
@@ -842,8 +858,7 @@ html[data-ui='new'] {
 		}
 
 		.nu-d10 {
-			width: 13px;
-			height: 13px;
+			font-size: 14px;
 			color: var(--nu-rust);
 		}
 	}
@@ -874,10 +889,25 @@ html[data-ui='new'] {
 		font-variant-numeric: tabular-nums;
 	}
 
-	// Inside the chip, hugging the value like a superscript (as a skill's mark hugs its name), not out on its corner
+	// The edge / bane mark is a badge on the chip's top-right corner, so it doesn't widen the chip
 	.nu-hero-chip-mod {
-		margin-left: -5px;
-		transform: translateY(-6px);
+		position: absolute;
+		top: -8px;
+		right: -8px;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 16px;
+		height: 16px;
+		padding: 0 2px;
+		border: 1px solid var(--nu-control-border);
+		border-radius: 8px;
+		background: var(--fs-surface-raised);
+		line-height: 1;
+
+		.nu-roll-mark {
+			font-size: 10px;
+		}
 	}
 
 	// #endregion
@@ -959,7 +989,7 @@ html[data-ui='new'] {
 	.nu-ability-group-empty {
 		margin: 0;
 		color: var(--nu-ink-muted);
-		font-size: 14px;
+		font-size: var(--nu-text-body);
 		font-style: italic;
 	}
 
@@ -973,7 +1003,7 @@ html[data-ui='new'] {
 	.nu-standard-sheet-intro {
 		margin: 0;
 		color: var(--nu-ink-muted);
-		font-size: 14px;
+		font-size: var(--nu-text-body);
 	}
 
 	// #endregion
@@ -982,9 +1012,9 @@ html[data-ui='new'] {
 html[data-ui='new'] {
 	.nu-kit-tier {
 		color: var(--fs-text);
-		font-size: 22px;
+		font-size: 13.5px;
 		line-height: 1;
-		vertical-align: -4px;
+		vertical-align: -2px;
 	}
 
 	// Phone and tablet: the portrait and identity line join the dark header, closed by its gold rule
@@ -1031,7 +1061,7 @@ html[data-ui='new'] {
 
 	.nu-rule-tip {
 		max-width: 320px;
-		font-size: 14px;
+		font-size: var(--nu-text-body);
 		line-height: 1.4;
 
 		p {
@@ -1042,7 +1072,33 @@ html[data-ui='new'] {
 	.nu-rule-tip-source {
 		margin-top: 6px;
 		opacity: 0.7;
-		font-size: 12px;
+		font-size: var(--nu-text-meta);
 		font-style: italic;
 	}
+}
+
+// Stat and vital icons (glyphs.ts): size, speed, stability beside their numbers; stamina, recovery, surge in the vitals' captions
+html[data-ui='new'] .nu-stat-icon {
+	font-size: 1.15em;
+	line-height: 1;
+	vertical-align: -0.15em;
+	color: var(--nu-ink-muted);
+}
+
+html[data-ui='new'] .nu-vbox-icon {
+	font-size: 1.25em;
+	line-height: 1;
+	vertical-align: -0.2em;
+	letter-spacing: 0;
+}
+
+// Immunities and weaknesses (hero-conditions.tsx): the shield icons on the labels, damage-type icons on the values
+html[data-ui='new'] :is(.nu-defence-icon, .nu-damage-mod .nu-glyph) {
+	font-size: 1.1em;
+	line-height: 1;
+	vertical-align: -0.12em;
+}
+
+html[data-ui='new'] .nu-damage-mod {
+	white-space: nowrap;
 }

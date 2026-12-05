@@ -1,12 +1,14 @@
 import { Button, Select } from 'antd';
 import { ConditionEndType, ConditionType } from '@/enums/condition-type';
 import { Facts, Heading, Note } from '@/components/panels/new-ui/hero-sheet/hero-vitals';
+import { Glyph, damageTypeGlyph } from '@/components/controls/new-ui/glyph/glyphs';
 import { Collections } from '@/utils/collections';
 import { ConditionExtractionLogic } from '@/logic/condition-extraction-logic';
 import { ConditionIcon } from '@/components/controls/new-ui/condition-icon/condition-icon';
 import { ConditionLogic } from '@/logic/condition-logic';
 import { DamageModifierType } from '@/enums/damage-modifier-type';
 import { DeleteOutlined } from '@ant-design/icons';
+import { GlyphIcon } from '@/components/controls/new-ui/glyph/glyph-icon';
 import { Hero } from '@/models/hero';
 import { HeroLogic } from '@/logic/hero-logic';
 import { HeroSheetUILogic } from '@/logic/hero-sheet-ui-logic';
@@ -42,45 +44,48 @@ export const HeroConditionsTable = (props: Props) => {
 
 	return (
 		<>
-			<table className='nu-conditions-table'>
-				<thead>
-					<tr>
-						<th scope='col'>Condition</th>
-						{endTypes.map(e => <th key={e} scope='col'>{e}</th>)}
-					</tr>
-				</thead>
-				<tbody>
-					{
-						standardConditions.map(type => {
-							const current = HeroSheetUILogic.getConditionEnd(hero, type);
-							const isImmune = immune.includes(type);
-							return (
-								<tr key={type} className={current ? 'nu-condition-row nu-condition-row--active' : 'nu-condition-row'}>
-									<th scope='row'><ConditionIcon type={type} />{type}</th>
-									{
-										isImmune ?
-											<td colSpan={endTypes.length} className='nu-vsheet-muted'>Immune</td>
-											:
-											endTypes.map(e => (
-												<td key={e}>
-													<button
-														type='button'
-														className={current === e ? 'nu-condition-toggle nu-condition-toggle--on' : 'nu-condition-toggle'}
-														aria-pressed={current === e}
-														aria-label={`${type}, ${e.toLowerCase()}`}
-														onClick={() => update(copy => HeroSheetUILogic.toggleCondition(copy, type, e))}
-													>
-														<span aria-hidden='true'>{current === e ? '◆' : '◇'}</span>
-													</button>
-												</td>
-											))
-									}
-								</tr>
-							);
-						})
-					}
-				</tbody>
-			</table>
+			{/* Scrolls sideways in its own box when the columns don't fit, instead of squeezing them */}
+			<div className='nu-conditions-scroll'>
+				<table className='nu-conditions-table'>
+					<thead>
+						<tr>
+							<th scope='col'>Condition</th>
+							{endTypes.map(e => <th key={e} scope='col'>{e}</th>)}
+						</tr>
+					</thead>
+					<tbody>
+						{
+							standardConditions.map(type => {
+								const current = HeroSheetUILogic.getConditionEnd(hero, type);
+								const isImmune = immune.includes(type);
+								return (
+									<tr key={type} className={current ? 'nu-condition-row nu-condition-row--active' : 'nu-condition-row'}>
+										<th scope='row'><ConditionIcon type={type} />{type}</th>
+										{
+											isImmune ?
+												<td colSpan={endTypes.length} className='nu-vsheet-muted'>Immune</td>
+												:
+												endTypes.map(e => (
+													<td key={e}>
+														<button
+															type='button'
+															className={current === e ? 'nu-condition-toggle nu-condition-toggle--on' : 'nu-condition-toggle'}
+															aria-pressed={current === e}
+															aria-label={`${type}, ${e.toLowerCase()}`}
+															onClick={() => update(copy => HeroSheetUILogic.toggleCondition(copy, type, e))}
+														>
+															<span aria-hidden='true'>{current === e ? '◆' : '◇'}</span>
+														</button>
+													</td>
+												))
+										}
+									</tr>
+								);
+							})
+						}
+					</tbody>
+				</table>
+			</div>
 			{
 				others.length > 0 ?
 					<div className='nu-custom-conditions'>
@@ -118,16 +123,31 @@ export const HeroConditionDefences = (props: { hero: Hero, sourcebooks: Sourcebo
 	const hero = props.hero;
 	const immune = HeroLogic.getConditionImmunities(hero);
 	const damageModifiers = HeroLogic.getDamageModifiers(hero);
-	const immunities = damageModifiers.filter(dm => dm.modifierType === DamageModifierType.Immunity).map(dm => `${dm.damageType} ${dm.value}`);
-	const weaknesses = damageModifiers.filter(dm => dm.modifierType === DamageModifierType.Weakness).map(dm => `${dm.damageType} ${dm.value}`);
+	// Each with its damage type's icon (DS Community Glyphs+) where it has one
+	const list = (type: DamageModifierType) => {
+		const mods = damageModifiers.filter(dm => dm.modifierType === type);
+		if (mods.length === 0) {
+			return 'None';
+		}
+		return mods.map((dm, n) => {
+			const glyph = damageTypeGlyph(dm.damageType);
+			return (
+				<span key={n} className='nu-damage-mod'>
+					{n > 0 ? ', ' : null}
+					{glyph ? <><GlyphIcon glyph={glyph} font='community' />{' '}</> : null}
+					{dm.damageType} {dm.value}
+				</span>
+			);
+		});
+	};
 	const inflicted = Collections.distinct(ConditionExtractionLogic.getConditionsForHero(hero, props.sourcebooks), c => c.name);
 
 	return (
 		<>
 			<Facts
 				rows={[
-					{ label: 'Immunities', value: immunities.length > 0 ? immunities.join(', ') : 'None' },
-					{ label: 'Weaknesses', value: weaknesses.length > 0 ? weaknesses.join(', ') : 'None' },
+					{ label: <><GlyphIcon glyph={Glyph.damageImmunity} className='nu-defence-icon' /> Immunities</>, value: list(DamageModifierType.Immunity) },
+					{ label: <><GlyphIcon glyph={Glyph.damageWeakness} className='nu-defence-icon' /> Weaknesses</>, value: list(DamageModifierType.Weakness) },
 					...(immune.length > 0 ? [ { label: 'Can\'t be', value: immune.join(', ') } ] : [])
 				]}
 			/>

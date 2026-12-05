@@ -3,6 +3,8 @@ import { ReactNode, useState } from 'react';
 import { Button } from 'antd';
 import { ChoiceControl } from '@/components/panels/new-ui/elements/choice-control/choice-control';
 import { FeatureData } from '@/models/feature';
+import { Glyph } from '@/components/controls/new-ui/glyph/glyphs';
+import { GlyphIcon } from '@/components/controls/new-ui/glyph/glyph-icon';
 import { Hero } from '@/models/hero';
 import { HeroLogic } from '@/logic/hero-logic';
 import { HeroModalType } from '@/enums/hero-modal-type';
@@ -169,9 +171,10 @@ export const HeroVitals = (props: Props) => {
 
 	const surgeDamage = HeroLogic.calculateSurgeDamage(hero);
 
-	const boxes: { key: Exclude<Vital, 'respite'>, caption: string, value: ReactNode, line: ReactNode, label: string, className?: string }[] = [
+	const boxes: { key: Exclude<Vital, 'respite'>, caption: string, icon?: string, value: ReactNode, line: ReactNode, label: string, className?: string }[] = [
 		{
 			key: 'stamina',
+			icon: Glyph.stamina,
 			// Desktop: the state goes up in the caption and the bar sits beside the number
 			caption: props.showBar ? `Stamina · ${staminaLabel}` : 'Stamina',
 			value: (
@@ -188,6 +191,7 @@ export const HeroVitals = (props: Props) => {
 		{
 			key: 'recoveries',
 			caption: 'Recoveries',
+			icon: Glyph.recovery,
 			value: <>{recoveries}<span className='nu-vbox-max'> / {maxRecoveries}</span></>,
 			line: `${recoveryValue} stamina each`,
 			label: `Recoveries ${recoveries} of ${maxRecoveries}, ${recoveryValue} stamina each`
@@ -209,6 +213,7 @@ export const HeroVitals = (props: Props) => {
 		{
 			key: 'surges',
 			caption: 'Surges',
+			icon: Glyph.surge,
 			value: hero.state.surges,
 			line: 'Tap for rules',
 			label: `Surges ${hero.state.surges}`
@@ -450,7 +455,7 @@ export const HeroVitals = (props: Props) => {
 							aria-label={`${b.label}. Open ${sheets[b.key].title}`}
 							onClick={() => setOpen(b.key)}
 						>
-							<span className='nu-vbox-caption'>{b.caption}</span>
+							<span className='nu-vbox-caption'>{b.icon ? <><GlyphIcon glyph={b.icon} className='nu-vbox-icon' />{' '}</> : null}{b.caption}</span>
 							<span className='nu-vbox-value'>{b.value}</span>
 							{b.line ? <span className='nu-vbox-line'>{b.line}</span> : null}
 						</button>

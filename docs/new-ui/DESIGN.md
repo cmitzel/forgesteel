@@ -48,7 +48,26 @@ All three are OFL-licensed Google Fonts; self-host them as woff2. Numbers use `t
 
 A 4px base: `space-1` 4 → `space-12` 48. Compact pages use a 16px gutter; medium 24px; wide 48px. Corners are square (`radius-0`) except buttons and inputs (`radius-sm`, 2px) and portrait discs (`radius-round`).
 
-Three layouts, by width: **compact** under 600px (phones: BottomNav, bottom sheets, single column), **medium** 600–1023px (tablets in portrait, phones in landscape: BottomNav, list beside detail, side sheets), **wide** 1024px and up (tablets in landscape and desktop: the collapsible sidebar, list beside detail).
+Three layouts (`useLayout`), by width and pointer: **compact** under 600px (phones: BottomNav, bottom sheets, single column), **medium** 600px and up on a touch screen, or 600–1023px with a mouse (tablets in either orientation, phones in landscape: BottomNav, list beside detail, side sheets), **wide** 1024px and up with a mouse or trackpad (`pointer: fine`: the collapsible sidebar, list beside detail, the section rail). A touch screen never gets the wide layout, however wide it is: touch layouts keep big targets and the bottom nav.
+
+### Responsive rules
+
+Decided 2026-12-04, from MDN's Responsive design guide, web.dev's Responsive web design basics, IEEE's responsive best practices and common practice. The app was designed desktop first; new screens are designed phone first.
+
+1. **Phone first.** Design the phone screen first, with everything a player needs, then add for larger screens: more shown at once (rails, side panes, more columns), never more features. Write new SCSS the same way: the phone styles as the base, `min-width` (or `width >=`) queries layered on top.
+2. **Every feature on every layout.** Layouts change where something is, not whether it exists. Moving it into a menu or a sheet is fine; hiding it because it doesn't fit is not (screen size doesn't predict what someone needs).
+3. **Layout by input, not only width.** Width says how much fits; the pointer says how big targets must be and whether hover exists. Touch screens get the touch layout (see above). Use `(pointer: coarse)` and `(hover: hover)` in CSS for smaller differences. Go by the primary pointer (`pointer`, `hover`), not `any-pointer`: a touchscreen laptop with a trackpad is a mouse device.
+4. **Touch targets** at least 44×44px on touch layouts (`touch-min`), with space between them; pad small icons to reach it. Mouse layouts can be denser.
+5. **Hover is an extra.** Nothing only on hover: every tooltip or reveal also works on tap and focus. Popovers open on click in the new UI.
+6. **Keyboard on mouse layouts.** Shortcuts (`/` for Find, Esc to close), visible focus rings, a sensible tab order. Never the only way to do something.
+7. **Thumb reach on phones.** Frequent actions in the bottom third: BottomNav, floating buttons, bottom sheets.
+8. **Breakpoints where the content breaks**, not at device sizes. Page structure (sidebar or BottomNav, rails, list beside detail) follows `useLayout`; components adapt to the space they're given with container queries (`container-type: inline-size`, `@container`), so a card works in a pane, a sheet or a full page.
+9. **Fluid between breakpoints.** Grids that wrap (`repeat(auto-fill, minmax(…, 1fr))`), flex-wrap, `fr` and `%` widths, `max-width: 100%` on media. Titles and big numbers may scale with `clamp(rem, rem + vw, rem)`; never `vw` alone (it breaks zoom). Sentences (rules text, notes, helpers) use `--nu-text-body` (16px) or larger; one-line meta (counts, sources, summaries) at least `--nu-text-meta` (14px); only short uppercase chapter-face labels go smaller.
+10. **Readable lines.** Cap prose at about 45–80 characters, 8–10 words (`max-width` in `ch`); on wide screens add columns or panes instead of stretching text.
+11. **Safe areas and real viewport height.** `env(safe-area-inset-*)` for notches and the home bar; `dvh`, not `vh`, for full-height areas.
+12. **No sideways scrolling and no clipping**, at any width or at 200% zoom; nothing with a fixed height that cuts text off. Never block zoom (no `maximum-scale` or `user-scalable` in the viewport tag). Tables that can't fit scroll inside their own box.
+13. **Motion and contrast.** Respect `prefers-reduced-motion`; text contrast at least 4.5:1 (3:1 for large text, control edges and icons).
+14. **Test the in-between widths**, not just devices: 390, 700, 834, 1024 and 1280px, both orientations on a tablet, both themes. For each screen check: no sideways scroll, readable without zoom, easy taps, usable with the on-screen keyboard, keyboard-usable on desktop.
 
 ## Iconography
 
@@ -77,7 +96,7 @@ Sheets are for a closer look at one thing without leaving the page you're on. Pa
 | Settings, sourcebooks, warehouse connection | Condition and keyword rules |
 | About, reference | Confirmations, "⋯" action menus, pickers, the More menu |
 
-On medium and wide screens the Library and Heroes are a list beside a detail pane, so browsing doesn't open and close anything. A sheet never opens another sheet; if it needs to link to more, it goes to a page.
+On medium and wide screens the Library is a list beside a detail pane, so browsing doesn't open and close anything. Heroes is a list page on every screen (decided 2026-12-01): the hero sheet is its own page with its rail, so a hero opens there rather than in a pane. A sheet never opens another sheet; if it needs to link to more, it goes to a page.
 
 ## Mapping to Forge Steel
 
@@ -293,7 +312,7 @@ Use real minus signs (−) so negative values align with positive ones under `ta
 **Tap to roll.** Each tile is a roll button that opens the dice dialog for a test. Anything rollable must look rollable:
 
 - Its own box per tile with a 6px gap, `control-border` edge, `surface-raised` fill and a 2px `hairline` drop edge; it sinks and fills with `selected-wash` while pressed.
-- A small rust d10 glyph under the number — the same glyph marks every rollable value, and nothing else uses it.
+- A small rust 2d10 glyph (DS Community Glyphs+, `CommunityGlyph.dice`) under the number — the same glyph marks every rollable value, and nothing else uses it.
 - At least 76px tall; the whole tile is the target; accessible name "Roll Reason test, +2".
 - A one-line hint under the row on touch devices ("Tap a characteristic to roll a test"), not a tooltip.
 
@@ -316,13 +335,13 @@ Today `use-modals.tsx` sends 52 views through one 500px `Drawer` slot in `main-l
 
 Compact-only primary navigation in reach of a thumb: four destinations on `chrome`, 60px plus the safe-area inset, a `gold` bar over the active one.
 
-Heroes, Library and Session are Forge Steel's main areas; More holds settings, sync (the warehouse), and about. Used below `bp-wide` (phones and tablets in portrait). From `bp-wide` the collapsible Sidebar takes over.
+Heroes, Library and Session are Forge Steel's main areas; More holds settings, sync (the warehouse), and about. Used on compact and medium (phones and tablets in either orientation). On wide the collapsible Sidebar takes over.
 
 Today Heroes / Library / Session are buttons in `app-footer.tsx`.
 
 ### Sidebar
 
-Wide layouts only (1024px and up). `chrome` background, 2px `gold` right edge. Top: gold shield + "Forge Steel" in the chapter face. Items: Heroes, Library (its kinds nested beneath while Library is active), Session; the active item gets a gold ◆ and a light wash. Bottom group: Reference, Settings, Warehouse (with its sync state), and a **Collapse** toggle. Collapsed it is a 64px icon rail: labels, sub-items and the wordmark hide (use `!important` or remove conflicting inline styles so they really hide), icons centre, each link keeps `title` and `aria-label`. State persists in `options.sidebarCollapsed`.
+Wide layouts only (1024px and up with a mouse or trackpad). `chrome` background, 2px `gold` right edge. Top: gold shield + "Forge Steel" in the chapter face. Items: Heroes, Library (its kinds nested beneath while Library is active), Session; the active item gets a gold ◆ and a light wash. Bottom group: Reference, Settings, Warehouse (with its sync state), and a **Collapse** toggle. Collapsed it is a 64px icon rail: labels, sub-items and the wordmark hide (use `!important` or remove conflicting inline styles so they really hide), icons centre, each link keeps `title` and `aria-label`. State persists in `options.sidebarCollapsed`.
 
 ### PageToolbar
 
@@ -330,7 +349,7 @@ Same three slots on every page: eyebrow + title on the left; secondary buttons, 
 
 ### Roll button
 
-Every ability with a power roll gets a full-width "Roll 2d10 + N" button directly above its tier rows: 44px, `surface` fill, `control-border` edge, rust text in the chapter face, the d10 glyph, a 2px `hairline` drop edge that collapses when pressed. Not shown in the Library (reading only) or on abilities without a roll.
+Every ability with a power roll gets a full-width "Roll 2d10 + N" button directly above its tier rows: 44px, `surface` fill, `control-border` edge, rust text in the chapter face, the 2d10 glyph, a 2px `hairline` drop edge that collapses when pressed. Not shown in the Library (reading only) or on abilities without a roll.
 
 ### Dice dialog
 
@@ -371,17 +390,31 @@ Cells in the compact bar must not shrink below their content (`flex: 0 0 auto`),
 
 ## Book touches
 
-Small borrowings from the printed Draw Steel books that give the app its character. They use the **Draw Steel Glyphs** font that Forge Steel already ships (`src/assets/fonts/ds-glyphs`, © MCDM, CC BY-SA 4.0, keep the attribution).
+Small borrowings from the printed Draw Steel books that give the app its character. The new UI draws its glyphs with community fonts, all CC BY-SA 4.0 and credited on the About page (keep the attribution):
 
-| Glyph | Meaning | Used for |
+- **DS Open Glyphs 2.0** by MrMattDollar (`src/assets/fonts/ds-open-glyphs`): the main set (characteristics, tiers, potencies, action types, ability info, stats, resources, ability-body labels, project icons).
+- **DS Community Glyphs+** and **DS Community Glyphs Monsters** by Jonas Tintenseher (`src/assets/fonts/ds-community-glyphs`): what DS Open lacks (damage types, forced movement, Malice; monster roles, organizations, dynamic terrain roles).
+
+The classic UI keeps MCDM's **Draw Steel Glyphs** (`src/assets/fonts/ds-glyphs`), which maps characters differently. Every glyph the new UI draws is named in `controls/new-ui/glyph/glyphs.ts` (`Glyph`, `CommunityGlyph`, `characteristicGlyph`, `damageTypeGlyph`, `monsterRoleGlyph`…); components never write a font character themselves. Draw them in a `nu-glyph` span, adding `nu-glyph--community` or `nu-glyph--monsters` for the community fonts. The fonts' keys were checked against the font files: DS Open's printed key labels Stability `P`, but the font has it on `q`.
+
+| Glyph (`glyphs.ts`) | Meaning | Used for |
 | --- | --- | --- |
-| `m a r i p` | Might, Agility, Reason, Intuition, Presence block letters | Characteristic chips and tiles; "Power Roll + M" |
-| `! @ #` | Tier 1 (≤11), tier 2 (12–16), tier 3 (17+) badges | Power-roll tiers on ability cards, ability sheets, the dice dialog's tier cards, kit damage bonuses |
-| `w v s` with `<` | Weak, average, strong potency blocks, e.g. `m<w` | Potency checks inside tier text; the Surges sheet reference |
-| `o` / `x` | Distance ruler / target | The distance and target line of an ability |
+| `characteristicGlyph` (`M A R I P`) | Might, Agility, Reason, Intuition, Presence blocks | Characteristic chips and tiles; "Power Roll + M" |
+| `potencyGlyph` (`m a r i p`) with `potencyValueGlyph` (`) ! @ # $ % ^`) or `Glyph.potencyWeak` / `Average` / `Strong` (`x y z`) | A potency block joined to its <0–<6 or <WEAK / <AVERAGE / <STRONG badge, read out as "Might less than 2" | Potency checks inside rules text; values outside 0–6 keep "< N" as text |
+| `Glyph.tier1` / `tier2` / `tier3` (`[ ] \`) | Tier 1 (≤11), tier 2 (12–16), tier 3 (17+) badges | Power-roll tiers on ability cards, ability sheets, the dice dialog's tier cards, kit damage bonuses |
+| `Glyph.distance` / `Glyph.target` (`D T`) | Distance ruler / target | The distance and target line of an ability |
+| `CommunityGlyph.dice` (Community Glyphs+ `P`) | A pair of d10s | Every rollable value: characteristic chips and tiles, roll buttons |
+| `abilityTypeGlyph`, `distanceGlyph`, `Glyph.keywords`, `charge`, `freeStrike` | Action type (in its ability colour), distance by kind (melee, ranged, either, self, area, burst), keywords, charge, usable as a free strike | Ability cards: the keyword and distance lines |
+| `spendGlyph`, `Glyph.triggerLabel` / `effectLabel` / `specialLabel` | The boxed SPEND 2 / TRIGGER / EFFECT / SPECIAL labels | Ability text, in place of the bold labels (`glyph-text.ts`) |
+| `Glyph.size`, `speed`, `stability`, `stamina`, `recovery`, `surge` | Stat icons | The top bar's chips and the stacked stats line; the Stamina, Recoveries and Surges vitals |
+| `Glyph.edge` / `doubleEdge` / `bane` / `doubleBane` | Edge and bane marks | `RollMark`: characteristic chips and tiles, skills, roll modifier cards, the reference's skills |
+| `Glyph.damageImmunity` / `damageWeakness`, `damageTypeGlyph` | Immunity and weakness shields; damage types (Community Glyphs+) | Immunities & weaknesses; "6 fire damage" in rules text |
+| `CommunityGlyph.push` / `pull` / `slide` | Forced movement (Community Glyphs+) | "push 3", "vertical slide 2" in rules text |
+| `Glyph.prerequisites`, `projectSource`, `dice`, `projectGoal` | Project icons | Projects on the sheet and in the editor |
+| Not used yet | Monster roles, organizations, terrain roles, villain actions, Malice, CRIT!, filled tiers | Monster cards and stat blocks (Library, Session), the dice roller |
 
 Glyphs are decorative: give the element `role="img"` with an `aria-label` ("Tier 1, 11 or lower", "Might less than average"), or `aria-hidden="true"` when the text beside it already says it. In HTML, write `<` as `&lt;`.
 
-- **Ability cards follow the book's order**: name bar (with cost), ability type, keywords with the action type on the right, distance and target with their glyphs, the roll button, "Power Roll + M:", the three tiers, then a bold **Effect:** line. An italic flavour line goes under the name when the data has one.
+- **Ability cards follow the book's order**: name bar (with cost), ability type, keywords (with their icon) with the action type and its icon on the right, distance (by kind) and target with their glyphs, the roll button, "Power Roll + M:", the three tiers, then the effect behind a boxed EFFECT label; a trigger gets the TRIGGER label and a spend the SPEND N badge. An italic flavour line goes under the name when the data has one.
 - **Section divider**: a 1px gold line that fades out at both ends with a hollow ◇ in a gap at the centre (`.dd-divider`). Use it between sections of long pages (hero sheet, desktop and phone). List group headers get the same fading gold rule under them (`.dd-group-rule`).
 - **Notched box**: a thin gold frame with clipped corners and a ◆ on the top and bottom edges (`.dd-notched`), like the book's boxed sidebars. Use it sparingly, for navigation or reference panels: currently the hero sheet's "On this sheet" rail.
