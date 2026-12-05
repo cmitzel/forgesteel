@@ -38,6 +38,8 @@ import { HeroState } from '@/models/hero-state';
 import { HeroUpdateLogic } from '@/logic/update/hero-update-logic';
 import { PageState } from '@/enums/page-state';
 import { PageToolbar } from '@/components/panels/new-ui/page-toolbar/page-toolbar';
+import { Pregen } from '@/models/pregen';
+import { PregenLogic } from '@/logic/pregen-logic';
 import { SearchBox } from '@/components/controls/text-input/text-input';
 import { Sheet } from '@/components/controls/new-ui/sheet/sheet';
 import { SkillsLanguagesSection } from '@/components/pages/heroes/hero-edit/skills-languages-section/skills-languages-section';
@@ -661,6 +663,12 @@ const HeroEditor = (props: Props) => {
 		setDirty(true);
 	};
 
+	// New UI: a hero being created, filled in from a premade example (it keeps its ID, folder, portrait, notes and name)
+	const fillFromPregen = (pregen: Pregen) => {
+		setHero(PregenLogic.fillHero(hero, pregen, props.sourcebooks, options));
+		setDirty(true);
+	};
+
 	const saveChanges = () => {
 		// New UI: back to the hero's page the editor was opened from, rather than a new history entry for it
 		// A draft becomes a real hero here, and opens in place of its editor
@@ -1047,6 +1055,8 @@ const HeroEditor = (props: Props) => {
 									setExtensionIDs={setExtensionIDs}
 									setSourcebookIDs={setSettingIDs}
 									importSourcebook={props.importSourcebook}
+									isNewHero={isNewHero}
+									fillFromPregen={fillFromPregen}
 								/>
 								:
 								<>

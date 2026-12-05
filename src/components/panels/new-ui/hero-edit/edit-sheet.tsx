@@ -1,4 +1,4 @@
-import { ArrowDownOutlined, SearchOutlined, UnorderedListOutlined } from '@ant-design/icons';
+import { ArrowDownOutlined, SearchOutlined, UnorderedListOutlined, UserAddOutlined } from '@ant-design/icons';
 import { Button, Input } from 'antd';
 import { CurrentSectionBar, ScrollPageRail } from '@/components/controls/new-ui/scroll-page/scroll-page-nav';
 import { EditFolderButton, EditPortrait, EditableName } from '@/components/panels/new-ui/hero-edit/edit-identity';
@@ -8,6 +8,7 @@ import { HeroSheetMenuAction, JumpSection, SectionJump } from '@/components/pane
 import { PickDialog, PickPrompt } from '@/components/panels/new-ui/hero-edit/pick-prompt';
 import { PickKey, PickSetters, getPickGroups, getPickedIDs } from '@/components/panels/new-ui/hero-edit/edit-pick-groups';
 import { ReactNode, useEffect, useRef, useState } from 'react';
+import { getPregenGroups, hasPicks } from '@/components/panels/new-ui/hero-edit/edit-pregens';
 import { usePinnedHeight, useScrollSpy } from '@/hooks/use-scroll-spy';
 import { Ancestry } from '@/models/ancestry';
 import { BackgroundParts } from '@/components/panels/new-ui/hero-edit/edit-background';
@@ -29,6 +30,7 @@ import { Hero } from '@/models/hero';
 import { HeroClass } from '@/models/class';
 import { HeroState } from '@/models/hero-state';
 import { PickerGroup } from '@/components/panels/new-ui/hero-edit/element-picker';
+import { Pregen } from '@/models/pregen';
 import { QuickActions } from '@/components/controls/new-ui/quick-actions/quick-actions';
 import { SectionHead } from '@/components/controls/new-ui/section-head/section-head';
 import { Sourcebook } from '@/models/sourcebook';
@@ -131,6 +133,9 @@ interface Props {
 	setExtensionIDs: (extensionIDs: string[]) => void;
 	setSourcebookIDs: (sourcebookIDs: string[]) => void;
 	importSourcebook: (sourcebook: Sourcebook) => void;
+	// A hero being created: it can start from a premade example, which fills it in
+	isNewHero: boolean;
+	fillFromPregen: (pregen: Pregen) => void;
 }
 
 /**
@@ -156,6 +161,8 @@ export const EditSheet = (props: Props) => {
 	const [ pickOpen, setPickOpen ] = useState<boolean>(false);
 	// The lists as they were when the dialog opened, so they don't empty while it closes
 	const [ pickGroups, setPickGroups ] = useState<PickerGroup[]>([]);
+	const [ pregenOpen, setPregenOpen ] = useState<boolean>(false);
+	const pregenGroups = getPregenGroups(props.sourcebooks, props.fillFromPregen);
 
 	usePinnedHeight(rootRef, pinnedRef);
 	const currentID = useScrollSpy(rootRef, pinnedRef, [ wide ]);
@@ -246,6 +253,17 @@ export const EditSheet = (props: Props) => {
 		label: 'General',
 		content: (
 			<div className='nu-flow'>
+				{
+					// A new hero with nothing picked yet can start from one of the book's examples
+					props.isNewHero && !hasPicks(hero) ?
+						<PickPrompt
+							label='Premade example'
+							text='Start from one of the example heroes, then change anything you like. Or build your own, from Ancestry down.'
+							chooseLabel='Choose an example'
+							groups={pregenGroups}
+						/>
+						: null
+				}
 				<EditSourcebooks
 					hero={hero}
 					sourcebooks={props.sourcebooks}
@@ -521,6 +539,18 @@ export const EditSheet = (props: Props) => {
 						...(rail ? [] : [ { key: 'jump', label: 'Jump', icon: <UnorderedListOutlined />, onClick: () => setMenuOpen(true) } ]),
 						...(totalOpen > 0 ? [ { key: 'next', label: `Next choice (${totalOpen})`, icon: <ArrowDownOutlined />, onClick: nextOpen } ] : [])
 					]}
+					menu={
+						props.isNewHero ?
+							[ { key: 'pregen', label: 'Premade example', icon: <UserAddOutlined />, onClick: () => setPregenOpen(true) } ]
+							: undefined
+					}
+				/>
+				<PickDialog
+					open={pregenOpen}
+					title='Choose an example'
+					groups={pregenGroups}
+					description={hasPicks(hero) ? 'Replaces everything you\'ve chosen so far. Your name, portrait, folder and notes stay.' : undefined}
+					onClose={() => setPregenOpen(false)}
 				/>
 				<PickDialog open={pickOpen} title={PICK_TITLES[pickKey]} groups={pickGroups} pickedIDs={getPickedIDs(pickKey, hero)} onClose={() => setPickOpen(false)} />
 			</div>

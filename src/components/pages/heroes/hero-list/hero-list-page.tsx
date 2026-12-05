@@ -278,15 +278,6 @@ export const HeroListPage = (props: Props) => {
 											icon: <ThunderboltOutlined />,
 											onClick: () => props.importHero(HeroLogic.createRandomHero(props.sourcebooks.filter(sb => !hiddenSourcebookIDs.includes(sb.id))), currentTab)
 										},
-										{
-											key: 'premades',
-											label: 'Use a premade example',
-											children: PregenData.getPregens().map((p): ToolbarAction => ({
-												key: p.id,
-												label: p.name,
-												onClick: () => props.importHero(PregenLogic.pregenToHero(p, props.sourcebooks, options), currentTab)
-											}))
-										},
 										getPartyAction()
 									]}
 								/>

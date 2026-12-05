@@ -1,0 +1,56 @@
+// A premade example's preview in the picker (edit-pregens.tsx)
+html[data-ui='new'] {
+	.nu-pregen-preview {
+		display: flex;
+		flex-direction: column;
+		gap: var(--nu-space-3);
+
+		p {
+			margin: 0;
+		}
+
+		dl {
+			margin: 0;
+		}
+	}
+
+	.nu-pregen-preview-name {
+		font-family: var(--nu-font-chapter);
+		font-size: 22px;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+	}
+
+	.nu-pregen-preview-row {
+		display: flex;
+		justify-content: space-between;
+		gap: var(--nu-space-4);
+		padding: 6px 0;
+		border-bottom: 1px solid var(--nu-hairline);
+		font-size: var(--nu-text-body);
+
+		dt {
+			color: var(--nu-ink-muted);
+			font-family: var(--nu-font-chapter);
+			font-size: var(--nu-text-meta);
+			letter-spacing: 0.08em;
+			text-transform: uppercase;
+		}
+
+		dd {
+			margin: 0;
+			text-align: right;
+		}
+	}
+
+	.nu-pregen-preview-chars {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--nu-space-2) var(--nu-space-4);
+		font-family: var(--nu-font-chapter);
+		font-size: var(--nu-text-meta);
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+}

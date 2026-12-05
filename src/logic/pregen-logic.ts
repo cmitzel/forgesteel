@@ -1,5 +1,6 @@
 import { CultureData, EnvironmentData, OrganizationData, UpbringingData } from '@/data/culture-data';
 import { AncestryLogic } from './ancestry-logic';
+import { Collections } from '@/utils/collections';
 import { FactoryLogic } from '@/logic/factory-logic';
 import { Feature } from '@/models/feature';
 import { FeatureLogic } from '@/logic/feature-logic';
@@ -156,6 +157,24 @@ export class PregenLogic {
 		HeroLogic.setLevel(hero, options, pregen.level);
 
 		return hero;
+	};
+
+	/**
+	 * A hero being built, filled in from a premade example (new UI's editor): everything the example decides is replaced,
+	 * but the hero keeps what is the player's own - its ID, folder, portrait, notes and sourcebooks, and its name if it has one.
+	 */
+	static fillHero = (hero: Hero, pregen: Pregen, sourcebooks: Sourcebook[], options: Options): Hero => {
+		const filled = PregenLogic.pregenToHero(pregen, sourcebooks, options);
+
+		filled.id = hero.id;
+		filled.name = hero.name || filled.name;
+		filled.folder = hero.folder;
+		// The books the player chose stay, with any the example needs
+		filled.sourcebookIDs = Collections.distinct([ ...hero.sourcebookIDs, ...filled.sourcebookIDs ].filter(id => !!id), id => id);
+		filled.picture = hero.picture ?? filled.picture;
+		filled.state.notes = hero.state.notes;
+
+		return filled;
 	};
 
 	static getFeatureSelections = (feature: Feature): (string[] | null) => {
