@@ -130,7 +130,12 @@ export const PageToolbar = (props: Props) => {
 
 	const headerContent = (
 		<>
-			<h1 className='nu-header-title'>{props.barTitle ?? props.title}</h1>
+			{
+				// Tablet, on a hero: the bar names the area, and the page's h1 is the name beside the picture
+				showIdentityTitle ?
+					<div className='nu-header-title'>{props.barTitle ?? props.eyebrow}</div>
+					: <h1 className='nu-header-title'>{props.barTitle ?? props.title}</h1>
+			}
 			<div className='nu-header-actions'>
 				{
 					props.primaryInHeader && props.primary ?
@@ -183,8 +188,7 @@ export const PageToolbar = (props: Props) => {
 							{
 								showIdentityTitle ?
 									<div className='nu-page-toolbar-heading'>
-										{/* The header bar has the page's h1; this is the same name, as large as on desktop */}
-										<div className='nu-page-toolbar-title' aria-hidden='true'>{props.title}</div>
+										<h1 className='nu-page-toolbar-title'>{props.title}</h1>
 										{props.details ? <div className='nu-page-toolbar-details'>{props.details}</div> : null}
 									</div>
 									: (props.details ? <div className='nu-page-toolbar-details'>{props.details}</div> : null)
