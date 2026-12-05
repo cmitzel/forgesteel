@@ -1,5 +1,5 @@
+import { Alert, Button, Modal, Segmented, Select, Space } from 'antd';
 import { AppFooter, FooterParams } from '@/components/panels/app-footer/app-footer';
-import { Button, Modal, Segmented, Select, Space } from 'antd';
 import { CloseOutlined, SaveOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import { CultureData, EnvironmentData, OrganizationData, UpbringingData } from '@/data/culture-data';
 import { EditFolderButton, EditPortrait, EditableName } from '@/components/panels/new-ui/hero-edit/edit-identity';
@@ -87,6 +87,32 @@ const toClassicTab = (tab: HeroEditTab): HeroEditTab => {
  */
 export const HeroEditPage = (props: Props) => {
 	const { heroID } = useParams<{ heroID: string }>();
+	const heroes = useHeroes();
+	const newUI = useNewUI();
+
+	// A link to a hero that isn't loaded (deleted, or only on another device or data source) says so, as the hero view does
+	if (!heroes.some(h => h.id === heroID)) {
+		return (
+			<div className='hero-edit-page'>
+				{newUI ? <PageToolbar eyebrow='Heroes' title='Hero Builder' /> : <AppHeader subheader='Hero Builder' />}
+				<ErrorBoundary>
+					<div className='hero-edit-page-content'>
+						<Alert
+							type='warning'
+							showIcon={true}
+							title='This hero could not be found. It may have been deleted, or the link points to a hero that only exists on another device.'
+						/>
+					</div>
+				</ErrorBoundary>
+				<AppFooter
+					page='heroes'
+					hero={null}
+					params={props.params}
+				/>
+			</div>
+		);
+	}
+
 	return <HeroEditor key={heroID} {...props} />;
 };
 

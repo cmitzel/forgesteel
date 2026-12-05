@@ -15,7 +15,34 @@ import { SourcebookLogic } from '@/logic/sourcebook-logic';
 import { TacticalMap } from '@/models/tactical-map';
 import { Utils } from '@/utils/utils';
 
+export interface EncounterRewards {
+	victories: number;
+	wealth: number;
+	renown: number;
+	heroTokens: number;
+}
+
 export class SessionLogic {
+	/**
+	 * Finishing an encounter: its rewards added to each of its heroes' saved records (from `heroes`), returned as copies
+	 * to save. The encounter holds copies of its heroes from when it started, so they're only used to know who was
+	 * there; saving those would undo anything done to the heroes since (a level up, an item, healing on the sheet).
+	 * Heroes no longer saved (deleted since) are left out.
+	 */
+	static applyEncounterRewards = (encounter: Encounter, heroes: Hero[], rewards: EncounterRewards) => {
+		return encounter.heroes
+			.map(eh => heroes.find(h => h.id === eh.id))
+			.filter(h => !!h)
+			.map(h => {
+				const copy = Utils.copy(h);
+				copy.state.victories += rewards.victories;
+				copy.state.wealth += rewards.wealth;
+				copy.state.renown += rewards.renown;
+				copy.state.heroTokens += rewards.heroTokens;
+				return copy;
+			});
+	};
+
 	static startEncounter = (encounter: Encounter, sourcebooks: Sourcebook[], heroes: Hero[], options: Options) => {
 		const copy = Utils.copy(encounter);
 		copy.id = Utils.guid();

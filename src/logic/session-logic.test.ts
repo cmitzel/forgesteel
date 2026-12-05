@@ -109,3 +109,31 @@ describe('startEncounter without party', () => {
 		expect(started.heroes).toHaveLength(0);
 	});
 });
+
+describe('applyEncounterRewards', () => {
+	test('adds the rewards to each hero\'s saved record, not the encounter\'s copy of them', () => {
+		const saved = FactoryLogic.createHero();
+		saved.state.victories = 2;
+		saved.state.staminaDamage = 0;
+		saved.name = 'Renamed since the encounter started';
+
+		const encounter = FactoryLogic.createEncounter();
+		const copy = JSON.parse(JSON.stringify(saved)) as Hero;
+		copy.state.victories = 0;
+		copy.state.staminaDamage = 10;
+		copy.name = 'Old name';
+		const gone = FactoryLogic.createHero();
+		encounter.heroes = [ copy, gone ];
+
+		const result = SessionLogic.applyEncounterRewards(encounter, [ saved ], { victories: 1, wealth: 2, renown: 3, heroTokens: 1 });
+
+		expect(result).toHaveLength(1);
+		expect(result[0].name).toBe('Renamed since the encounter started');
+		expect(result[0].state.victories).toBe(3);
+		expect(result[0].state.wealth).toBe(saved.state.wealth + 2);
+		expect(result[0].state.renown).toBe(saved.state.renown + 3);
+		expect(result[0].state.heroTokens).toBe(saved.state.heroTokens + 1);
+		expect(result[0].state.staminaDamage).toBe(0);
+		expect(saved.state.victories).toBe(2);
+	});
+});

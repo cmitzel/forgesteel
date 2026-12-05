@@ -1,6 +1,8 @@
 import { Alert, Button, Drawer, Flex, Segmented, Space } from 'antd';
 import { AppFooter, FooterParams } from '@/components/panels/app-footer/app-footer';
+import { EncounterRewards, SessionLogic } from '@/logic/session-logic';
 import { PlayCircleOutlined, ReadOutlined } from '@ant-design/icons';
+import { useHeroes, useSession } from '@/contexts/data-context';
 import { AdventureLogic } from '@/logic/adventure-logic';
 import { AppHeader } from '@/components/panels/app-header/app-header';
 import { ButtonGroup } from '@/components/controls/button-group/button-group';
@@ -34,7 +36,6 @@ import { Utils } from '@/utils/utils';
 import { useIsSmall } from '@/hooks/use-is-small';
 import { useNavigation } from '@/hooks/use-navigation';
 import { useNewUI } from '@/hooks/use-new-ui';
-import { useSession } from '@/contexts/data-context';
 import { useState } from 'react';
 import { useTitle } from '@/hooks/use-title';
 
@@ -59,13 +60,6 @@ interface Props {
 	showEncounterTools: (encounter: Encounter, tool: string) => void;
 }
 
-interface EncounterRewards {
-	victories: number;
-	wealth: number;
-	renown: number;
-	heroTokens: number;
-}
-
 const emptyRewards: EncounterRewards = {
 	victories: 0,
 	wealth: 0,
@@ -78,6 +72,7 @@ export const SessionDirectorPage = (props: Props) => {
 	const newUI = useNewUI();
 	const navigation = useNavigation();
 	const session = useSession();
+	const heroes = useHeroes();
 	const [ selectedElementID, setSelectedElementID ] = useState<string | null>(() => {
 		const options = AdventureLogic.getContentOptions(session);
 		return options.length > 0 ? options[0].id : null;
@@ -429,14 +424,8 @@ export const SessionDirectorPage = (props: Props) => {
 			return;
 		}
 
-		finishingEncounter.heroes.forEach(hero => {
-			const copy = Utils.copy(hero);
-			copy.state.victories += encounterRewards.victories;
-			copy.state.wealth += encounterRewards.wealth;
-			copy.state.renown += encounterRewards.renown;
-			copy.state.heroTokens += encounterRewards.heroTokens;
-			props.updateHero(copy);
-		});
+		// Onto the heroes' saved records, not the encounter's copies of them
+		SessionLogic.applyEncounterRewards(finishingEncounter, heroes, encounterRewards).forEach(props.updateHero);
 
 		finishSessionElement(finishingEncounter.id);
 		closeEncounterRewards();
@@ -465,7 +454,8 @@ export const SessionDirectorPage = (props: Props) => {
 							<Space orientation='vertical' style={{ width: '100%' }}>
 								<HeaderText>Heroes</HeaderText>
 								{
-									finishingEncounter.heroes.map(hero => (
+									// Each hero's numbers as saved now, which the rewards add to
+									finishingEncounter.heroes.map(eh => heroes.find(h => h.id === eh.id) ?? eh).map(hero => (
 										<Flex key={hero.id} align='center' justify='space-between' gap={10} className='reward-hero-row'>
 											<div className='ds-text bold-text'>{hero.name || 'Unnamed Hero'}</div>
 											<div className='ds-text compact-text'>
