@@ -38,6 +38,7 @@ import { TutorialMode } from '@/enums/tutorial-mode';
 import { Utils } from '@/utils/utils';
 import { scrollBehavior } from '@/utils/motion';
 import { useLayout } from '@/hooks/use-layout';
+import { useMediaQuery } from '@/hooks/use-media-query';
 
 import '@/components/controls/new-ui/scroll-page/scroll-page.scss';
 import './edit-sheet.scss';
@@ -141,6 +142,9 @@ export const EditSheet = (props: Props) => {
 	const { hero, heroSourcebooks } = props;
 	const layout = useLayout();
 	const wide = layout === 'wide';
+	// The section rail, on desktop when there's room for it beside the content (about 720px); otherwise Jump, as on touch layouts
+	const roomForRail = useMediaQuery('(width >= 1200px)');
+	const rail = wide && roomForRail;
 	const phone = layout === 'compact';
 	const rootRef = useRef<HTMLDivElement>(null);
 	const pinnedRef = useRef<HTMLDivElement>(null);
@@ -459,7 +463,7 @@ export const EditSheet = (props: Props) => {
 				</div>
 				<div className='nu-hero-body'>
 					{
-						wide ?
+						rail ?
 							// The rail: the same sections, with each section's parts indented beneath it (the phone sections are not on it)
 							<ScrollPageRail
 								caption='Building'
@@ -494,7 +498,7 @@ export const EditSheet = (props: Props) => {
 					</div>
 				</div>
 				{
-					wide ?
+					rail ?
 						null
 						: (
 							<SectionJump
@@ -514,7 +518,7 @@ export const EditSheet = (props: Props) => {
 					scrollRef={rootRef}
 					actions={[
 						{ key: 'find', label: 'Find', icon: <SearchOutlined />, shortcut: '/', onClick: () => setFindOpen(true) },
-						...(wide ? [] : [ { key: 'jump', label: 'Jump', icon: <UnorderedListOutlined />, onClick: () => setMenuOpen(true) } ]),
+						...(rail ? [] : [ { key: 'jump', label: 'Jump', icon: <UnorderedListOutlined />, onClick: () => setMenuOpen(true) } ]),
 						...(totalOpen > 0 ? [ { key: 'next', label: `Next choice (${totalOpen})`, icon: <ArrowDownOutlined />, onClick: nextOpen } ] : [])
 					]}
 				/>

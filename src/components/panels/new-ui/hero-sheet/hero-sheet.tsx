@@ -13,6 +13,7 @@ import { SectionHead } from '@/components/controls/new-ui/section-head/section-h
 import { ToolbarAction } from '@/components/panels/new-ui/nav-types';
 import { scrollBehavior } from '@/utils/motion';
 import { useLayout } from '@/hooks/use-layout';
+import { useMediaQuery } from '@/hooks/use-media-query';
 
 import '@/components/controls/new-ui/scroll-page/scroll-page.scss';
 import './hero-sheet.scss';
@@ -42,6 +43,9 @@ interface Props extends HeroSheetContext {
 export const HeroSheet = (props: Props) => {
 	const layout = useLayout();
 	const wide = layout === 'wide';
+	// The section rail, on desktop when there's room for it beside the content (about 720px); otherwise Jump, as on touch layouts
+	const roomForRail = useMediaQuery('(width >= 1200px)');
+	const rail = wide && roomForRail;
 	// Tablet and desktop share the ledger top (vitals in one row, characteristic chips); phones have tiles and a Characteristics section
 	const compact = layout === 'compact';
 	const rootRef = useRef<HTMLDivElement>(null);
@@ -112,7 +116,7 @@ export const HeroSheet = (props: Props) => {
 			</div>
 			<div className='nu-hero-body'>
 				{
-					wide ?
+					rail ?
 						<ScrollPageRail
 							caption='On this sheet'
 							items={sections.map(s => ({ id: s.id, label: sectionLabel(s.id) }))}
@@ -163,7 +167,7 @@ export const HeroSheet = (props: Props) => {
 				</div>
 			</div>
 			{
-				!wide ?
+				!rail ?
 					<SectionJump
 						open={menuOpen}
 						onClose={() => setMenuOpen(false)}
@@ -181,7 +185,7 @@ export const HeroSheet = (props: Props) => {
 				scrollRef={rootRef}
 				actions={[
 					{ key: 'find', label: 'Find', icon: <SearchOutlined />, shortcut: '/', onClick: props.onOpenFind },
-					...(wide ? [] : [ { key: 'jump', label: 'Jump', icon: <UnorderedListOutlined />, onClick: () => setMenuOpen(true) } ]),
+					...(rail ? [] : [ { key: 'jump', label: 'Jump', icon: <UnorderedListOutlined />, onClick: () => setMenuOpen(true) } ]),
 					...props.quickActions
 				]}
 				menu={props.menu}

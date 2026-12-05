@@ -48,7 +48,7 @@ All three are OFL-licensed Google Fonts; self-host them as woff2. Numbers use `t
 
 A 4px base: `space-1` 4 → `space-12` 48. Compact pages use a 16px gutter; medium 24px; wide 48px. Corners are square (`radius-0`) except buttons and inputs (`radius-sm`, 2px) and portrait discs (`radius-round`).
 
-Three layouts (`useLayout`), by width and pointer: **compact** under 600px (phones: BottomNav, bottom sheets, single column), **medium** 600px and up on a touch screen, or 600–1023px with a mouse (tablets in either orientation, phones in landscape: BottomNav, list beside detail, side sheets), **wide** 1024px and up with a mouse or trackpad (`pointer: fine`: the collapsible sidebar, list beside detail, the section rail). A touch screen never gets the wide layout, however wide it is: touch layouts keep big targets and the bottom nav.
+Three layouts (`useLayout`), by width and pointer: **compact** under 600px (phones: BottomNav, bottom sheets, single column), **medium** 600px and up on a touch screen, or 600–1023px with a mouse (tablets in either orientation, phones in landscape: BottomNav, list beside detail, side sheets), **wide** 1024px and up with a mouse or trackpad (`pointer: fine`: the collapsible sidebar, list beside detail, and from 1200px the section rail). Within a page, parts follow the room they have, not the layout: the hero sheet's sections are a container (`nu-sections`), and tablets share desktop's ledger top; only phones get the stacked tiles. A touch screen never gets the wide layout, however wide it is: touch layouts keep big targets and the bottom nav.
 
 ### Responsive rules
 
@@ -354,7 +354,7 @@ Same three slots on every page: eyebrow + title on the left; secondary buttons, 
 - Tapping opens a dial of labelled actions stacked above it, the first nearest the button: four places on phones and six elsewhere, More included. More holds what didn't fit and the page's other actions (an ActionSheet on phones, a dropdown elsewhere). A page with one action runs it straight from the button.
 - The button's ring fills in `gold` as the page scrolls, showing how far down it is.
 - Keys: a shortcut runs its action from anywhere on the page (`/` opens Find); in the dial, arrows move, Esc closes and returns focus to the button.
-- Find is on every layout (the Find sheet; on desktop too, since an installed PWA has no browser find). Jump is on touch layouts; the desktop rail does its job there.
+- Find is on every layout (the Find sheet; on desktop too, since an installed PWA has no browser find). Jump is everywhere the section rail isn't: touch layouts, and desktop windows under 1200px, where the rail would squeeze the content below about 720px.
 - The page's scroll content takes `nu-fab-clear`, so its end can scroll clear of the button.
 
 ### Roll button
