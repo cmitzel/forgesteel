@@ -5,6 +5,7 @@ import { CheckIcon } from '@/components/controls/check-icon/check-icon';
 import { CheckLabel } from '@/components/controls/check-label/check-label';
 import { ConnectionSettingsPanel } from '@/components/panels/connection-settings/connection-settings-panel';
 import { DataService } from '@/services/data-service';
+import { DeploymentDefaultsService } from '@/services/deployment-defaults-service';
 import { Expander } from '@/components/controls/expander/expander';
 import { FactoryLogic } from '@/logic/factory-logic';
 import { FeatureFlags } from '@/utils/feature-flags';
@@ -76,7 +77,7 @@ export const DataLoader = (props: Props) => {
 	async function initializeConnectionSettings() {
 		let settings = await localforage.getItem<ConnectionSettings>('forgesteel-connection-settings');
 		if (!settings) {
-			settings = FactoryLogic.createConnectionSettings();
+			settings = await createFirstVisitSettings();
 		}
 		UpdateLogic.updateConnectionSettings(settings);
 
@@ -113,6 +114,31 @@ export const DataLoader = (props: Props) => {
 			setDataSource(source);
 		}
 		settings.dataSource = source;
+
+		return settings;
+	};
+
+	// A device's first visit: start from the deployment's defaults, if it has any (DeploymentDefaultsService),
+	// and save them, so this device keeps them from now on and the user can change them
+	async function createFirstVisitSettings() {
+		const settings = FactoryLogic.createConnectionSettings();
+		const defaults = await DeploymentDefaultsService.get();
+		if (!defaults) {
+			return settings;
+		}
+
+		if (defaults.warehouseHost && defaults.warehouseToken) {
+			settings.useManualWarehouse = true;
+			settings.warehouseHost = defaults.warehouseHost;
+			settings.warehouseToken = defaults.warehouseToken;
+			await localforage.setItem<ConnectionSettings>('forgesteel-connection-settings', settings);
+		}
+
+		if ((defaults.ui === 'new' || defaults.ui === 'classic') && !(await localforage.getItem<Options>('forgesteel-options'))) {
+			const options = FactoryLogic.createOptions();
+			options.newUI = defaults.ui === 'new';
+			await localforage.setItem<Options>('forgesteel-options', options);
+		}
 
 		return settings;
 	};

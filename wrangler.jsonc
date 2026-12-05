@@ -1,0 +1,24 @@
+// Cloudflare deploy: a Worker serving the static build in ./dist, plus /api/* from server/index.ts.
+// Deploy by hand: npm run build && npx wrangler deploy
+// The warehouse token is a secret: npx wrangler secret put DEFAULT_WAREHOUSE_TOKEN
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "forgesteel",
+	"main": "server/index.ts",
+	"compatibility_date": "2026-12-01",
+	"assets": {
+		"directory": "./dist",
+		"binding": "ASSETS",
+		"run_worker_first": [ "/api/*" ]
+	},
+	"vars": {
+		"DEFAULT_WAREHOUSE_HOST": "https://warehouse.example.com",
+		"DEFAULT_UI": "new"
+	},
+	"routes": [
+		{ "pattern": "forgesteel.example.com", "custom_domain": true }
+	],
+	// Only reachable through the custom domain, behind Cloudflare Access
+	"workers_dev": false,
+	"preview_urls": false
+}

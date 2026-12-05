@@ -23,6 +23,8 @@ export default defineConfig({
 		VitePWA({
 			registerType: 'autoUpdate',
 			injectRegister: null,
+			// The manifest is fetched without cookies unless asked; behind Cloudflare Access that fetch gets redirected to the login
+			useCredentials: true,
 			manifestFilename: 'manifest.json',
 			manifest: {
 				name: 'Forge Steel',
