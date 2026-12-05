@@ -10,9 +10,11 @@ import { Collections } from '@/utils/collections';
 import { Empty } from '@/components/controls/empty/empty';
 import { ErrorBoundary } from '@/components/controls/error-boundary/error-boundary';
 import { Expander } from '@/components/controls/expander/expander';
+import { HeroList } from '@/components/panels/new-ui/hero-list/hero-list';
 import { HeroLogic } from '@/logic/hero-logic';
 import { HeroOverviewPanel } from '@/components/panels/hero-overview/hero-overview-panel';
 import { PageToolbar } from '@/components/panels/new-ui/page-toolbar/page-toolbar';
+import { PartySheet } from '@/components/panels/new-ui/hero-list/party-sheet';
 import { PregenData } from '@/data/pregen-data';
 import { PregenInfo } from '@/components/panels/token/token';
 import { PregenLogic } from '@/logic/pregen-logic';
@@ -46,6 +48,8 @@ export const HeroListPage = (props: Props) => {
 	const [ previousTab, setPreviousTab ] = useState<string | undefined>(folder);
 	const [ currentTab, setCurrentTab ] = useState<string>(folder ?? '');
 	const [ searchTerm, setSearchTerm ] = useState<string>('');
+	// New UI: the folder whose Party sheet is open
+	const [ partyFolder, setPartyFolder ] = useState<string | null>(null);
 	const importInput = useRef<HTMLInputElement>(null);
 	useTitle('Heroes');
 	const newUI = useNewUI();
@@ -85,6 +89,22 @@ export const HeroListPage = (props: Props) => {
 				h.class || '',
 				h.complication || ''
 			], searchTerm));
+	};
+
+	// New UI: the folders with a party to show (two or more shown heroes), for the menu's Party entry
+	const partyFolders = folders.filter(f => heroes.filter(h => (h.folder === f) && h.isActive).length >= 2);
+	const getPartyAction = (): ToolbarAction => {
+		const label = (f: string) => f || (folders.length > 1 ? 'Unfiled' : 'Heroes');
+		if (partyFolders.length > 1) {
+			return { key: 'party', label: 'Party', icon: <TeamOutlined />, children: partyFolders.map(f => ({ key: `party-${f}`, label: label(f), onClick: () => setPartyFolder(f) })) };
+		}
+		return { key: 'party', label: 'Party', icon: <TeamOutlined />, disabled: partyFolders.length === 0, onClick: () => setPartyFolder(partyFolders[0]) };
+	};
+
+	const setActive = (hero: Hero, active: boolean) => {
+		const copy = Utils.copy(hero);
+		copy.isActive = active;
+		props.onActiveChanged(copy);
 	};
 
 	const getHeroesSection = (list: HeroOverview[]) => {
@@ -157,13 +177,7 @@ export const HeroListPage = (props: Props) => {
 										onClick: () => props.importHero(PregenLogic.pregenToHero(p, props.sourcebooks, options), currentTab)
 									}))
 								},
-								{
-									key: 'party',
-									label: 'Party',
-									icon: <TeamOutlined />,
-									disabled: getHeroes(currentTab).filter(h => h.isActive).length < 2,
-									onClick: () => props.showParty(currentTab)
-								}
+								getPartyAction()
 							]}
 							extra={<SearchBox searchTerm={searchTerm} setSearchTerm={setSearchTerm} />}
 						/>
@@ -243,31 +257,46 @@ export const HeroListPage = (props: Props) => {
 						: null
 				}
 				<ErrorBoundary>
-					<div className='hero-list-page-content'>
-						<Tabs
-							activeKey={currentTab}
-							items={folders.map(f => ({
-								key: f,
-								label: (
-									<div className='section-header'>
-										<div className='section-title'>
-											{f || 'Heroes'}
-										</div>
-										<div className='section-count'>
-											{
-												getHeroes(f).every(h => h.isActive) ?
-													`${getHeroes(f).length}`
-													:
-													`${getHeroes(f).filter(h => h.isActive).length} of ${getHeroes(f).length}`
-											}
-										</div>
-									</div>
-								),
-								children: getHeroesSection(getHeroes(f))
-							}))}
-							onChange={navigation.goToHeroList}
-						/>
-					</div>
+					{
+						newUI ?
+							<div className='hero-list-page-content nu-hero-list-page'>
+								<HeroList
+									heroes={fullHeroes}
+									searchTerm={searchTerm}
+									onOpen={hero => navigation.goToHeroView(hero.id)}
+									onSetActive={setActive}
+									onShowParty={setPartyFolder}
+									onNewHero={() => props.addHero(currentTab)}
+								/>
+								<PartySheet folder={partyFolder} heroes={fullHeroes} sourcebooks={props.sourcebooks} onClose={() => setPartyFolder(null)} />
+							</div>
+							:
+							<div className='hero-list-page-content'>
+								<Tabs
+									activeKey={currentTab}
+									items={folders.map(f => ({
+										key: f,
+										label: (
+											<div className='section-header'>
+												<div className='section-title'>
+													{f || 'Heroes'}
+												</div>
+												<div className='section-count'>
+													{
+														getHeroes(f).every(h => h.isActive) ?
+															`${getHeroes(f).length}`
+															:
+															`${getHeroes(f).filter(h => h.isActive).length} of ${getHeroes(f).length}`
+													}
+												</div>
+											</div>
+										),
+										children: getHeroesSection(getHeroes(f))
+									}))}
+									onChange={navigation.goToHeroList}
+								/>
+							</div>
+					}
 				</ErrorBoundary>
 				<AppFooter
 					page='heroes'

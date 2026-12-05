@@ -63,6 +63,10 @@ export const useNavigation = () => {
 		},
 		goToAbout: () => {
 			return navigate('/about');
+		},
+		// New UI only: the Settings page, at one of its categories
+		goToSettings: (category?: string) => {
+			return navigate(category ? `/settings/${category}` : '/settings');
 		}
 	};
 };

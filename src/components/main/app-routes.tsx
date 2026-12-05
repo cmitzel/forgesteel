@@ -8,11 +8,13 @@ import { MainLayout } from '@/components/main/main-layout';
 import { useHeroActions } from '@/hooks/use-hero-actions';
 import { useLibraryActions } from '@/hooks/use-library-actions';
 import { useModals } from '@/hooks/use-modals';
+import { useNewUI } from '@/hooks/use-new-ui';
 import { usePersistence } from '@/hooks/use-persistence';
 import { useSessionActions } from '@/hooks/use-session-actions';
 
 const AuthPage = lazy(() => import('@/components/pages/auth/auth-page').then(m => ({ default: m.AuthPage })));
 const AboutPage = lazy(() => import('@/components/pages/about/about-page').then(m => ({ default: m.AboutPage })));
+const SettingsPage = lazy(() => import('@/components/pages/settings/settings-page').then(m => ({ default: m.SettingsPage })));
 const BackupPage = lazy(() => import('@/components/pages/backup/backup-page').then(m => ({ default: m.BackupPage })));
 const ClocktowerPage = lazy(() => import('@/components/pages/clocktower/clocktower-page').then(m => ({ default: m.ClocktowerPage })));
 const HeroEditPage = lazy(() => import('@/components/pages/heroes/hero-edit/hero-edit-page').then(m => ({ default: m.HeroEditPage })));
@@ -44,6 +46,7 @@ export const AppRoutes = (props: Props) => {
 	const sourcebooks = useSourcebooks();
 	const directorSourcebooks = useDirectorSourcebooks();
 	const homebrewSourcebooks = useHomebrewSourcebooks();
+	const newUI = useNewUI();
 
 	const { persistHero, persistHomebrewSourcebook, persistConnectionSettings } = props.persistence;
 	const {
@@ -319,6 +322,15 @@ export const AppRoutes = (props: Props) => {
 					<Route
 						path='about'
 						element={<AboutPage />}
+					/>
+					<Route
+						path='settings/:category?'
+						element={
+							// The new UI's Settings page; the classic UI keeps its Settings dialog
+							newUI ?
+								<SettingsPage connectionSettings={connectionSettings} setConnectionSettings={persistConnectionSettings} />
+								: <Navigate to='/' replace={true} />
+						}
 					/>
 				</Route>
 				<Route

@@ -1,0 +1,108 @@
+// The Party sheet (party-sheet.tsx): the party's heroes as columns, a table per topic. Tables scroll sideways on
+// narrow screens, with the row labels kept in view.
+html[data-ui='new'] {
+	.nu-party {
+		padding: var(--nu-space-4);
+	}
+
+	.nu-party-section + .nu-party-section {
+		margin-top: var(--nu-space-6);
+	}
+
+	// The section heading in gold, over the dark-theme heading colour (base.scss)
+	.nu-party .nu-party-heading {
+		margin: 0 0 var(--nu-space-2);
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--nu-gold-text);
+		font-family: var(--nu-font-chapter);
+		font-size: 13px;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+	}
+
+	.nu-party-scroll {
+		overflow-x: auto;
+	}
+
+	// Over the classic table look (index.scss): no fill, no box borders, only rules between rows
+	.nu-party-table {
+		min-width: 100%;
+		margin: 0;
+		border: 0;
+		border-collapse: collapse;
+		background: none;
+
+		th,
+		td {
+			padding: 6px var(--nu-space-2);
+			border: 0;
+			border-bottom: 1px solid var(--nu-hairline);
+			background: none;
+			text-align: center;
+			vertical-align: middle;
+			white-space: nowrap;
+		}
+
+		thead th {
+			color: var(--nu-ink-text);
+			font-family: var(--nu-font-chapter);
+			font-size: 14px;
+			font-weight: 700;
+			letter-spacing: 0.04em;
+			text-transform: uppercase;
+		}
+
+		tbody th {
+			position: sticky;
+			left: 0;
+			background: var(--fs-surface-raised);
+			font-weight: 600;
+			text-align: left;
+		}
+
+		td {
+			font-variant-numeric: tabular-nums;
+		}
+	}
+
+	.nu-party-hero {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--nu-space-2);
+	}
+
+	.nu-party-sub {
+		display: block;
+		color: var(--nu-ink-muted);
+		font-size: var(--nu-text-meta);
+	}
+
+	.nu-party-resource + .nu-party-resource {
+		margin-top: var(--nu-space-1);
+	}
+
+	.nu-party-has {
+		color: var(--nu-gold-text);
+	}
+
+	// Stamina by colour, as on the hero sheet: green full or healthy, orange winded, red dying, faded dead
+	.nu-party-stamina--full,
+	.nu-party-stamina--healthy {
+		color: var(--nu-success);
+	}
+
+	.nu-party-stamina--winded {
+		color: var(--nu-ability-move);
+	}
+
+	.nu-party-stamina--dying {
+		color: var(--nu-danger);
+	}
+
+	.nu-party-stamina--dead {
+		opacity: 0.45;
+	}
+}

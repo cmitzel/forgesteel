@@ -6,7 +6,7 @@ import { HeaderText } from '@/components/controls/header-text/header-text';
 import { TextInput } from '@/components/controls/text-input/text-input';
 import { Toggle } from '@/components/controls/toggle/toggle';
 import { Utils } from '@/utils/utils';
-import axios from 'axios';
+import { WarehouseConnectionLogic } from '@/logic/warehouse-connection-logic';
 
 interface Props {
 	connectionSettings: ConnectionSettings;
@@ -46,22 +46,9 @@ export const ConnectionSettingsPanel = (props: Props) => {
 	};
 
 	const normalizeSettings = () => {
-		const copy = Utils.copy(connectionSettings);
-		copy.warehouseHost = Utils.fixHostnameUrl(connectionSettings.warehouseHost);
+		const copy = WarehouseConnectionLogic.normalize(connectionSettings);
 		setConnectionSettings(copy);
 		return copy;
-	};
-
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	const showTestConnectionError = (err: any) => {
-		console.error('Error connecting to Warehouse', err);
-		if (err.response) {
-			const code = err.response.status;
-			const msg = err.response.data.message ?? err.response.data;
-			setTestStatusAlert(<Alert title={`${code} Error: ${msg}`} type='error' showIcon closable />);
-		} else {
-			setTestStatusAlert(<Alert title={`Unable to connect to warehouse: ${err.message}`} type='error' showIcon closable />);
-		}
 	};
 
 	const testWarehouseConnection = () => {
@@ -69,31 +56,18 @@ export const ConnectionSettingsPanel = (props: Props) => {
 		setHostInputStatus(undefined);
 		setTokenInputStatus(undefined);
 		setTestingWarehouseConnection(true);
-		axios.defaults.xsrfCookieName = 'csrf_access_token';
-		axios.defaults.xsrfHeaderName = 'X-CSRF-TOKEN';
-		const healthUrl = `${settings.warehouseHost}/healthz`;
-		const connectUrl = `${settings.warehouseHost}/connect`;
-		axios.get(healthUrl)
-			.then(response => {
-				const version = response.data.version;
-				const maj = parseInt(version.split('.')[0]);
-				const method = maj > 0 ? 'post' : 'get';
-				axios.request({
-					url: connectUrl,
-					method: method,
-					headers: { Authorization: `Bearer ${settings.warehouseToken}` },
-					withCredentials: true,
-					withXSRFToken: true
-				}).then(() => {
-					setTestStatusAlert(<Alert title={`Success! (v${version})`} type='success' showIcon closable />);
-				}).catch(reason => {
+
+		WarehouseConnectionLogic.test(settings)
+			.then(result => {
+				if (result.field === 'host') {
+					setHostInputStatus('error');
+				}
+				if (result.field === 'token') {
 					setTokenInputStatus('error');
-					showTestConnectionError(reason);
-				});
-			}).catch(reason => {
-				setHostInputStatus('error');
-				showTestConnectionError(reason);
-			}).finally(() => {
+				}
+				setTestStatusAlert(<Alert title={result.message} type={result.success ? 'success' : 'error'} showIcon closable />);
+			})
+			.finally(() => {
 				setTestingWarehouseConnection(false);
 				setTimeout(() => {
 					setTestStatusAlert(null);

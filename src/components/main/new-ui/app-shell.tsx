@@ -77,6 +77,8 @@ const getTitle = (segments: string[], libraryLabels: Map<string, string>): strin
 			return 'Clocktower';
 		case 'oauth-redirect':
 			return 'Connecting';
+		case 'settings':
+			return 'Settings';
 		default:
 			return 'Forge Steel';
 	}
@@ -147,7 +149,7 @@ export const AppShell = (props: Props) => {
 	// The same handlers the footer used (Warehouse stays in Settings, behind its feature flag)
 	const actions: NavAction[] = [
 		{ key: 'reference', label: 'Reference', icon: <ReadOutlined />, onClick: () => setReferenceOpen(true) },
-		{ key: 'settings', label: 'Settings', icon: <SettingOutlined />, onClick: footerParams.showSettings },
+		{ key: 'settings', label: 'Settings', icon: <SettingOutlined />, active: area === 'settings', onClick: () => navigation.goToSettings() },
 		themeAction,
 		{ key: 'about', label: 'About', icon: <InfoCircleOutlined />, onClick: footerParams.showAbout },
 		{ key: 'patreon', label: 'Patreon', icon: <PatreonIcon />, external: true, onClick: openPatreon }

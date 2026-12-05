@@ -1,0 +1,150 @@
+// The Heroes page body (hero-list.tsx): folder groups of hero rows. Reference: docs/new-ui/mockups/Heroes.html,
+// PhoneHeroes.html. One column of rows on phones; on wider screens the rows fill a centred block in columns.
+html[data-ui='new'] {
+	.nu-hero-list {
+		box-sizing: border-box;
+		width: 100%;
+		max-width: calc(var(--nu-page-max) + 2 * var(--nu-space-6));
+		margin-inline: auto;
+		padding: var(--nu-space-4) var(--nu-space-6) var(--nu-space-8);
+	}
+
+	.nu-hero-group + .nu-hero-group {
+		margin-top: var(--nu-space-6);
+	}
+
+	// "◆ PREGENS · 9 heroes · Party", the gold group heading over a hairline
+	.nu-hero-group-head {
+		display: flex;
+		align-items: baseline;
+		gap: var(--nu-space-3);
+		padding-bottom: var(--nu-space-1);
+		border-bottom: 1px solid var(--nu-hairline);
+	}
+
+	// Gold, over the dark-theme heading colour (base.scss), without the classic heading's rule
+	.nu-hero-list .nu-hero-group-title {
+		margin: 0;
+		padding: 0;
+		border: 0;
+		color: var(--nu-gold-text);
+		font-family: var(--nu-font-chapter);
+		font-size: 13px;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+
+		&::before {
+			content: '◆ ';
+			font-size: 9px;
+			vertical-align: 2px;
+		}
+	}
+
+	.nu-hero-group-count {
+		margin-left: auto;
+		color: var(--nu-ink-muted);
+		font-family: var(--nu-font-chapter);
+		font-size: 12px;
+		font-weight: 600;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+
+	.nu-hero-group-party.ant-btn {
+		padding-inline: 0;
+		font-family: var(--nu-font-chapter);
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	.nu-hero-rows {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.nu-hero-row {
+		display: flex;
+		align-items: center;
+		border-bottom: 1px solid var(--nu-hairline);
+	}
+
+	.nu-hero-row-open {
+		display: flex;
+		flex: 1 1 auto;
+		align-items: center;
+		gap: var(--nu-space-3);
+		min-width: 0;
+		min-height: 64px;
+		padding: var(--nu-space-2) var(--nu-space-2) var(--nu-space-2) 0;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
+
+		&:hover .nu-hero-row-name {
+			color: var(--nu-rust);
+		}
+	}
+
+	.nu-hero-row-text {
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+		min-width: 0;
+	}
+
+	.nu-hero-row-name {
+		overflow: hidden;
+		color: var(--nu-ink-text);
+		font-family: var(--nu-font-chapter);
+		font-size: 18px;
+		font-weight: 700;
+		letter-spacing: 0.02em;
+		line-height: 1.2;
+		text-overflow: ellipsis;
+		text-transform: uppercase;
+		white-space: nowrap;
+	}
+
+	.nu-hero-row-meta {
+		color: var(--nu-ink-muted);
+		font-size: var(--nu-text-meta);
+	}
+
+	.nu-hero-row-visibility.ant-btn {
+		flex: 0 0 auto;
+		width: var(--nu-touch-min);
+		height: var(--nu-touch-min);
+		color: var(--nu-ink-muted);
+	}
+
+	// A hidden hero (left out of the party and new encounters) is faded, its eye shut
+	.nu-hero-row--hidden .nu-hero-row-open {
+		opacity: 0.55;
+	}
+}
+
+@media (max-width: 599.98px) {
+	html[data-ui='new'] {
+		.nu-hero-list {
+			padding: var(--nu-space-2) var(--nu-space-4) var(--nu-space-6);
+		}
+
+		.nu-hero-rows {
+			grid-template-columns: 1fr;
+		}
+	}
+}
+
+// The page's scrolling area keeps the classic flex column and scroll, without its padding and gap (the list pads itself)
+html[data-ui='new'] .hero-list-page .hero-list-page-content.nu-hero-list-page {
+	display: block;
+	padding: 0;
+}
