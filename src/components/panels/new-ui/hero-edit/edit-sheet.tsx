@@ -139,7 +139,7 @@ interface Props {
 	isNewHero: boolean;
 	fillFromPregen: (pregen: Pregen) => void;
 	// Randomize: the hero's unlocked parts drawn at random
-	randomize: (locked: RandomizeCategory[]) => void;
+	randomize: (locked: RandomizeCategory[], rerollChoiceIDs: string[]) => void;
 }
 
 /**
@@ -549,7 +549,7 @@ export const EditSheet = (props: Props) => {
 						...(props.isNewHero ? [ { key: 'pregen', label: 'Premade example', icon: <UserAddOutlined />, onClick: () => setPregenOpen(true) } ] : [])
 					]}
 				/>
-				<RandomizeSheet open={randomizeOpen} hero={hero} onRandomize={props.randomize} onClose={() => setRandomizeOpen(false)} />
+				<RandomizeSheet open={randomizeOpen} hero={hero} sourcebooks={heroSourcebooks} onRandomize={props.randomize} onClose={() => setRandomizeOpen(false)} />
 				<PickDialog
 					open={pregenOpen}
 					title='Choose an example'

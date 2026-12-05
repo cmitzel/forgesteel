@@ -169,8 +169,8 @@ export class PregenLogic {
 		filled.id = hero.id;
 		filled.name = hero.name || filled.name;
 		filled.folder = hero.folder;
-		// The books the player chose stay, with any the example needs
-		filled.sourcebookIDs = Collections.distinct([ ...hero.sourcebookIDs, ...filled.sourcebookIDs ].filter(id => !!id), id => id);
+		// The books the player chose stay, with any the example needs ('' is Core's old ID, as HeroUpdateLogic reads it)
+		filled.sourcebookIDs = Collections.distinct([ ...hero.sourcebookIDs, ...filled.sourcebookIDs.map(id => id || 'core') ], id => id);
 		filled.picture = hero.picture ?? filled.picture;
 		filled.state.notes = hero.state.notes;
 

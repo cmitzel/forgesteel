@@ -670,8 +670,8 @@ const HeroEditor = (props: Props) => {
 	};
 
 	// New UI: the hero's unlocked parts drawn at random from its sourcebooks
-	const randomize = (locked: RandomizeCategory[]) => {
-		setHero(HeroLogic.randomizeHero(hero, locked, heroSourcebooks));
+	const randomize = (locked: RandomizeCategory[], rerollChoiceIDs: string[]) => {
+		setHero(HeroLogic.randomizeHero(hero, locked, heroSourcebooks, rerollChoiceIDs));
 		setDirty(true);
 	};
 

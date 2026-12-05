@@ -48,6 +48,38 @@ html[data-ui='new'] {
 		white-space: nowrap;
 	}
 
+	.nu-randomize-choices {
+		margin-top: var(--nu-space-4);
+		padding-top: var(--nu-space-3);
+		border-top: 2px solid var(--nu-hairline);
+	}
+
+	.nu-randomize-choices-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--nu-space-3);
+	}
+
+	.nu-randomize-all {
+		min-height: var(--nu-touch-min);
+		padding: 0 var(--nu-space-2);
+		border: 0;
+		background: none;
+		color: var(--nu-rust);
+		font-family: var(--nu-font-chapter);
+		font-size: var(--nu-text-meta);
+		font-weight: 700;
+		cursor: pointer;
+	}
+
+	.nu-randomize-choice {
+		overflow: hidden;
+		font-size: var(--nu-text-body);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
 	// The lock: Random (open) or Kept (locked, filled)
 	.nu-randomize-lock {
 		display: inline-flex;

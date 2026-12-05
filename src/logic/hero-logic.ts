@@ -1752,10 +1752,10 @@ export class HeroLogic {
 
 	/**
 	 * A copy of the hero with its unlocked parts drawn at random from the sourcebooks (new UI's Randomize, and createRandomHero).
-	 * A new class brings new characteristics, at the hero's level. With Choices unlocked, only choices still open are made;
-	 * what's already chosen stays.
+	 * A new class brings new characteristics, at the hero's level. With Choices unlocked, choices still open are made, and
+	 * the made choices in rerollChoiceIDs (see getRandomizableChoices) are made again; every other choice stays.
 	 */
-	static randomizeHero = (original: Hero, locked: RandomizeCategory[], sourcebooks: Sourcebook[]) => {
+	static randomizeHero = (original: Hero, locked: RandomizeCategory[], sourcebooks: Sourcebook[], rerollChoiceIDs: string[] = []) => {
 		const hero = Utils.copy(original);
 		const isLocked = (category: RandomizeCategory) => locked.includes(category);
 		const level = hero.class?.level ?? 1;
@@ -1795,10 +1795,41 @@ export class HeroLogic {
 			hero.complication = Utils.copy(Collections.draw(SourcebookLogic.getComplications(sourcebooks)));
 		}
 		if (!isLocked('choices')) {
+			HeroLogic.getFeatures(hero)
+				.map(f => f.feature)
+				.filter(f => rerollChoiceIDs.includes(f.id))
+				.forEach(FeatureLogic.clearChoice);
 			HeroLogic.makeRandomChoices(hero, sourcebooks);
 		}
 
 		return hero;
+	};
+
+	/**
+	 * The choices the hero has made that Randomize can make again, each with the part of the hero it comes from
+	 * (null for anything else: titles, items, customizations) and what was chosen, for the Randomize sheet's locks.
+	 */
+	static getRandomizableChoices = (hero: Hero, sourcebooks: Sourcebook[]) => {
+		const level = hero.class?.level || 1;
+		const mode = hero.state.tutorialMode;
+		const idsOf = (list: { feature: Feature }[]) => new Set(list.map(f => f.feature.id));
+		const parts: [ RandomizeCategory, Set<string> ][] = [
+			[ 'ancestry', hero.ancestry ? idsOf(FeatureLogic.getFeaturesFromAncestry(hero.ancestry, level, mode)) : new Set() ],
+			[ 'culture', hero.culture ? idsOf(FeatureLogic.getFeaturesFromCulture(hero.culture, level, mode)) : new Set() ],
+			[ 'career', hero.career ? idsOf(FeatureLogic.getFeaturesFromCareer(hero.career, level, mode)) : new Set() ],
+			[ 'class', hero.class ? idsOf(FeatureLogic.getFeaturesFromClass(hero.class, level, mode)) : new Set() ],
+			[ 'complication', hero.complication ? idsOf(FeatureLogic.getFeaturesFromComplication(hero.complication, level, mode)) : new Set() ]
+		];
+		const abilityNames = new Map(HeroLogic.getAbilities(hero, sourcebooks, []).map(a => [ a.ability.id, a.ability.name ]));
+
+		return HeroLogic.getFeatures(hero)
+			.map(f => f.feature)
+			.filter(f => FeatureLogic.canClearChoice(f) && FeatureLogic.isChosen(f, hero, sourcebooks))
+			.map(feature => ({
+				feature: feature,
+				category: parts.find(([ , ids ]) => ids.has(feature.id))?.[0] ?? null,
+				chosen: FeatureLogic.getChoiceNames(feature, abilityNames).join(', ')
+			}));
 	};
 
 	// Every choice the hero has open, made at random

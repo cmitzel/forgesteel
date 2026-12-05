@@ -34,7 +34,7 @@ describe('PregenLogic.fillHero', () => {
 		expect(filled.folder).toBe('Campaign');
 		expect(filled.picture).toBe(hero.picture);
 		expect(filled.state.notes).toBe('A note');
-		expect(filled.sourcebookIDs).toEqual(expect.arrayContaining([ 'core', 'summoner', ...pregen.sourcebookIDs.filter(id => !!id) ]));
+		expect(filled.sourcebookIDs).toEqual(expect.arrayContaining([ 'core', 'summoner', 'orden' ]));
 		expect(filled.sourcebookIDs).not.toContain('');
 	});
 });

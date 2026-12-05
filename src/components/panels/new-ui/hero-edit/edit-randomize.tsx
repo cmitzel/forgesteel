@@ -1,16 +1,19 @@
+import { HeroLogic, RandomizeCategory } from '@/logic/hero-logic';
 import { LockOutlined, UnlockOutlined } from '@ant-design/icons';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Button } from 'antd';
 import { Hero } from '@/models/hero';
-import { RandomizeCategory } from '@/logic/hero-logic';
 import { Sheet } from '@/components/controls/new-ui/sheet/sheet';
+import { Sourcebook } from '@/models/sourcebook';
 
 import './edit-randomize.scss';
 
 interface Props {
 	open: boolean;
 	hero: Hero;
-	onRandomize: (locked: RandomizeCategory[]) => void;
+	sourcebooks: Sourcebook[];
+	// The parts kept, and the made choices to make again
+	onRandomize: (locked: RandomizeCategory[], rerollChoiceIDs: string[]) => void;
 	onClose: () => void;
 }
 
@@ -45,11 +48,18 @@ const getDefaultLocks = (hero: Hero): RandomizeCategory[] => getRows(hero)
  */
 export const RandomizeSheet = (props: Props) => {
 	const [ locked, setLocked ] = useState<RandomizeCategory[]>(() => getDefaultLocks(props.hero));
+	// Made choices start Kept; these are the ones set to Random
+	const [ reroll, setReroll ] = useState<string[]>([]);
+	const choices = useMemo(
+		() => (props.open ? HeroLogic.getRandomizableChoices(props.hero, props.sourcebooks) : []),
+		[ props.open, props.hero, props.sourcebooks ]
+	);
 
 	// Each time it opens, the locks start from what the hero has
 	useEffect(() => {
 		if (props.open) {
 			setLocked(getDefaultLocks(props.hero));
+			setReroll([]);
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [ props.open ]);
@@ -59,6 +69,29 @@ export const RandomizeSheet = (props: Props) => {
 	};
 
 	const classOpen = !locked.includes('class');
+	const choicesOpen = !locked.includes('choices');
+	// A made choice from a part being drawn again goes with it, so only the others are listed
+	const listed = choices.filter(c => !c.category || locked.includes(c.category));
+	const listedIDs = listed.map(c => c.feature.id);
+	const rerollIDs = reroll.filter(id => listedIDs.includes(id));
+	const allRandom = (listed.length > 0) && listed.every(c => reroll.includes(c.feature.id));
+	const toggleChoice = (id: string) => {
+		setReroll(reroll.includes(id) ? reroll.filter(x => x !== id) : [ ...reroll, id ]);
+	};
+
+	const renderLock = (isLocked: boolean, label: string, onClick: () => void, disabled = false) => (
+		<button
+			type='button'
+			className='nu-randomize-lock'
+			aria-pressed={isLocked}
+			aria-label={`${isLocked ? 'Unlock' : 'Lock'} ${label}`}
+			disabled={disabled}
+			onClick={onClick}
+		>
+			{isLocked ? <LockOutlined /> : <UnlockOutlined />}
+			<span>{isLocked ? 'Kept' : 'Random'}</span>
+		</button>
+	);
 	const anyOpen = getRows(props.hero).some(row => !locked.includes(row.category));
 
 	const getNote = (category: RandomizeCategory, value: string | null) => {
@@ -66,7 +99,7 @@ export const RandomizeSheet = (props: Props) => {
 			return 'Drawn with the new class';
 		}
 		if (category === 'choices') {
-			return 'Open ones only; yours stay';
+			return choicesOpen ? 'Open ones, and any set to Random below' : 'Open ones stay open';
 		}
 		return value ?? 'Not chosen';
 	};
@@ -77,7 +110,7 @@ export const RandomizeSheet = (props: Props) => {
 			onClose={props.onClose}
 			title='Randomize'
 			foot={
-				<Button type='primary' block={true} disabled={!anyOpen} onClick={() => { props.onRandomize(locked); props.onClose(); }}>
+				<Button type='primary' block={true} disabled={!anyOpen} onClick={() => { props.onRandomize(locked, choicesOpen ? rerollIDs : []); props.onClose(); }}>
 					Randomize
 				</Button>
 			}
@@ -96,22 +129,45 @@ export const RandomizeSheet = (props: Props) => {
 										<div className='nu-randomize-label'>{row.label}</div>
 										<div className='nu-randomize-value'>{getNote(row.category, row.value)}</div>
 									</div>
-									<button
-										type='button'
-										className='nu-randomize-lock'
-										aria-pressed={isLocked}
-										aria-label={`${isLocked ? 'Unlock' : 'Lock'} ${row.label}`}
-										disabled={forced}
-										onClick={() => toggle(row.category)}
-									>
-										{isLocked ? <LockOutlined /> : <UnlockOutlined />}
-										<span>{isLocked ? 'Kept' : 'Random'}</span>
-									</button>
+									{renderLock(isLocked, row.label, () => toggle(row.category), forced)}
 								</li>
 							);
 						})
 					}
 				</ul>
+				{
+					// Each choice already made, from the parts being kept: Kept, or made again
+					choicesOpen && (listed.length > 0) ?
+						<div className='nu-randomize-choices'>
+							<div className='nu-randomize-choices-head'>
+								<div className='nu-randomize-label'>Choices you've made</div>
+								<button
+									type='button'
+									className='nu-randomize-all'
+									onClick={() => setReroll(allRandom ? [] : listedIDs)}
+								>
+									{allRandom ? 'Keep all' : 'All random'}
+								</button>
+							</div>
+							<ul className='nu-randomize-rows'>
+								{
+									listed.map(c => {
+										const isLocked = !reroll.includes(c.feature.id);
+										return (
+											<li key={c.feature.id} className='nu-randomize-row'>
+												<div className='nu-randomize-text'>
+													<div className='nu-randomize-choice'>{c.feature.name}</div>
+													<div className='nu-randomize-value'>{c.chosen}</div>
+												</div>
+												{renderLock(isLocked, c.feature.name, () => toggleChoice(c.feature.id))}
+											</li>
+										);
+									})
+								}
+							</ul>
+						</div>
+						: null
+				}
 			</div>
 		</Sheet>
 	);

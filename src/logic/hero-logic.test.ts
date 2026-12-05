@@ -1481,4 +1481,47 @@ describe('randomizeHero', () => {
 			expect(after.find(f => f.id === feature.id)?.data).toEqual(feature.data);
 		});
 	});
+
+	it('lists made choices by the part they come from', () => {
+		const hero = base();
+		const choices = HeroLogic.getRandomizableChoices(hero, sourcebooks);
+
+		expect(choices.length).toBeGreaterThan(0);
+		choices.forEach(c => {
+			expect(FeatureLogic.isChosen(c.feature, hero, sourcebooks)).toBe(true);
+			expect(c.chosen).not.toBe('');
+		});
+		expect(choices.some(c => c.category === 'class')).toBe(true);
+	});
+
+	it('makes the choices it is told to again, and keeps the rest', () => {
+		const hero = base();
+		const choices = HeroLogic.getRandomizableChoices(hero, sourcebooks);
+		const reroll = choices.filter(c => c.category === 'class').map(c => c.feature.id);
+		const kept = choices.filter(c => !reroll.includes(c.feature.id));
+		vi.spyOn(Math, 'random').mockImplementation(Random.getSeededRNG('randomize-reroll'));
+		const spy = vi.spyOn(FeatureLogic, 'clearChoice');
+		const result = HeroLogic.randomizeHero(hero, [ 'name', 'ancestry', 'culture', 'career', 'class', 'characteristics', 'complication' ], sourcebooks, reroll);
+
+		expect(spy).toHaveBeenCalledTimes(reroll.length);
+		expect(spy.mock.calls.map(([ f ]) => f.id).sort()).toEqual([ ...reroll ].sort());
+		const after = HeroLogic.getFeatures(result).map(f => f.feature);
+		kept.forEach(c => {
+			expect(after.find(f => f.id === c.feature.id)?.data).toEqual(c.feature.data);
+		});
+		// Made again, so nothing is left open
+		reroll.forEach(id => {
+			const feature = after.find(f => f.id === id)!;
+			expect(FeatureLogic.isChosen(feature, result, sourcebooks)).toBe(true);
+		});
+	});
+
+	it('clears every kind of choice it can make again', () => {
+		const hero = base();
+		HeroLogic.getRandomizableChoices(hero, sourcebooks).forEach(c => {
+			const copy = Utils.copy(c.feature);
+			FeatureLogic.clearChoice(copy);
+			expect(FeatureLogic.getChoiceNames(copy, new Map())).toEqual([]);
+		});
+	});
 });

@@ -1264,6 +1264,92 @@ export class FeatureLogic {
 		return false;
 	};
 
+	// Whether clearChoice can undo the choice (and HeroLogic.randomizeHero make it again)
+	static canClearChoice = (feature: Feature) => {
+		switch (feature.type) {
+			case FeatureType.AncestryChoice:
+			case FeatureType.AncestryFeatureChoice:
+			case FeatureType.Choice:
+			case FeatureType.ClassAbility:
+			case FeatureType.Companion:
+			case FeatureType.Domain:
+			case FeatureType.DomainFeature:
+			case FeatureType.ItemChoice:
+			case FeatureType.Kit:
+			case FeatureType.LanguageChoice:
+			case FeatureType.Perk:
+			case FeatureType.Retainer:
+			case FeatureType.SkillCancelChoice:
+			case FeatureType.SkillChoice:
+			case FeatureType.TaggedFeatureChoice:
+			case FeatureType.TitleChoice:
+				return true;
+		};
+
+		return false;
+	};
+
+	// Undoes a choice, so it's open again (see canClearChoice)
+	static clearChoice = (feature: Feature) => {
+		switch (feature.type) {
+			case FeatureType.AncestryChoice:
+			case FeatureType.AncestryFeatureChoice:
+			case FeatureType.Companion:
+			case FeatureType.Retainer:
+				feature.data.selected = null;
+				break;
+			case FeatureType.ClassAbility:
+				feature.data.selectedIDs = [];
+				break;
+			case FeatureType.Choice:
+			case FeatureType.Domain:
+			case FeatureType.DomainFeature:
+			case FeatureType.ItemChoice:
+			case FeatureType.Kit:
+			case FeatureType.LanguageChoice:
+			case FeatureType.Perk:
+			case FeatureType.SkillCancelChoice:
+			case FeatureType.SkillChoice:
+			case FeatureType.TaggedFeatureChoice:
+			case FeatureType.TitleChoice:
+				feature.data.selected = [];
+				break;
+		};
+	};
+
+	// What was chosen for a choice, by name (abilityNames: ability IDs to names, for class abilities)
+	static getChoiceNames = (feature: Feature, abilityNames: Map<string, string>): string[] => {
+		switch (feature.type) {
+			case FeatureType.AncestryChoice:
+			case FeatureType.AncestryFeatureChoice:
+			case FeatureType.Companion:
+			case FeatureType.Retainer:
+				return feature.data.selected ? [ feature.data.selected.name ] : [];
+			case FeatureType.ClassAbility:
+				return feature.data.selectedIDs.map(id => abilityNames.get(id) ?? id);
+			case FeatureType.Choice:
+			case FeatureType.DomainFeature:
+			case FeatureType.TaggedFeatureChoice:
+				return feature.data.selected.map(f => f.name);
+			case FeatureType.Domain:
+				return feature.data.selected.map(d => d.name);
+			case FeatureType.ItemChoice:
+				return feature.data.selected.map(i => i.name);
+			case FeatureType.Kit:
+				return feature.data.selected.map(k => k.name);
+			case FeatureType.LanguageChoice:
+			case FeatureType.SkillCancelChoice:
+			case FeatureType.SkillChoice:
+				return [ ...feature.data.selected ];
+			case FeatureType.Perk:
+				return feature.data.selected.map(p => p.name);
+			case FeatureType.TitleChoice:
+				return feature.data.selected.map(t => t.name);
+		};
+
+		return [];
+	};
+
 	static isChosen = (feature: Feature, hero: Hero, sourcebooks: Sourcebook[]) => {
 		switch (feature.type) {
 			case FeatureType.AncestryChoice:
