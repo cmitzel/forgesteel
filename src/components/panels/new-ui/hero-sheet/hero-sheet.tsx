@@ -35,12 +35,15 @@ interface Props extends HeroSheetContext {
 /**
  * The hero view as one scrolling page that reads like the printed character sheet (docs/new-ui/DESIGN.md → Hero sheet).
  * Desktop: a pinned top bar (header, vitals, characteristic chips) and a sticky section rail.
- * Phone and tablet: the vitals scroll away with the header; a current-section bar stays. Find, Jump (not on desktop, which has
+ * Phone and tablet: the vitals scroll away with the header; a current-section bar stays. Tablet uses desktop's ledger
+ * (vitals in a row, characteristic chips); phones have vitals tiles and a Characteristics section. Find, Jump (not on desktop, which has
  * the rail) and the page's actions are in the floating button.
  */
 export const HeroSheet = (props: Props) => {
 	const layout = useLayout();
 	const wide = layout === 'wide';
+	// Tablet and desktop share the ledger top (vitals in one row, characteristic chips); phones have tiles and a Characteristics section
+	const compact = layout === 'compact';
 	const rootRef = useRef<HTMLDivElement>(null);
 	const pinnedRef = useRef<HTMLDivElement>(null);
 	const contentRef = useRef<HTMLDivElement>(null);
@@ -49,7 +52,7 @@ export const HeroSheet = (props: Props) => {
 	const [ ability, setAbility ] = useState<Ability | null>(null);
 	const ctx: HeroSheetContext = { ...props, onSelectAbility: setAbility };
 
-	const sections = getHeroSheetSections(ctx, !wide);
+	const sections = getHeroSheetSections(ctx, compact);
 
 	// Sections scroll to just under the pinned block, so its height is kept in a CSS variable
 	usePinnedHeight(rootRef, pinnedRef);
@@ -72,27 +75,35 @@ export const HeroSheet = (props: Props) => {
 		<HeroVitals
 			hero={props.hero}
 			sourcebooks={props.sourcebooks}
-			showBar={wide}
+			showBar={!compact}
 			onChangeHero={props.onChangeHero}
 			onShowState={props.onShowState}
 			onShowReference={props.onShowReference}
 		/>
 	);
 
-	const rootClassName = wide ? 'nu-hero-sheet nu-hero-sheet--wide' : 'nu-hero-sheet nu-hero-sheet--stacked';
+	const rootClassName = [
+		'nu-hero-sheet',
+		wide ? 'nu-hero-sheet--wide' : 'nu-hero-sheet--stacked',
+		compact ? 'nu-hero-sheet--compact' : 'nu-hero-sheet--ledger'
+	].join(' ');
+
+	const ledger = (
+		<div className='nu-hero-ledger'>
+			{vitals}
+			<HeroCharacteristicChips ctx={ctx} />
+		</div>
+	);
 
 	return (
 		<div ref={rootRef} className={rootClassName}>
-			{!wide ? <div className='nu-hero-top'>{vitals}</div> : null}
+			{!wide ? <div className='nu-hero-top'>{compact ? vitals : ledger}</div> : null}
 			<div ref={pinnedRef} className='nu-hero-pinned'>
 				{
 					wide ?
 						<>
 							{props.header ? <div className='nu-hero-bar-header'>{props.header}</div> : null}
-							<div className='nu-hero-ledger'>
-								{vitals}
-								<HeroCharacteristicChips ctx={ctx} />
-							</div>
+							{ledger}
 						</>
 						: (
 							<CurrentSectionBar label={current?.label} onOpen={() => setMenuOpen(true)} />

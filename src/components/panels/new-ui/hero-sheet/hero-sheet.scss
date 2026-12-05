@@ -8,7 +8,7 @@ html[data-ui='new'] {
 		gap: var(--nu-space-2);
 	}
 
-	.nu-hero-sheet--stacked .nu-vitals {
+	.nu-hero-sheet--compact .nu-vitals {
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 6px;
 		padding-bottom: var(--nu-space-2);
@@ -102,7 +102,7 @@ html[data-ui='new'] {
 		font-size: 11px;
 	}
 
-	.nu-hero-sheet--stacked {
+	.nu-hero-sheet--compact {
 		.nu-vbox {
 			padding: 6px 4px;
 		}
@@ -702,14 +702,14 @@ html[data-ui='new'] {
 		border-bottom: 2px solid var(--nu-gold);
 	}
 
-	.nu-hero-sheet--wide {
-		.nu-hero-pinned {
-			gap: 0;
-			padding: 0;
-			background: var(--fs-canvas);
-		}
+	.nu-hero-sheet--wide .nu-hero-pinned {
+		gap: 0;
+		padding: 0;
+		background: var(--fs-canvas);
+	}
 
-		// Vitals and characteristic chips: two rows, then one line when shrunk
+	// Tablet and desktop: the vitals in one row, then the characteristic chips (pinned on desktop; scrolling away on tablet)
+	.nu-hero-sheet--ledger {
 		.nu-hero-ledger {
 			display: flex;
 			flex-wrap: wrap;
@@ -808,6 +808,7 @@ html[data-ui='new'] {
 			order: 2;
 			display: flex;
 			flex: 1 1 100%;
+			flex-wrap: wrap;
 			gap: var(--nu-space-2);
 			min-width: 0;
 			max-width: var(--nu-page-max);
@@ -920,7 +921,13 @@ html[data-ui='new'] {
 	.nu-hero-top {
 		padding: var(--nu-space-3) var(--nu-space-4) var(--nu-space-2);
 		background: var(--fs-canvas);
+	}
 
+	.nu-hero-sheet--ledger .nu-hero-top {
+		padding: 0;
+	}
+
+	.nu-hero-sheet--compact .nu-hero-top {
 		.nu-vitals {
 			grid-template-columns: repeat(6, minmax(0, 1fr));
 			gap: 1px;
@@ -1017,8 +1024,8 @@ html[data-ui='new'] {
 		vertical-align: -2px;
 	}
 
-	// Phone and tablet: the portrait and identity line join the dark header, closed by its gold rule
-	.nu-hero-scroll > .nu-page-toolbar-identity {
+	// Phones: the portrait and identity line join the dark header, closed by its gold rule (tablets show desktop's header row)
+	.nu-hero-scroll > .nu-page-toolbar-identity:not(.nu-page-toolbar-identity--titled) {
 		background: var(--fs-chrome);
 		border-bottom: 2px solid var(--nu-gold);
 	}

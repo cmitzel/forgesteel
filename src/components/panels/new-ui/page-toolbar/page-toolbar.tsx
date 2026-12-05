@@ -43,6 +43,8 @@ export const PageToolbar = (props: Props) => {
 	// Compact: the "..." menu opens as a bottom sheet of the same actions
 	const [ sheetOpen, setSheetOpen ] = useState<boolean>(false);
 	const stacked = layout !== 'wide';
+	// Tablet: a page about one thing (a hero) shows its name beside the picture as desktop does, not only in the header bar
+	const showIdentityTitle = (layout === 'medium') && !!props.leading && !props.titleEditor;
 	const secondary = props.secondary ?? [];
 	const menu = props.menu ?? [];
 
@@ -175,10 +177,18 @@ export const PageToolbar = (props: Props) => {
 				{headerNode ? createPortal(headerContent, headerNode) : null}
 				{
 					props.leading || props.details || props.titleEditor ?
-						<div className='nu-page-toolbar-identity'>
+						<div className={showIdentityTitle ? 'nu-page-toolbar-identity nu-page-toolbar-identity--titled' : 'nu-page-toolbar-identity'}>
 							{props.leading ? <div className='nu-page-toolbar-leading'>{props.leading}</div> : null}
 							{props.titleEditor ? <div className='nu-page-toolbar-title-editor'>{props.titleEditor}</div> : null}
-							{props.details ? <div className='nu-page-toolbar-details'>{props.details}</div> : null}
+							{
+								showIdentityTitle ?
+									<div className='nu-page-toolbar-heading'>
+										{/* The header bar has the page's h1; this is the same name, as large as on desktop */}
+										<div className='nu-page-toolbar-title' aria-hidden='true'>{props.title}</div>
+										{props.details ? <div className='nu-page-toolbar-details'>{props.details}</div> : null}
+									</div>
+									: (props.details ? <div className='nu-page-toolbar-details'>{props.details}</div> : null)
+							}
 						</div>
 						: null
 				}
