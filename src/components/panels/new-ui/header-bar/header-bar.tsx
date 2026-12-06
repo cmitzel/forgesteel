@@ -8,6 +8,8 @@ interface Props {
 	title: string;
 	// Top-level pages show the shield (home); anything else shows a back arrow
 	isTopLevel: boolean;
+	// Desktop leaves the shield (home) to the sidebar, so a top-level page's bar has only its title
+	showHome?: boolean;
 	onHome: () => void;
 	onBack: () => void;
 	// When a page has a PageToolbar, its title and actions render into this slot instead of the route title
@@ -20,6 +22,7 @@ export const HeaderBar = (props: Props) => {
 		<header className='nu-header'>
 			{
 				props.isTopLevel ?
+					(props.showHome ?? true) &&
 					<button type='button' className='nu-header-home' aria-label='Forge Steel, home' onClick={props.onHome}>
 						<img className='nu-header-shield' src={shield} alt='' />
 					</button>

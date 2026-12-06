@@ -784,6 +784,10 @@ ${encounter.objective.victories}`
 			options.sidebarCollapsed = false;
 		}
 
+		if (options.quickActionsCollapsed === undefined) {
+			options.quickActionsCollapsed = false;
+		}
+
 		if (options.showUnknownSkills === undefined) {
 			options.showUnknownSkills = false;
 		}

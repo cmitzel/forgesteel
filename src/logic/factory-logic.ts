@@ -1083,6 +1083,7 @@ export class FactoryLogic {
 			showTips: true,
 			newUI: false,
 			sidebarCollapsed: false,
+			quickActionsCollapsed: false,
 			// Hero
 			shownStandardAbilities: [],
 			xpPerLevel: 16,

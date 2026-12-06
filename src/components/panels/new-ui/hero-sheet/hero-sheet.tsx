@@ -181,7 +181,6 @@ export const HeroSheet = (props: Props) => {
 			}
 			<FindSheet open={props.findOpen} onClose={props.onCloseFind} root={contentRef} sources={props.findOpen ? getStandardAbilityFindSources(ctx) : undefined} />
 			<QuickActions
-				title={props.title}
 				scrollRef={rootRef}
 				actions={[
 					{ key: 'find', label: 'Find', icon: <SearchOutlined />, shortcut: '/', onClick: props.onOpenFind },

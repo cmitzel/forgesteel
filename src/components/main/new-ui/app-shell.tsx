@@ -1,7 +1,7 @@
 import { BookOutlined, DesktopOutlined, InfoCircleOutlined, MoonOutlined, PlayCircleOutlined, ReadOutlined, SettingOutlined, SunOutlined, TeamOutlined, WarningFilled } from '@ant-design/icons';
 import { FooterParams, openPatreon } from '@/components/panels/app-footer/app-footer';
 import { NavAction, NavSection } from '@/components/panels/new-ui/nav-types';
-import { Outlet, useLocation, useNavigate } from 'react-router';
+import { Outlet, useLocation } from 'react-router';
 import { ReactNode, useState, useSyncExternalStore } from 'react';
 import { useDataManager, useOptions, useSourcebooks } from '@/contexts/data-context';
 import { BottomNav } from '@/components/panels/new-ui/bottom-nav/bottom-nav';
@@ -14,6 +14,7 @@ import { Sidebar } from '@/components/panels/new-ui/sidebar/sidebar';
 import { ThemeMode } from '@/utils/theme';
 import { useLayout } from '@/hooks/use-layout';
 import { useNavigation } from '@/hooks/use-navigation';
+import { usePageBack } from '@/hooks/use-page-back';
 import { usePageChrome } from '@/components/main/new-ui/page-chrome-context';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -29,20 +30,6 @@ const PatreonIcon = () => (
 interface Props {
 	footerParams: FooterParams;
 }
-
-// Pages that are an area's root (the shield shows) rather than a page inside one (the back arrow shows)
-const isTopLevel = (segments: string[]): boolean => {
-	if (segments.length === 0 || segments[0] === 'session') {
-		return true;
-	}
-	if (segments[0] === 'hero') {
-		return !([ 'view', 'edit', 'sheet' ].includes(segments[1]));
-	}
-	if (segments[0] === 'library') {
-		return segments.length <= 2;
-	}
-	return false;
-};
 
 const getTitle = (segments: string[], libraryLabels: Map<string, string>): string => {
 	switch (segments[0]) {
@@ -90,7 +77,6 @@ export const AppShell = (props: Props) => {
 	const chrome = usePageChrome();
 	const pageActive = useSyncExternalStore(chrome.subscribe, chrome.getPageActive);
 	const location = useLocation();
-	const navigate = useNavigate();
 	const navigation = useNavigation();
 	const { themeMode, setTheme } = useTheme();
 	const options = useOptions();
@@ -161,24 +147,24 @@ export const AppShell = (props: Props) => {
 	const { connectionSettings } = footerParams;
 	const statusLabel = options.showDataSource && connectionSettings.dataSource ? connectionSettings.dataSource : undefined;
 
-	const topLevel = isTopLevel(segments);
-	const onBack = () => {
-		const handler = chrome.getBackHandler();
-		if (handler) {
-			handler();
-			return;
-		}
-		// React Router stores the history index in the state; index 0 is the first page of the session
-		if ((window.history.state?.idx ?? 0) > 0) {
-			navigate(-1);
-		} else {
-			navigation.goToWelcome();
-		}
-	};
+	const { isTopLevel: topLevel, back: onBack } = usePageBack();
 
 	const toggleCollapsed = () => {
 		dataManager.saveOptions({ ...options, sidebarCollapsed: !options.sidebarCollapsed });
 	};
+
+	// Every layout: the thin bar over the page, with the way back and the page's title. On desktop it sits over the content, beside the sidebar
+	const headerBar = (
+		<HeaderBar
+			title={getTitle(segments, libraryLabels)}
+			isTopLevel={topLevel}
+			showHome={layout !== 'wide'}
+			onHome={() => navigation.goToWelcome()}
+			onBack={onBack}
+			pageActive={pageActive}
+			setPageNode={chrome.setHeader}
+		/>
+	);
 
 	// Compact and medium: the foot under the content, where a page's primary action goes
 	const content = (
@@ -203,7 +189,10 @@ export const AppShell = (props: Props) => {
 					onHome={() => navigation.goToWelcome()}
 					onToggleCollapsed={toggleCollapsed}
 				/>
-				{content}
+				<div className='nu-shell-column'>
+					{headerBar}
+					{content}
+				</div>
 			</div>
 		);
 	}
@@ -212,14 +201,7 @@ export const AppShell = (props: Props) => {
 
 	return (
 		<div className='nu-shell nu-shell--stacked'>
-			<HeaderBar
-				title={getTitle(segments, libraryLabels)}
-				isTopLevel={topLevel}
-				onHome={() => navigation.goToWelcome()}
-				onBack={onBack}
-				pageActive={pageActive}
-				setPageNode={chrome.setHeader}
-			/>
+			{headerBar}
 			{content}
 			<BottomNav items={sections} more={more} />
 			<MoreDrawer

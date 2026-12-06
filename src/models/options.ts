@@ -8,6 +8,8 @@ export interface Options {
 	showTips: boolean;
 	newUI: boolean;
 	sidebarCollapsed: boolean;
+	// New UI, tablet and desktop: the quick actions are folded away into their button (open by default)
+	quickActionsCollapsed: boolean;
 	// Hero
 	shownStandardAbilities: string[];
 	xpPerLevel: number;

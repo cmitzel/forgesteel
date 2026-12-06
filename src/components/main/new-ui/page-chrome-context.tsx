@@ -1,4 +1,5 @@
 import { ReactNode, createContext, useContext, useState } from 'react';
+import { ToolbarAction } from '@/components/panels/new-ui/nav-types';
 
 type Listener = () => void;
 
@@ -11,6 +12,10 @@ export class PageChromeStore {
 	private foot: HTMLElement | null = null;
 	// A page can take over the header bar's Back, e.g. to ask about unsaved changes before leaving
 	private backHandler: (() => void) | null = null;
+	// Actions for the header bar's "..." menu from outside the PageToolbar: the page's floating button (QuickActions) puts
+	// its leftovers and the page's other actions here
+	private menu: ToolbarAction[] = [];
+	private menuSignature = '';
 	private listeners = new Set<Listener>();
 
 	subscribe = (listener: Listener): (() => void) => {
@@ -28,6 +33,18 @@ export class PageChromeStore {
 
 	setBackHandler = (handler: (() => void) | null) => {
 		this.backHandler = handler;
+	};
+
+	getMenu = (): ToolbarAction[] => this.menu;
+
+	// Called after every render of the floating button: keeps the latest handlers, and only tells the toolbar when what it shows changed
+	setMenu = (actions: ToolbarAction[]) => {
+		const signature = JSON.stringify(actions.map(a => [ a.key, a.label, a.disabled, a.danger, a.children?.map(c => c.key) ]));
+		this.menu = actions;
+		if (signature !== this.menuSignature) {
+			this.menuSignature = signature;
+			this.emit();
+		}
 	};
 
 	addPage = () => {

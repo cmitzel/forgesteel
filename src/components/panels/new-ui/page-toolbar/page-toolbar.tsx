@@ -43,10 +43,12 @@ export const PageToolbar = (props: Props) => {
 	// Compact: the "..." menu opens as a bottom sheet of the same actions
 	const [ sheetOpen, setSheetOpen ] = useState<boolean>(false);
 	const stacked = layout !== 'wide';
-	// Tablet: a page about one thing (a hero) shows its name beside the picture as desktop does, not only in the header bar
-	const showIdentityTitle = (layout === 'medium') && !!props.leading && !props.titleEditor;
+	// Tablet and desktop: a page about one thing (a hero) shows its name beside the picture, and the header bar names the area
+	const showIdentityTitle = (layout !== 'compact') && !!props.leading && !props.titleEditor;
 	const secondary = props.secondary ?? [];
-	const menu = props.menu ?? [];
+	// The page's own menu, then what its floating button (QuickActions) didn't show
+	const quickMenu = useSyncExternalStore(chrome.subscribe, chrome.getMenu);
+	const menu = [ ...(props.menu ?? []), ...quickMenu ];
 
 	// Compact and medium: this page's header slot and foot are used, so the shell shows the page's title
 	useEffect(() => {
@@ -117,28 +119,23 @@ export const PageToolbar = (props: Props) => {
 		return button;
 	};
 
-	const renderMenu = () => (
-		<Dropdown trigger={[ 'click' ]} placement='bottomRight' menu={{ items: actions.toMenuItems(menu) }}>
-			<Button aria-label='More actions' title='More actions' icon={<EllipsisOutlined aria-hidden='true' />} />
-		</Dropdown>
-	);
-
-	// Compact and medium: the title and icon actions go in the header bar. Icons are the first two secondary actions
-	// that have one; everything else goes under the "..." menu.
-	const iconActions = secondary.filter(a => a.icon && !a.children).slice(0, 2);
-	const menuActions = [ ...secondary.filter(a => !iconActions.includes(a)), ...menu ];
+	// The header bar's "..." menu holds the page's menu on every layout. Compact and medium: the bar also has the title and
+	// icon actions (the first two secondary actions that have one), and the other secondary actions join the menu.
+	// Desktop keeps the secondary and primary actions as buttons on the page, under the bar
+	const iconActions = stacked ? secondary.filter(a => a.icon && !a.children).slice(0, 2) : [];
+	const menuActions = stacked ? [ ...secondary.filter(a => !iconActions.includes(a)), ...menu ] : menu;
 
 	const headerContent = (
 		<>
 			{
-				// Tablet, on a hero: the bar names the area, and the page's h1 is the name beside the picture
+				// Tablet and desktop, on a hero: the bar names the area, and the page's h1 is the name beside the picture
 				showIdentityTitle ?
 					<div className='nu-header-title'>{props.barTitle ?? props.eyebrow}</div>
 					: <h1 className='nu-header-title'>{props.barTitle ?? props.title}</h1>
 			}
 			<div className='nu-header-actions'>
 				{
-					props.primaryInHeader && props.primary ?
+					stacked && props.primaryInHeader && props.primary ?
 						<button
 							type='button'
 							className='nu-header-action nu-header-primary'
@@ -208,27 +205,41 @@ export const PageToolbar = (props: Props) => {
 		);
 	}
 
+	// Desktop: the header bar above shows the title (or, on a hero, the area); this row has the hero's picture and name,
+	// the name field, and the page's buttons
+	const showHeading = showIdentityTitle || !!props.titleEditor || !!props.details;
+	const showButtons = (secondary.length > 0) || !!props.primary;
+
 	return (
-		<div className='nu-page-toolbar'>
-			<div className='nu-page-toolbar-row'>
-				{props.leading ? <div className='nu-page-toolbar-leading'>{props.leading}</div> : null}
-				<div className='nu-page-toolbar-heading'>
-					<span className='nu-page-toolbar-eyebrow'>{props.eyebrow}</span>
-					{
-						props.titleEditor ?
-							<div className='nu-page-toolbar-title-row'>{props.titleEditor}</div>
-							: <h1 className='nu-page-toolbar-title'>{props.title}</h1>
-					}
-					{props.details ? <div className='nu-page-toolbar-details'>{props.details}</div> : null}
-				</div>
-				<div className='nu-page-toolbar-actions'>
-					{secondary.map(renderButton)}
-					{renderPrimary()}
-					{menu.length > 0 ? renderMenu() : null}
-				</div>
-			</div>
-			{props.extra ? <div className='nu-page-toolbar-extra'>{props.extra}</div> : null}
+		<>
+			{headerNode ? createPortal(headerContent, headerNode) : null}
+			{
+				showHeading || showButtons || props.extra ?
+					<div className='nu-page-toolbar'>
+						{
+							showHeading || showButtons ?
+								<div className='nu-page-toolbar-row'>
+									{props.leading ? <div className='nu-page-toolbar-leading'>{props.leading}</div> : null}
+									<div className='nu-page-toolbar-heading'>
+										{
+											props.titleEditor ?
+												<div className='nu-page-toolbar-title-row'>{props.titleEditor}</div>
+												: (showIdentityTitle ? <h1 className='nu-page-toolbar-title'>{props.title}</h1> : null)
+										}
+										{props.details ? <div className='nu-page-toolbar-details'>{props.details}</div> : null}
+									</div>
+									<div className='nu-page-toolbar-actions'>
+										{secondary.map(renderButton)}
+										{renderPrimary()}
+									</div>
+								</div>
+								: null
+						}
+						{props.extra ? <div className='nu-page-toolbar-extra'>{props.extra}</div> : null}
+					</div>
+					: null
+			}
 			{actions.confirmDialog}
-		</div>
+		</>
 	);
 };

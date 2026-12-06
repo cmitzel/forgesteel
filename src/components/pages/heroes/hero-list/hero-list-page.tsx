@@ -264,7 +264,6 @@ export const HeroListPage = (props: Props) => {
 									}
 								/>
 								<QuickActions
-									title='Heroes'
 									scrollRef={listRef}
 									actions={[
 										{ key: 'find', label: 'Find', icon: <SearchOutlined />, shortcut: '/', onClick: () => setFindOpen(true) },

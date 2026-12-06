@@ -289,7 +289,7 @@ Ant `Tabs` can be themed to match (`inkBarColor: gold`, `itemSelectedColor: ink-
 
 ### AppHeader
 
-The compact header bar: `chrome` bar, 2px `gold` rule, the gold Forge Steel shield (`forgesteel-shield-gold.png`), the current page's title, and at most two icon actions. Anything more goes in the "⋯" Sheet.
+The compact header bar: `chrome` bar, 2px `gold` rule, the gold Forge Steel shield (`forgesteel-shield-gold.png`), the current page's title, and at most two icon actions. Anything more goes in the "⋯" Sheet. On every layout (decided 2026-12-05): a page inside an area (a hero, the editor, a Library entry, Settings) shows a back arrow in place of the shield (`usePageBack`; a page such as the editor can take Back over to ask about unsaved changes). On desktop the bar sits over the content beside the Sidebar and keeps no shield (the Sidebar has it); it has the title and the "⋯" menu, while the page's other buttons stay in its PageToolbar row.
 
 On compact the header carries the page title, so the page doesn't spend a third of the screen on it. From `bp-wide` the Sidebar takes its place.
 
@@ -345,15 +345,18 @@ Wide layouts only (1024px and up with a mouse or trackpad). `chrome` background,
 
 ### PageToolbar
 
-Same three slots on every page: eyebrow + title on the left; secondary buttons, exactly one primary (`rust-fill`) button, and a "⋯" menu on the right. 2px `ink-text` rule beneath. On compact the title and icon actions move into the header bar. Pages with Quick actions (below) keep only their title here, plus mode switches (the hero's Sheet / Classic) and form actions (the editor's Save).
+Same three slots on every page: the title (in the header bar on every layout, since 2026-12-05; a page about one thing, a hero, shows its picture and name here and the bar names the area); secondary buttons, exactly one primary (`rust-fill`) button, and a "⋯" menu on the right. 2px `ink-text` rule beneath. On compact and medium the icon actions move into the header bar and the primary into the foot; on desktop they stay here. The "⋯" menu is in the header bar on every layout. A page with no picture, name field or buttons has no row at all. Pages with Quick actions (below) keep only their title here, plus mode switches (the hero's Sheet / Classic) and form actions (the editor's Save).
 
 ### Quick actions
 
 `QuickActions` (decided 2026-12-04): one floating button, bottom right, on every layout (above the BottomNav on touch layouts). It's where a page's quick actions live, so a page declares them once and every layout shows them the same way: getting around (Find, Jump), creating (New Hero, Import), the page's main action (Edit hero, Next choice). Form actions (Save, Cancel) and confirmations stay in the page.
 
-- Tapping opens a dial of labelled actions stacked above it, the first nearest the button: four places on phones and six elsewhere, More included. More holds what didn't fit and the page's other actions (an ActionSheet on phones, a dropdown elsewhere). A page with one action runs it straight from the button.
+- The actions stack above the button, the first nearest it. What didn't fit and the page's other actions go in the header bar's "⋯" menu (an ActionSheet on phones, a dropdown elsewhere), never in the button (decided 2026-12-05). A page with one action runs it straight from the button.
+- Phones: tapping opens a dial of labelled actions (four places); it closes once one runs or the page is tapped.
+- Tablets and desktop (decided 2026-12-05): the actions are open by default and stay open; the button (Hide) folds them away or brings them back, kept in `options.quickActionsCollapsed`. Tablets show the labelled dial (six places). Desktop has no touch targets to keep, so it's a joined strip of 40px icon buttons named in tooltips, with shortcuts (eight places).
+- Opening and closing animate (the actions rise out of the button, nearest first, and sink back together); not on page load, and not with `prefers-reduced-motion`.
 - The button's ring fills in `gold` as the page scrolls, showing how far down it is.
-- Keys: a shortcut runs its action from anywhere on the page (`/` opens Find); in the dial, arrows move, Esc closes and returns focus to the button.
+- Keys: a shortcut runs its action from anywhere on the page (`/` opens Find); among the actions, arrows move and Esc returns focus to the button (closing the dial on phones).
 - Find is on every layout (the Find sheet; on desktop too, since an installed PWA has no browser find). Jump is everywhere the section rail isn't: touch layouts, and desktop windows under 1200px, where the rail would squeeze the content below about 720px.
 - The page's scroll content takes `nu-fab-clear`, so its end can scroll clear of the button.
 

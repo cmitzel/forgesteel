@@ -28,6 +28,14 @@ describe('updateOptions', () => {
 		expect(options.sidebarCollapsed).toBe(false);
 	});
 
+	it('shows the quick actions open by default when updating existing options', () => {
+		const options = {} as Options;
+
+		UpdateLogic.updateOptions(options);
+
+		expect(options.quickActionsCollapsed).toBe(false);
+	});
+
 	it('lists only known skills by default when updating existing options', () => {
 		const options = {} as Options;
 

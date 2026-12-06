@@ -57,6 +57,8 @@ html[data-ui='new'] {
 	.nu-quick-main-icon {
 		font-size: 20px;
 		line-height: 1;
+		// Re-keyed on open and close, so the new icon turns in
+		animation: nu-quick-icon 180ms ease-out;
 	}
 
 	.nu-quick-main-label {
@@ -99,6 +101,20 @@ html[data-ui='new'] {
 		flex-direction: column-reverse;
 		align-items: flex-end;
 		gap: var(--nu-space-2);
+	}
+
+	// Opening: each action rises out of the button, nearest first. Closing: all sink back together (CLOSE_MS in quick-actions.tsx)
+	.nu-quick-dial--animate .nu-quick-item {
+		animation: nu-quick-in 160ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+		animation-delay: calc(var(--nu-quick-i, 0) * 30ms);
+	}
+
+	.nu-quick-dial--closing {
+		pointer-events: none;
+
+		.nu-quick-item {
+			animation: nu-quick-out 120ms ease-in both;
+		}
 	}
 
 	.nu-quick-item {
@@ -162,6 +178,77 @@ html[data-ui='new'] {
 
 	.nu-quick-item--danger {
 		color: var(--nu-danger);
+	}
+
+	// Desktop: a joined strip of icon buttons centred over the main button, named in tooltips (no touch targets to keep)
+	.nu-quick-dial--group {
+		align-self: center;
+		gap: 0;
+		border: 1px solid var(--nu-control-border);
+		border-radius: var(--nu-radius-sm);
+		background: var(--fs-surface-raised);
+		box-shadow: var(--nu-shadow-pop);
+
+		.nu-quick-item {
+			&:hover:not(:disabled) .nu-quick-item-icon {
+				background: var(--nu-selected-wash);
+				color: var(--nu-gold-text);
+			}
+
+			&:focus-visible .nu-quick-item-icon {
+				outline-offset: -2px;
+			}
+
+			// Hairlines between the buttons; the strip is drawn bottom-up, so the last child is on top
+			&:not(:last-child) .nu-quick-item-icon {
+				border-top: 1px solid var(--nu-control-border);
+			}
+		}
+
+		.nu-quick-item-icon {
+			width: 40px;
+			height: 40px;
+			margin: 0;
+			border: 0;
+			border-radius: 0;
+			background: none;
+			box-shadow: none;
+			font-size: 16px;
+		}
+	}
+}
+
+@keyframes nu-quick-in {
+	from {
+		opacity: 0;
+		transform: translateY(12px) scale(0.92);
+	}
+}
+
+@keyframes nu-quick-out {
+	to {
+		opacity: 0;
+		transform: translateY(8px) scale(0.95);
+	}
+}
+
+@keyframes nu-quick-icon {
+	from {
+		opacity: 0;
+		transform: rotate(-90deg) scale(0.6);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html[data-ui='new'] {
+		.nu-quick-dial--animate .nu-quick-item,
+		.nu-quick-main-icon {
+			animation: none;
+		}
+
+		.nu-quick-dial--closing {
+			visibility: hidden;
+		}
 	}
 }
 

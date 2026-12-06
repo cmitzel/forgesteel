@@ -537,7 +537,6 @@ export const EditSheet = (props: Props) => {
 				}
 				<FindSheet open={findOpen} onClose={() => setFindOpen(false)} root={contentRef} />
 				<QuickActions
-					title={props.hero.name || 'Unnamed Hero'}
 					scrollRef={rootRef}
 					actions={[
 						{ key: 'find', label: 'Find', icon: <SearchOutlined />, shortcut: '/', onClick: () => setFindOpen(true) },
