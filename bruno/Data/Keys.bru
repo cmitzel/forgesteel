@@ -1,0 +1,18 @@
+meta {
+  name: Keys
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/data
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("lists the data keys", function() {
+    expect(res.status).to.equal(200);
+    expect(res.body.keys).to.include.members(["forgesteel-heroes", "forgesteel-homebrew-settings", "forgesteel-session", "forgesteel-hidden-setting-ids"]);
+  });
+}

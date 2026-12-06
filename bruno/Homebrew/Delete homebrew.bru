@@ -1,0 +1,21 @@
+meta {
+  name: Delete homebrew
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{baseUrl}}/data/forgesteel-homebrew-settings/{{homebrewId}}
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("is deleted", function() {
+    expect(res.status).to.equal(204);
+  });
+}
+
+docs {
+  404 if there's nothing to delete.
+}

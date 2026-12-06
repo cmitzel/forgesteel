@@ -1,0 +1,29 @@
+meta {
+  name: Save hero
+  type: http
+  seq: 1
+}
+
+put {
+  url: {{baseUrl}}/data/forgesteel-heroes/{{heroId}}
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "id": "{{heroId}}",
+    "name": "Bruno Test Hero",
+    "folder": "Bruno"
+  }
+}
+
+tests {
+  test("is saved", function() {
+    expect(res.status).to.equal(204);
+  });
+}
+
+docs {
+  Creates or replaces it. The body's `id` has to match the URL (400 otherwise).
+}

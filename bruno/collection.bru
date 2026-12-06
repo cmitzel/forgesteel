@@ -1,0 +1,28 @@
+meta {
+  name: Forge Steel API
+}
+
+auth {
+  mode: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+docs {
+  # Forge Steel API
+
+  The Worker's API (server/): the Forge Steel Warehouse at `/api/warehouse`, with the Python forgesteel-warehouse's contract
+  (docs/live-sessions/DESIGN.md → Phase 1), and the deployment defaults at `/api/defaults`.
+
+  1. Pick an environment, and set its `apiKey` secret (an API key, `$<user id>$<secret>`).
+  2. Run **Auth / Connect**: it saves `accessToken` and `refreshToken`, which every other request uses.
+  3. Access tokens last 15 minutes; **Auth / Refresh** gets a new one.
+
+  Local: `npx wrangler d1 migrations apply forgesteel --local`, add a user to the local database, then
+  `npx wrangler dev --var WAREHOUSE_JWT_SECRET:<anything>`.
+
+  Production sits behind Cloudflare Access: `/api/warehouse/*` needs its Bypass application, and `/api/defaults` only answers
+  requests Access let through.
+}

@@ -1,7 +1,11 @@
 // The Cloudflare Worker for forgesteel.example.com. Static assets are served directly;
 // only /api/* runs this script (see run_worker_first in wrangler.jsonc).
 
-interface Env {
+import { WarehouseEnv, createWarehouseApp } from './warehouse/app';
+
+const warehouse = createWarehouseApp();
+
+interface Env extends WarehouseEnv {
 	ASSETS: { fetch: (request: Request) => Promise<Response> };
 	DEFAULT_WAREHOUSE_HOST?: string;
 	// A secret: wrangler secret put DEFAULT_WAREHOUSE_TOKEN
@@ -27,6 +31,11 @@ export default {
 				},
 				{ headers: { 'Cache-Control': 'no-store' } }
 			);
+		}
+
+		// The Forge Steel Warehouse's API, from D1 (docs/live-sessions/DESIGN.md → Phase 1)
+		if ((url.pathname === '/api/warehouse') || url.pathname.startsWith('/api/warehouse/')) {
+			return warehouse.fetch(request, env);
 		}
 
 		return env.ASSETS.fetch(request);

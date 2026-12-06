@@ -1,0 +1,21 @@
+meta {
+  name: Delete hero
+  type: http
+  seq: 6
+}
+
+delete {
+  url: {{baseUrl}}/data/forgesteel-heroes/{{heroId}}
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("is deleted", function() {
+    expect(res.status).to.equal(204);
+  });
+}
+
+docs {
+  404 if there's nothing to delete.
+}

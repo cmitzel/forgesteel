@@ -11,6 +11,11 @@
 		"binding": "ASSETS",
 		"run_worker_first": [ "/api/*" ]
 	},
+	// The warehouse's data (server/warehouse). Migrations: npx wrangler d1 migrations apply forgesteel --remote
+	// Secrets: npx wrangler secret put WAREHOUSE_JWT_SECRET
+	"d1_databases": [
+		{ "binding": "DB", "database_name": "forgesteel", "migrations_dir": "server/migrations" }
+	],
 	"vars": {
 		"DEFAULT_WAREHOUSE_HOST": "https://warehouse.example.com",
 		"DEFAULT_UI": "new"

@@ -1,0 +1,23 @@
+meta {
+  name: Defaults
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{host}}/api/defaults
+  body: none
+  auth: none
+}
+
+tests {
+  test("answers behind Access, and is not found otherwise", function() {
+    expect([200, 404]).to.include(res.status);
+  });
+}
+
+docs {
+  The settings a new device starts with (warehouse host and token, and which UI), read by the app's data loader. Only
+  answered when Cloudflare Access let the request through (its `Cf-Access-Jwt-Assertion` header); 404 otherwise. Its
+  answer includes the warehouse token, so don't save responses from it.
+}

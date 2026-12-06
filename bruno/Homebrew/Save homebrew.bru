@@ -1,0 +1,28 @@
+meta {
+  name: Save homebrew
+  type: http
+  seq: 1
+}
+
+put {
+  url: {{baseUrl}}/data/forgesteel-homebrew-settings/{{homebrewId}}
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "id": "{{homebrewId}}",
+    "name": "Bruno Test Sourcebook"
+  }
+}
+
+tests {
+  test("is saved", function() {
+    expect(res.status).to.equal(204);
+  });
+}
+
+docs {
+  Creates or replaces it. The body's `id` has to match the URL (400 otherwise).
+}

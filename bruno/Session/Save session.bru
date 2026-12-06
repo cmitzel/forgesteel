@@ -1,0 +1,27 @@
+meta {
+  name: Save session
+  type: http
+  seq: 2
+}
+
+put {
+  url: {{baseUrl}}/data/forgesteel-session
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "encounters": []
+  }
+}
+
+tests {
+  test("is saved", function() {
+    expect(res.status).to.equal(204);
+  });
+}
+
+docs {
+  The Director's session (encounters, montages, negotiations, tactical maps). Replaces the whole document: running this against a real account overwrites it.
+}

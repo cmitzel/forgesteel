@@ -33,7 +33,30 @@ Worker (Hono) ──► D1 (Drizzle): users, campaigns, documents, play state
 
 ## Accounts
 
-Each person signs in and owns their heroes; the director invites players to a campaign. **Open:** Cloudflare Access vs the server's own login; whether today's API keys still work for single-user use.
+Each person owns their heroes; the director invites players to a campaign.
+
+**Decided (2026-12-05): Access email plus bearer tokens.** In the browser, a person is the email Cloudflare Access signed them in with (the Worker verifies Access's JWT, from its header or cookie, against the team's keys); the first request from a new email creates their user. Anything that isn't a browser (the existing Forge Steel site's warehouse connection, scripts, later MCP clients) uses a bearer API key in the warehouse's format (`$<user id>$<key>`). Both name the same `users` row.
+
+## Phase 1: the warehouse, on the Worker
+
+**Decided (2026-12-05): switch over in one go, keeping the warehouse's contract.** The Worker answers the Python warehouse's API at `/api/warehouse` (`/connect`, `/refresh`, `/me`, `/healthz`, `/data/...`, same request and response shapes, same CORS), so the existing site switches by changing its warehouse host to `https://forgesteel.example.com/api/warehouse`. Its data moves with a one-off import from the warehouse's SQLite file; users keep their IDs, and their existing API keys keep working (argon2 hashes are checked once, then stored as SHA-256). Patreon sign-in (`token_handler`) is not carried over.
+
+Cross-origin callers can't pass Access, so `/api/warehouse/*` needs its own Access application with a Bypass policy; the Worker's own auth guards it.
+
+Built (`server/warehouse/`, tested against the contract and with the app's own `WarehouseService`): D1 tables `users` (id, name, email, key hash) and `documents` (user, kind, id, JSON, version); our access and refresh tokens are HS256 JWTs shaped as flask-jwt-extended's (15 minutes, 30 days), with its status codes and messages, since the app looks for `Token has expired`. `/connect` takes an API key, or, with no key, the Access sign-in (header, or the `CF_Authorization` cookie on the bypassed path, verified against the team's keys when `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` are set).
+
+### Cutover runbook
+
+1. `npx wrangler d1 create forgesteel`, and put its `database_id` in `wrangler.jsonc`'s `d1_databases` entry.
+2. `npx wrangler d1 migrations apply forgesteel --remote`.
+3. `npx wrangler secret put WAREHOUSE_JWT_SECRET` (a long random value). Optionally set `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` (the main Access application's audience tag) as vars, for sign-in by Access email.
+4. In Zero Trust, add an Access application for `forgesteel.example.com/api/warehouse` with a Bypass policy, so the existing site can reach it.
+5. Stop the Python warehouse taking writes; copy its SQLite file out of the container.
+6. `node server/scripts/import-warehouse.ts <warehouse.db> > warehouse-import.sql`, then `npx wrangler d1 execute forgesteel --remote --file warehouse-import.sql`, then delete the SQL file (it holds everyone's data).
+7. Set `DEFAULT_WAREHOUSE_HOST` to `https://forgesteel.example.com/api/warehouse`, `npm run build && npx wrangler deploy`.
+8. On the existing site, change the warehouse host to the same URL. API keys don't change.
+
+Local: `npx wrangler d1 migrations apply forgesteel --local`, then `npx wrangler dev --var WAREHOUSE_JWT_SECRET:<anything>` (add `--compatibility-date` if the local runtime is older than the config's).
 
 ## Live sync
 
@@ -74,8 +97,8 @@ One Worker serves the app's static build and, later, the API and `/mcp`, at `for
 
 ## Open questions
 
-1. Accounts: Cloudflare Access or our own login?
+1. ~~Accounts~~: decided, Access email plus bearer tokens (see Accounts).
 2. Play state: inside the hero document, or its own table?
 3. How build saves and live play changes to the same hero merge.
-4. Do players see the whole session (monsters, the Director's notes), or only a Player View of it?
-5. Offline play: queue changes and send them on reconnect, or read-only while offline?
+4. Do players see the whole session (monsters, the Director's notes), or only a Player View of it? (Deferred.)
+5. Offline play: queue changes and send them on reconnect, or read-only while offline? (Deferred.)

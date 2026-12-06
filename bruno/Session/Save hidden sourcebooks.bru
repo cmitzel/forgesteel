@@ -1,0 +1,25 @@
+meta {
+  name: Save hidden sourcebooks
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/data/forgesteel-hidden-setting-ids
+  body: json
+  auth: inherit
+}
+
+body:json {
+  []
+}
+
+tests {
+  test("is saved", function() {
+    expect(res.status).to.equal(204);
+  });
+}
+
+docs {
+  The IDs of the sourcebooks the user has hidden. Replaces the whole document: running this against a real account overwrites it.
+}

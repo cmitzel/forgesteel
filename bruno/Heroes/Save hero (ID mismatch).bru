@@ -1,0 +1,24 @@
+meta {
+  name: Save hero (ID mismatch)
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseUrl}}/data/forgesteel-heroes/{{heroId}}
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {
+    "id": "some-other-id"
+  }
+}
+
+tests {
+  test("is refused", function() {
+    expect(res.status).to.equal(400);
+    expect(res.body).to.equal("Hero id must be present and match the url");
+  });
+}

@@ -1,0 +1,24 @@
+meta {
+  name: List heroes (some fields)
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/data/forgesteel-heroes?fields=name,folder
+  body: none
+  auth: inherit
+}
+
+params:query {
+  fields: name,folder
+}
+
+tests {
+  test("lists each hero's ID and only the fields asked for", function() {
+    expect(res.status).to.equal(200);
+    res.body.data.forEach(hero => {
+      expect(Object.keys(hero).every(key => ["id", "name", "folder"].includes(key))).to.equal(true);
+    });
+  });
+}
