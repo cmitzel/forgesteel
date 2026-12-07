@@ -71,9 +71,10 @@ The Bruno collection in `bruno/` exercises every endpoint, for checking a deploy
 To keep the site to your group, put it behind [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/applications/configure-apps/self-hosted-public-app/):
 
 1. Deploy with a custom domain (`FORGESTEEL_DOMAIN`), so the workers.dev address, which Access wouldn't cover, is off.
-2. In Zero Trust → Access → Applications, add a self-hosted application for that domain, with a policy allowing your group.
-3. Add a second application for `<your domain>/api/warehouse` with a **Bypass** policy. The app calls the warehouse with its own tokens, which Access can't see; the warehouse checks them itself.
-4. Optionally set `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` (the first application's audience tag, under its settings) and deploy again. Then anyone signed in through Access can connect to the warehouse without an API key, and gets an account by their email the first time.
+2. In Zero Trust → Access → Applications, add a self-hosted application for that domain, with a policy allowing your group. (Turning on Access in the Worker's settings, under Domains & Routes, makes the same kind of application.)
+3. Optionally set `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` (the application's audience tag, under its settings) and deploy again. Then anyone signed in through Access can connect to the warehouse without an API key, and gets an account by their email the first time.
+
+That's all the app itself needs: it calls the warehouse on its own domain, so the browser sends the Access sign-in along. What Access blocks is anything without that sign-in: the Bruno collection, scripts, Forge Steel on another address pointed at your warehouse, and the app's sync once someone's Access session runs out (until they reload). To let those through, add a second application for `<your domain>/api/warehouse` with a **Bypass** policy. The warehouse still checks its own API keys and tokens, and connecting by Access sign-in (step 3) keeps working: the Worker checks the Access sign-in cookie itself.
 
 Behind Access, the Worker also answers `/api/defaults`, which a device reads on its first visit:
 

@@ -140,7 +140,8 @@ if (database) {
 	console.log('  Found it.');
 } else {
 	console.log('  Not found; creating it.');
-	run('npx', [ 'wrangler', 'd1', 'create', settings.database ]);
+	// Without --update-config=false wrangler asks to add the database to wrangler.jsonc; the generated config binds it instead
+	run('npx', [ 'wrangler', 'd1', 'create', settings.database, '--update-config=false' ], { env: { ...env, CI: 'true' } });
 	database = findDatabase();
 	if (!database) {
 		fail(`Created the database "${settings.database}" but couldn't find it afterwards`);
