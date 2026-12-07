@@ -1,4 +1,5 @@
-import { JWTPayload, SignJWT, createRemoteJWKSet, errors, jwtVerify } from 'jose';
+import { SignJWT, createRemoteJWKSet, errors, jwtVerify } from 'jose';
+import type { JWTPayload } from 'jose';
 import { argon2Verify } from 'hash-wasm';
 
 // API keys are '$<user id>$<secret>', as the Python warehouse issues them

@@ -47,16 +47,16 @@ Built (`server/warehouse/`, tested against the contract and with the app's own `
 
 ### Cutover runbook
 
-1. `npx wrangler d1 create forgesteel`, and put its `database_id` in `wrangler.jsonc`'s `d1_databases` entry.
-2. `npx wrangler d1 migrations apply forgesteel --remote`.
-3. `npx wrangler secret put WAREHOUSE_JWT_SECRET` (a long random value). Optionally set `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` (the main Access application's audience tag) as vars, for sign-in by Access email.
-4. In Zero Trust, add an Access application for `forgesteel.example.com/api/warehouse` with a Bypass policy, so the existing site can reach it.
-5. Stop the Python warehouse taking writes; copy its SQLite file out of the container.
-6. `node server/scripts/import-warehouse.ts <warehouse.db> > warehouse-import.sql`, then `npx wrangler d1 execute forgesteel --remote --file warehouse-import.sql`, then delete the SQL file (it holds everyone's data).
-7. Set `DEFAULT_WAREHOUSE_HOST` to `https://forgesteel.example.com/api/warehouse`, `npm run build && npx wrangler deploy`.
-8. On the existing site, change the warehouse host to the same URL. API keys don't change.
+Deploying is in `HOSTING.md` (generic, for anyone's account); this deployment's own settings are in `.env.deploy.local` (git ignores it).
 
-Local: `npx wrangler d1 migrations apply forgesteel --local`, then `npx wrangler dev --var WAREHOUSE_JWT_SECRET:<anything>` (add `--compatibility-date` if the local runtime is older than the config's).
+1. `npm run deploy`: creates the D1 database, applies the migrations, deploys, sets `WAREHOUSE_JWT_SECRET`. Optionally add `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` to `.env.deploy.local`, for sign-in by Access email.
+2. In Zero Trust, add an Access application for `forgesteel.example.com/api/warehouse` with a Bypass policy, so the existing site can reach it.
+3. Stop the Python warehouse taking writes; copy its SQLite file out of the container.
+4. Import it (`HOSTING.md` → Moving from the Python warehouse), then delete the SQL file (it holds everyone's data).
+5. In `.env.deploy.local`, remove `FORGESTEEL_WAREHOUSE_HOST` (new devices then default to the Worker's own `/api/warehouse`), and `npm run deploy` again.
+6. On the existing site, change the warehouse host to `https://forgesteel.example.com/api/warehouse`. API keys don't change.
+
+Local: see `HOSTING.md` → Running it locally.
 
 ## Live sync
 

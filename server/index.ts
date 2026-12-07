@@ -1,4 +1,4 @@
-// The Cloudflare Worker for forgesteel.example.com. Static assets are served directly;
+// The Cloudflare Worker (HOSTING.md). Static assets are served directly;
 // only /api/* runs this script (see run_worker_first in wrangler.jsonc).
 
 import { WarehouseEnv, createWarehouseApp } from './warehouse/app';
@@ -7,6 +7,7 @@ const warehouse = createWarehouseApp();
 
 interface Env extends WarehouseEnv {
 	ASSETS: { fetch: (request: Request) => Promise<Response> };
+	// Where a new device's warehouse is; without it, this Worker's own /api/warehouse
 	DEFAULT_WAREHOUSE_HOST?: string;
 	// A secret: wrangler secret put DEFAULT_WAREHOUSE_TOKEN
 	DEFAULT_WAREHOUSE_TOKEN?: string;
@@ -25,7 +26,7 @@ export default {
 			}
 			return Response.json(
 				{
-					warehouseHost: env.DEFAULT_WAREHOUSE_HOST,
+					warehouseHost: env.DEFAULT_WAREHOUSE_HOST || `${url.origin}/api/warehouse`,
 					warehouseToken: env.DEFAULT_WAREHOUSE_TOKEN,
 					ui: env.DEFAULT_UI
 				},

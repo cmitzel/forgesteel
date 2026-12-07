@@ -3,7 +3,7 @@ import { DatabaseSync } from 'node:sqlite';
 // D1 refuses statements over 100 KB, so documents are written in pieces well under that (4 bytes a character at most, quotes doubled)
 const CHUNK = 12000;
 
-const quote = (value: string | number | null) => {
+export const quote = (value: string | number | null) => {
 	if (value === null) {
 		return 'NULL';
 	}
@@ -52,3 +52,6 @@ export const toImportSql = (warehouse: DatabaseSync): string[] => {
 
 	return statements;
 };
+
+// A new user with an API key's secret already hashed (hashSecret); returns the user's ID, which with the secret makes the key (makeApiKey)
+export const toAddUserSql = (name: string, keyHash: string) => `INSERT INTO users (name, key_hash) VALUES (${quote(name)}, ${quote(keyHash)}) RETURNING id;`;

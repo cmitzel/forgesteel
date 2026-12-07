@@ -1,9 +1,11 @@
+import { checkSecret, hashSecret } from './auth';
 import { describe, expect, test } from 'vitest';
+import { toAddUserSql, toImportSql } from './import';
 import { DatabaseSync } from 'node:sqlite';
 import { argon2id } from 'hash-wasm';
 import { createTestD1 } from '../test/sqlite-d1';
 import { createWarehouseApp } from './app';
-import { toImportSql } from './import';
+import { readFileSync } from 'node:fs';
 
 // The Python warehouse's tables (forgesteel-warehouse's migrations), with only the columns the import reads
 const createPythonWarehouse = () => {
@@ -55,5 +57,17 @@ describe('toImportSql', () => {
 
 		const patron = d1.sqlite.prepare('SELECT name, key_hash FROM users WHERE id = 43').get();
 		expect(patron).toEqual({ name: 'Patron', key_hash: null });
+	});
+});
+
+describe('toAddUserSql', () => {
+	test('adds a user whose key works', async () => {
+		const db = new DatabaseSync(':memory:');
+		db.exec(readFileSync(new URL('../migrations/0001_warehouse.sql', import.meta.url), 'utf8'));
+		const row = db.prepare(toAddUserSql('O\'Brien', await hashSecret('s3cret'))).get() as { id: number };
+		const user = db.prepare('SELECT name, key_hash FROM users WHERE id = ?').get(row.id) as { name: string, key_hash: string };
+
+		expect(user.name).toBe('O\'Brien');
+		expect((await checkSecret('s3cret', user.key_hash)).ok).toBe(true);
 	});
 });

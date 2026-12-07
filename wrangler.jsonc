@@ -1,29 +1,22 @@
-// Cloudflare deploy: a Worker serving the static build in ./dist, plus /api/* from server/index.ts.
-// Deploy by hand: npm run build && npx wrangler deploy
-// The warehouse token is a secret: npx wrangler secret put DEFAULT_WAREHOUSE_TOKEN
+// Cloudflare: one Worker serving the static build in ./dist, plus /api/* from server/index.ts.
+// This file is generic, for anyone's deployment, and is what `wrangler dev` runs locally.
+// Deploy with `npm run deploy` (scripts/deploy.mjs), which adds your own settings (name, domain, defaults) and the
+// database's ID to a generated copy of this file; see HOSTING.md.
+// Comments must stay on their own lines: scripts/deploy.mjs reads this file.
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
 	"name": "forgesteel",
 	"main": "server/index.ts",
-	"compatibility_date": "2026-12-01",
+	"compatibility_date": "2026-11-30",
 	"assets": {
 		"directory": "./dist",
 		"binding": "ASSETS",
 		"run_worker_first": [ "/api/*" ]
 	},
-	// The warehouse's data (server/warehouse). Migrations: npx wrangler d1 migrations apply forgesteel --remote
-	// Secrets: npx wrangler secret put WAREHOUSE_JWT_SECRET
+	// The warehouse's data (server/warehouse). The deploy script finds or creates the database and applies the migrations
 	"d1_databases": [
 		{ "binding": "DB", "database_name": "forgesteel", "migrations_dir": "server/migrations" }
 	],
-	"vars": {
-		"DEFAULT_WAREHOUSE_HOST": "https://warehouse.example.com",
-		"DEFAULT_UI": "new"
-	},
-	"routes": [
-		{ "pattern": "forgesteel.example.com", "custom_domain": true }
-	],
-	// Only reachable through the custom domain, behind Cloudflare Access
-	"workers_dev": false,
+	"vars": {},
 	"preview_urls": false
 }

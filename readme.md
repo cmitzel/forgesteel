@@ -16,6 +16,7 @@
 - [Session](#session)
 - [Legal](#legal)
 - [Development](#development)
+- [Hosting your own copy](HOSTING.md)
 
 ## Heroes
 
