@@ -40,7 +40,10 @@ export const createWarehouseApp = (options: Options = {}) => {
 	const findAccessEmail = options.getAccessEmail ?? ((request: Request, env: WarehouseEnv) => getAccessEmail(request, accessConfig(env)));
 	const app = new Hono<Env>().basePath('/api/warehouse');
 
-	// As flask-cors with supports_credentials: any origin, reflected, with credentials
+	// As flask-cors with supports_credentials: any origin, reflected, with credentials. The official app (forgesteel.net)
+	// needs credentials: its Test connection sends /connect withCredentials. So no endpoint may trust a cookie from
+	// another site: only /connect reads one (Access's, from this site only: auth.ts getAccessToken); the rest take the
+	// Authorization header alone
 	app.use('*', cors({ origin: origin => origin, credentials: true }));
 
 	const store = (c: Context<Env>) => new WarehouseStore(c.env.DB);

@@ -113,10 +113,19 @@ export interface AccessConfig {
 
 const keySets = new Map<string, ReturnType<typeof createRemoteJWKSet>>();
 
+/**
+ * Access's JWT for this request: the header Access adds to requests it lets through, or, failing that, its
+ * CF_Authorization cookie. The cookie counts only on a request from this site itself (Origin exactly this Worker's
+ * origin): the warehouse answers any origin with credentials (the official app needs that), so a cookie on a
+ * request from another site, a sibling subdomain included, could be another page acting as the signed-in user.
+ */
 export const getAccessToken = (request: Request) => {
 	const header = request.headers.get('Cf-Access-Jwt-Assertion');
 	if (header) {
 		return header;
+	}
+	if (request.headers.get('Origin') !== new URL(request.url).origin) {
+		return null;
 	}
 	const cookie = request.headers.get('Cookie') ?? '';
 	return /(?:^|;\s*)CF_Authorization=([^;]+)/.exec(cookie)?.[1] ?? null;

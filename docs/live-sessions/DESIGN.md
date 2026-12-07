@@ -43,14 +43,14 @@ Each person owns their heroes; the director invites players to a campaign.
 
 Cross-origin callers can't pass Access, so `/api/warehouse/*` needs its own Access application with a Bypass policy; the Worker's own auth guards it.
 
-Built (`server/warehouse/`, tested against the contract and with the app's own `WarehouseService`): D1 tables `users` (id, name, email, key hash) and `documents` (user, kind, id, JSON, version); our access and refresh tokens are HS256 JWTs shaped as flask-jwt-extended's (15 minutes, 30 days), with its status codes and messages, since the app looks for `Token has expired`. `/connect` takes an API key, or, with no key, the Access sign-in (header, or the `CF_Authorization` cookie on the bypassed path, verified against the team's keys when `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` are set).
+Built (`server/warehouse/`, tested against the contract and with the app's own `WarehouseService`): D1 tables `users` (id, name, email, key hash) and `documents` (user, kind, id, JSON, version); our access and refresh tokens are HS256 JWTs shaped as flask-jwt-extended's (15 minutes, 30 days), with its status codes and messages, since the app looks for `Token has expired`. `/connect` takes an API key, or, with no key, the Access sign-in (header, or the `CF_Authorization` cookie on the bypassed path, from the site's own origin only (CORS lets any origin send credentials, which the official app needs), verified against the team's keys when `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` are set).
 
 ### Cutover runbook
 
 Deploying is in `HOSTING.md` (generic, for anyone's account); this deployment's own settings are in `.env.deploy.local` (git ignores it).
 
 1. `npm run deploy`: creates the D1 database, applies the migrations, deploys, sets `WAREHOUSE_JWT_SECRET`. Optionally add `ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` to `.env.deploy.local`, for sign-in by Access email.
-2. In Zero Trust, add an Access application for `forgesteel.example.com/api/warehouse` with a Bypass policy, so the existing site can reach it.
+2. In Zero Trust, add an Access application for `forgesteel.example.com/api/warehouse` with a Bypass policy, so players using the official app on forgesteel.net can reach it.
 3. Stop the Python warehouse taking writes; copy its SQLite file out of the container.
 4. Import it (`HOSTING.md` → Moving from the Python warehouse), then delete the SQL file (it holds everyone's data).
 5. In `.env.deploy.local`, remove `FORGESTEEL_WAREHOUSE_HOST` (new devices then default to the Worker's own `/api/warehouse`), and `npm run deploy` again.

@@ -10,7 +10,14 @@ const BASE = 'http://localhost/api/warehouse';
 describe('warehouse API', () => {
 	let db: ReturnType<typeof createTestD1>;
 	let accessEmail: string | null;
-	const app = createWarehouseApp({ getAccessEmail: async () => accessEmail });
+	// The paths that asked who's signed in to Access
+	let accessChecks: string[];
+	const app = createWarehouseApp({
+		getAccessEmail: async request => {
+			accessChecks.push(new URL(request.url).pathname);
+			return accessEmail;
+		}
+	});
 	const env = () => ({ DB: db, WAREHOUSE_JWT_SECRET: SECRET });
 	const call = (path: string, init: RequestInit = {}) => app.request(`${BASE}${path}`, init, env());
 	const bearer = (token: string) => ({ Authorization: `Bearer ${token}` });
@@ -34,6 +41,7 @@ describe('warehouse API', () => {
 	beforeEach(() => {
 		db = createTestD1();
 		accessEmail = null;
+		accessChecks = [];
 	});
 
 	describe('/connect', () => {
@@ -77,6 +85,27 @@ describe('warehouse API', () => {
 			const users = db.sqlite.prepare('SELECT email FROM users').all() as { email: string }[];
 			expect(users).toEqual([ { email: 'player@example.com' } ]);
 		});
+	});
+
+	test('only /connect trusts the Access sign-in: everything else needs a token', async () => {
+		// The warehouse answers any origin with credentials, so an endpoint that trusted a cookie could be used by any site
+		accessEmail = 'player@example.com';
+		const signedIn = { Cookie: 'CF_Authorization=signed-in', Origin: 'http://localhost' };
+		const attempts: [ string, RequestInit ][] = [
+			[ '/me', { headers: signedIn } ],
+			[ '/data', { headers: signedIn } ],
+			[ '/data/forgesteel-heroes', { headers: signedIn } ],
+			[ '/data/forgesteel-heroes/h1', { method: 'PUT', headers: { ...signedIn, 'Content-Type': 'application/json' }, body: '{"id":"h1"}' } ],
+			[ '/data/forgesteel-heroes/h1', { method: 'DELETE', headers: signedIn } ],
+			[ '/refresh', { method: 'POST', headers: signedIn } ]
+		];
+		for (const [ path, init ] of attempts) {
+			expect((await call(path, init)).status, path).toBe(401);
+		}
+		expect(accessChecks).toEqual([]);
+
+		expect((await call('/connect', { method: 'POST', headers: signedIn })).status).toBe(200);
+		expect(accessChecks).toEqual([ '/api/warehouse/connect' ]);
 	});
 
 	describe('tokens', () => {
