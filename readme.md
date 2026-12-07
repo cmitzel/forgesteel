@@ -1,5 +1,11 @@
 # Forge Steel
 
+> [!IMPORTANT]
+> **This is an unofficial fork of [Forge Steel](https://github.com/andyaiken/forgesteel), and most of what it adds is AI-generated.**
+> The new UI, the Cloudflare hosting and the warehouse API were written with an AI coding assistant ([Claude Code](https://claude.com/claude-code), using Anthropic's Claude models). I direct the work and test it as a user, but I don't review the code line by line. The AI use is this fork's alone: the original project and its author aren't involved, and don't endorse it.
+>
+> Please report problems with this fork here, not upstream. For the official app, go to [forgesteel.net](https://forgesteel.net).
+
 **FORGE STEEL** is a hero builder and Director's toolkit for the **DRAW STEEL** tabletop RPG, designed and built by [Andy Aiken](mailto:andy.aiken@live.co.uk).
 
 [![Build and deploy](https://github.com/andyaiken/forgesteel/actions/workflows/digitalocean.yml/badge.svg)](https://github.com/andyaiken/forgesteel/actions/workflows/digitalocean.yml)
@@ -8,8 +14,35 @@
 
 **➜ [Try it now at forgesteel.net](https://forgesteel.net)**
 
+## Why this fork
+
+When MCDM finally sent a friend his copy of the Heroes and Monsters books, he became a fervent evangelist of the system. He eventually got us to give it a try, and after some learning pains as 5E players, we came to better understand and enjoy the system for our game nights. When we first started, we mostly used the PDFs to create our characters. We eventually stumbled on [forgesteel.net](https://forgesteel.net) for character creation, which was a huge boon.
+
+However, as more features were added and we used it for more than just character creation, our table began to express frustrations with the app's UI, and as I became more invested in the Director role, I found player and party management lacking compared to what I was used to with D&D Beyond. Like any software engineer with a Claude Pro subscription and ADHD, I decided to take a swing at my own version of Forge Steel.
+
+This fork attempts to address the frustrations and bugbears voiced by myself and my game night crew, built so it could be merged upstream, if Andy ever wants it. To the best of my abilities, the game logic is unchanged, and the original UI is still there behind a setting. I don't run a public instance: this fork is meant for people who host their own copy.
+
+What it adds so far:
+
+- A [hosting guide](HOSTING.md) for Cloudflare, which should be viable on the free tier
+- An integrated warehouse API, backwards compatible with the Forge Steel app
+- A new UI with a focus on responsive design
+- Light and dark themes
+
+To come:
+
+- D&D Beyond-like features: session management, and signing in once so your heroes follow you across browsers and devices
+- Director improvements: session planning, drag and drop for monsters and players, party management
+
+Out of scope:
+
+- VTT features. Our party plays entirely in person, and MCDM's [Draw Steel Codex](https://store.steampowered.com/app/2902740/Draw_Steel/) is the dedicated first-party VTT.
+
+For the record, I thank Andy for his impressive work and the foundation he's set for this project. If any of these "improvements" end up in the main project I'd be extremely honored, but I'm under no delusion that I know any better; I just know different.
+
 ## Contents
 
+- [Why this fork](#why-this-fork)
 - [Heroes](#heroes)
 - [Library](#library)
 - [Homebrew](#homebrew)
