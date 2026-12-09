@@ -6,7 +6,11 @@ import { SkillList } from '@/enums/skill-list';
 import { core } from '@/data/sourcebooks/official/core';
 
 const slot = (id: string, rank: number, accepts: string[], selected: string[] = [], capacity = 1): ChoiceSlot => ({
-	id, rank, capacity, selected, accepts: n => accepts.includes(n)
+	id,
+	rank,
+	capacity,
+	selected,
+	accepts: n => accepts.includes(n)
 });
 
 describe('ChoiceAssignmentLogic', () => {

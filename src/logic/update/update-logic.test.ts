@@ -4,12 +4,12 @@ import { Options } from '@/models/options';
 import { UpdateLogic } from '@/logic/update/update-logic';
 
 describe('updateOptions', () => {
-	it('shows tips by default when updating existing options', () => {
+	it('shows 3D dice by default when updating existing options', () => {
 		const options = {} as Options;
 
 		UpdateLogic.updateOptions(options);
 
-		expect(options.showTips).toBe(true);
+		expect(options.show3DDice).toBe(false);
 	});
 
 	it('turns the new UI off by default when updating existing options', () => {

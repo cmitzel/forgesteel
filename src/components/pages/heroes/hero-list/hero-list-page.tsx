@@ -75,12 +75,16 @@ export const HeroListPage = (props: Props) => {
 		folders.push('');
 	}
 
+	// No folder in the URL (as from the footer's Heroes button) means the unfiled heroes - but when
+	// every hero is in a folder there's no such tab, so show the first folder rather than nothing
+	const activeTab = folders.includes(currentTab) ? currentTab : folders[0];
+
 	// Hero files chosen to import, into the current folder
 	const importHeroFiles = (files: File[]) => {
 		Promise.all(files.map(f => f.text()))
 			.then(texts => {
 				const heroes = texts.map(json => JSON.parse(json) as Hero);
-				props.importHeroes(heroes, currentTab);
+				props.importHeroes(heroes, activeTab);
 			});
 	};
 
@@ -133,6 +137,7 @@ export const HeroListPage = (props: Props) => {
 							>
 								<HeroOverviewPanel
 									hero={hero}
+									hideFolder={true}
 									visibility={
 										fullHero ?
 											{
@@ -172,7 +177,7 @@ export const HeroListPage = (props: Props) => {
 										primary: true,
 										popover: (
 											<Space orientation='vertical' style={{ width: '300px' }}>
-												<Button type='primary' block={true} icon={<PlusOutlined />} onClick={() => props.addHero(currentTab)}>
+												<Button type='primary' block={true} icon={<PlusOutlined />} onClick={() => props.addHero(activeTab)}>
 													Create a New Hero
 												</Button>
 												<Divider />
@@ -194,7 +199,7 @@ export const HeroListPage = (props: Props) => {
 														Import Hero Files
 													</Button>
 												</Upload>
-												<Button block={true} icon={<ThunderboltOutlined />} onClick={() => props.importHero(HeroLogic.createRandomHero(props.sourcebooks.filter(sb => !hiddenSourcebookIDs.includes(sb.id))), currentTab)}>
+												<Button block={true} icon={<ThunderboltOutlined />} onClick={() => props.importHero(HeroLogic.createRandomHero(props.sourcebooks.filter(sb => !hiddenSourcebookIDs.includes(sb.id))), activeTab)}>
 													Generate a Random Hero
 												</Button>
 												<Expander title='Use a premade example'>
@@ -207,7 +212,7 @@ export const HeroListPage = (props: Props) => {
 																	block={true}
 																	onClick={() => {
 																		const hero = PregenLogic.pregenToHero(p, props.sourcebooks, options);
-																		props.importHero(hero, currentTab);
+																		props.importHero(hero, activeTab);
 																	}}
 																>
 																	<PregenInfo pregen={p} />
@@ -223,8 +228,8 @@ export const HeroListPage = (props: Props) => {
 										type: 'button',
 										label: isSmall ? undefined : 'Party',
 										icon: <TeamOutlined />,
-										disabled: getHeroes(currentTab).filter(h => h.isActive).length < 2,
-										onClick: () => props.showParty(currentTab)
+										disabled: getHeroes(activeTab).filter(h => h.isActive).length < 2,
+										onClick: () => props.showParty(activeTab)
 									}
 								]}
 							/>
@@ -245,7 +250,7 @@ export const HeroListPage = (props: Props) => {
 									onOpen={hero => navigation.goToHeroView(hero.id)}
 									onSetActive={setActive}
 									onShowParty={setPartyFolder}
-									onNewHero={() => props.addHero(currentTab)}
+									onNewHero={() => props.addHero(activeTab)}
 								/>
 								<PartySheet folder={partyFolder} heroes={fullHeroes} sourcebooks={props.sourcebooks} onClose={() => setPartyFolder(null)} />
 								<FindSheet
@@ -267,7 +272,7 @@ export const HeroListPage = (props: Props) => {
 									scrollRef={listRef}
 									actions={[
 										{ key: 'find', label: 'Find', icon: <SearchOutlined />, shortcut: '/', onClick: () => setFindOpen(true) },
-										{ key: 'new', label: 'New Hero', icon: <PlusOutlined />, onClick: () => props.addHero(currentTab) },
+										{ key: 'new', label: 'New Hero', icon: <PlusOutlined />, onClick: () => props.addHero(activeTab) },
 										{ key: 'import', label: 'Import', icon: <DownloadOutlined />, onClick: () => importInput.current?.click() },
 										getPartyAction()
 									]}
@@ -276,7 +281,7 @@ export const HeroListPage = (props: Props) => {
 							:
 							<div className='hero-list-page-content'>
 								<Tabs
-									activeKey={currentTab}
+									activeKey={activeTab}
 									items={folders.map(f => ({
 										key: f,
 										label: (

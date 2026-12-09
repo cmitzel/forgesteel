@@ -7,6 +7,7 @@ import { AbilityData } from '@/data/ability-data';
 import { AbilityInfoPanel } from '@/components/panels/ability-info/ability-info-panel';
 import { AbilityKeyword } from '@/enums/ability-keyword';
 import { AbilityLogic } from '@/logic/ability-logic';
+import { AbilityUsage } from '@/enums/ability-usage';
 import { ButtonGroup } from '@/components/controls/button-group/button-group';
 import { Collections } from '@/utils/collections';
 import { D10Glyph } from '@/components/controls/new-ui/stat-tiles/stat-tiles';
@@ -77,7 +78,12 @@ export const AbilityPanel = (props: Props) => {
 	};
 
 	const autoCalcAvailable = () => {
-		if (props.hero && (props.ability.sections || []).some(s => s.type === 'roll')) {
+		// Only a hero's values can be worked out
+		if (!props.hero) {
+			return false;
+		}
+
+		if ((props.ability.sections || []).some(s => s.type === 'roll')) {
 			return true;
 		}
 
@@ -86,7 +92,9 @@ export const AbilityPanel = (props: Props) => {
 			...(props.ability.sections || []).filter(s => s.type === 'field').map(s => s.effect)
 		];
 
-		return texts.some(text => AbilityLogic.getTextEffect(text, props.hero) !== text);
+		// Compare against the text without a hero rather than the raw text, since some
+		// formatting (such as potency chips) is applied either way and isn't a calculation
+		return texts.some(text => AbilityLogic.getTextEffect(text, props.hero) !== AbilityLogic.getTextEffect(text, undefined));
 	};
 
 	const getRibbon = () => {
@@ -222,11 +230,25 @@ export const AbilityPanel = (props: Props) => {
 		);
 	}
 
+	// The cost pill and where the ability comes from, in a line above the name
+	const ribbon = getRibbon();
+	const eyebrow = (ribbon || (tags.length > 0)) ?
+		<div className='ability-eyebrow'>
+			{ribbon}
+			{tags.length > 0 ? <div className='ability-source'>{tags.join(' · ')}</div> : null}
+		</div>
+		: null;
+
 	const rollModifiers = props.hero ? HeroLogic.getRollModifiersForAbility(props.hero, props.ability) : [];
 
 	return (
 		<ErrorBoundary>
-			<div className='ability-panel' id={SheetFormatter.getPageId('ability', props.ability.id)} style={props.style}>
+			<div className='ability-panel' id={SheetFormatter.getPageId('ability', props.ability.id)} data-usage={AbilityLogic.getUsageMonogram(props.ability, props.hero) || undefined} data-cost={isSignature ? 'signature' : (getCost() > 0 ? 'resource' : undefined)} style={props.style}>
+				{
+					(props.ability.type.usage === AbilityUsage.VillainAction) && props.ability.type.order ?
+						<div className='ability-order'>{props.ability.type.order}</div>
+						: null
+				}
 				<Space orientation='vertical' style={{ marginTop: '15px', width: '100%' }}>
 					{
 						AbilityLogic.getWarnings(props.ability, props.hero, props.monster).map((warn, n) => (
@@ -239,9 +261,8 @@ export const AbilityPanel = (props: Props) => {
 						))
 					}
 				</Space>
+				{eyebrow}
 				<HeaderText
-					ribbon={getRibbon()}
-					tags={tags}
 					extra={
 						<ButtonGroup
 							buttons={[
@@ -265,7 +286,7 @@ export const AbilityPanel = (props: Props) => {
 				<Markdown text={props.ability.description} className='ability-description-text' />
 				{
 					keywords.length > 0 ?
-						<Flex gap={3}>{keywords.map((k, n) => <Tag key={n} variant='outlined'>{k}</Tag>)}</Flex>
+						<Flex className='ability-keywords' gap={4} wrap={true}>{keywords.map((k, n) => <Tag key={n} variant='outlined'>{k}</Tag>)}</Flex>
 						: null
 				}
 				<AbilityInfoPanel ability={props.ability} hero={props.hero} />

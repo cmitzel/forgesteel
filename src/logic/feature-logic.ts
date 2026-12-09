@@ -292,7 +292,8 @@ export class FeatureLogic {
 						id: item.name + '-bonus-9b',
 						keywords: [ AbilityKeyword.Psionic ],
 						value: 1
-					}), source: item.name,
+					}),
+					source: item.name,
 					level: undefined
 				});
 			}
@@ -559,6 +560,7 @@ export class FeatureLogic {
 			FeatureType.DomainFeature,
 			FeatureType.Fixture,
 			FeatureType.Follower,
+			FeatureType.ForCompanion,
 			FeatureType.ForController,
 			FeatureType.HeroicResource,
 			FeatureType.HeroicResourceGain,
@@ -1540,6 +1542,8 @@ export class FeatureLogic {
 				return 'This feature allows you to summon a fixture.';
 			case FeatureType.Follower:
 				return 'This feature grants you a follower.';
+			case FeatureType.ForCompanion:
+				return 'This feature applies a feature to your companion.';
 			case FeatureType.ForController:
 				return 'This feature applies a feature to a controlled creature\'s controller.';
 			case FeatureType.HeroicResource:

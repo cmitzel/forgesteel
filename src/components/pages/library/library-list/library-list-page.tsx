@@ -2,7 +2,7 @@ import { Alert, Button, Divider, Flex, Segmented } from 'antd';
 import { AppFooter, FooterParams } from '@/components/panels/app-footer/app-footer';
 import { ArrowRightOutlined, BookOutlined, CopyOutlined, DoubleLeftOutlined, DoubleRightOutlined, EditOutlined, FilterFilled, FilterOutlined, PlayCircleOutlined, PlusOutlined, UploadOutlined } from '@ant-design/icons';
 import { ButtonConfig, ButtonGroup, DangerConfig, DropdownConfig } from '@/components/controls/button-group/button-group';
-import { ReactNode, useState } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { Sourcebook, SourcebookElementKind } from '@/models/sourcebook';
 import { useDirectorSourcebooks, useHiddenSourcebookIDs } from '@/contexts/data-context';
 import { AddBtn } from '@/components/pages/library/library-list/controls/add-btn';
@@ -27,6 +27,7 @@ import { Empty } from '@/components/controls/empty/empty';
 import { Encounter } from '@/models/encounter';
 import { EncounterPanel } from '@/components/panels/elements/encounter-panel/encounter-panel';
 import { EncounterSheetPage } from '@/components/panels/classic-sheet/encounter-sheet/encounter-sheet-page';
+import { EncounterSummary } from '@/components/pages/library/library-list/controls/encounter-summary';
 import { ErrorBoundary } from '@/components/controls/error-boundary/error-boundary';
 import { Extension } from '@/models/extension';
 import { ExtensionChangeType } from '@/enums/extension-change-type';
@@ -64,6 +65,7 @@ import { Perk } from '@/models/perk';
 import { PerkPanel } from '@/components/panels/elements/perk-panel/perk-panel';
 import { Project } from '@/models/project';
 import { ProjectPanel } from '@/components/panels/elements/project-panel/project-panel';
+import { RecentLogic } from '@/logic/recent-logic';
 import { SearchBox } from '@/components/controls/text-input/text-input';
 import { SelectorRow } from '@/components/panels/selector-row/selector-row';
 import { SharedElementKind } from '@/logic/sharing-logic';
@@ -414,6 +416,25 @@ export const LibraryListPage = (props: Props) => {
 			return null;
 		};
 
+		const getListItemContent = (element: Element) => {
+			if ((category === 'monster-group') && showMonsters) {
+				return <MonsterInfo monster={element as Monster} />;
+			}
+
+			const name = element.name || `Unnamed ${Format.capitalize(category.split('-').join(' '))}`;
+
+			if (category === 'encounter') {
+				return (
+					<>
+						<div>{name}</div>
+						<EncounterSummary encounter={element as Encounter} sourcebooks={directorSourcebooks} />
+					</>
+				);
+			}
+
+			return name;
+		};
+
 		const getElementListItems = () => {
 			const listItems: ReactNode[] = [];
 
@@ -434,7 +455,7 @@ export const LibraryListPage = (props: Props) => {
 						<SelectorRow
 							key={a.id}
 							selected={selectedID === a.id}
-							content={(category === 'monster-group') && showMonsters ? <MonsterInfo monster={a as Monster} /> : a.name || `Unnamed ${Format.capitalize(category.split('-').join(' '))}`}
+							content={getListItemContent(a)}
 							info={LibraryLogic.getInfo(a, category, showMonsters)}
 							onSelect={() => {
 								if (isSmall) {
@@ -772,7 +793,7 @@ export const LibraryListPage = (props: Props) => {
 							Export as Data
 						</Button>
 						{
-							[ 'item', 'monster', 'title' ].includes(cat) ?
+							[ 'item', 'monster', 'title', 'encounter' ].includes(cat) ?
 								<Button onClick={() => props.copyElementCode(cat as SharedElementKind, element)}>
 									Copy Share Code
 								</Button>
@@ -959,6 +980,15 @@ export const LibraryListPage = (props: Props) => {
 			importElement={props.importElement}
 		/>
 	);
+
+	// Remembered for the welcome page's recently viewed list. In monster view the selection is a
+	// single monster, which the Library can't reopen from a link, so its group is remembered instead.
+	const recentID = selected ? (((category === 'monster-group') && showMonsters) ? SourcebookLogic.getMonsterGroup(props.sourcebooks, selected.id)?.id : selected.id) : undefined;
+	useEffect(() => {
+		if (recentID) {
+			RecentLogic.add({ type: 'element', kind: category, id: recentID });
+		}
+	}, [ category, recentID ]);
 
 	return (
 		<ErrorBoundary>

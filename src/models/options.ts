@@ -5,11 +5,11 @@ export interface Options {
 	// App
 	cookieConsent: boolean;
 	showDataSource: boolean;
-	showTips: boolean;
 	newUI: boolean;
 	sidebarCollapsed: boolean;
 	// New UI, tablet and desktop: the quick actions are folded away into their button (open by default)
 	quickActionsCollapsed: boolean;
+	show3DDice: boolean;
 	// Hero
 	shownStandardAbilities: string[];
 	xpPerLevel: number;

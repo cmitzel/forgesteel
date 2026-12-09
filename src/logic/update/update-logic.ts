@@ -772,8 +772,8 @@ ${encounter.objective.victories}`
 			options.showDataSource = false;
 		}
 
-		if (options.showTips === undefined) {
-			options.showTips = true;
+		if (options.show3DDice === undefined) {
+			options.show3DDice = false;
 		}
 
 		if (options.newUI === undefined) {
@@ -798,10 +798,6 @@ ${encounter.objective.victories}`
 
 		if (options.singlePage === undefined) {
 			options.singlePage = false;
-		}
-
-		if (options.showSources === undefined) {
-			options.showSources = false;
 		}
 
 		if (options.compactView === undefined) {
@@ -1085,6 +1081,14 @@ ${encounter.objective.victories}`
 			.forEach(tile => {
 				if (tile.content === undefined) {
 					tile.content = { type: 'color', color: 'C8C8C8FF' };
+				}
+			});
+
+		map.items
+			.filter(item => item.type === 'wall')
+			.forEach(wall => {
+				if (wall.texture === undefined) {
+					wall.texture = wall.isOpenable ? 'door' : 'masonry';
 				}
 			});
 	};

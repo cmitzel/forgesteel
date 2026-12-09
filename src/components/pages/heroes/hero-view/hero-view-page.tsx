@@ -3,7 +3,7 @@ import { AppFooter, FooterParams } from '@/components/panels/app-footer/app-foot
 import { ArrowUpOutlined, CloseOutlined, CopyOutlined, DeleteOutlined, EditOutlined, UploadOutlined } from '@ant-design/icons';
 import { ElementSheet, ElementViewTarget } from '@/components/panels/new-ui/elements/element-view/element-view';
 import { PlaceholderInfo, PlaceholderSheet } from '@/components/controls/new-ui/placeholder/placeholder';
-import { ReactNode, useMemo, useState } from 'react';
+import { ReactNode, useEffect, useMemo, useState } from 'react';
 import { TutorialModeDialog, getTutorialModeName } from '@/components/panels/new-ui/hero-sheet/tutorial-mode-dialog';
 import { useHeroes, useOptions } from '@/contexts/data-context';
 import { Ability } from '@/models/ability';
@@ -35,6 +35,7 @@ import { Monster } from '@/models/monster';
 import { NamePanel } from '@/components/panels/hero/name/name-panel';
 import { PageToolbar } from '@/components/panels/new-ui/page-toolbar/page-toolbar';
 import { Portrait } from '@/components/controls/new-ui/portrait/portrait';
+import { RecentLogic } from '@/logic/recent-logic';
 import { ReferenceSheet } from '@/components/panels/new-ui/elements/reference-sheet/reference-sheet';
 import { RulesPage } from '@/enums/rules-page';
 import { Sourcebook } from '@/models/sourcebook';
@@ -118,6 +119,14 @@ export const HeroViewPage = (props: Props) => {
 	useTitle(hero?.name || 'Unnamed Hero');
 	// New UI sheet: shows its own changes straight away, ahead of the debounced save
 	const sheetHero = useOptimisticHero(hero, props.updateHero);
+
+	// Remembered for the welcome page's recently viewed list
+	const recentID = hero?.id;
+	useEffect(() => {
+		if (recentID) {
+			RecentLogic.add({ type: 'hero', id: recentID });
+		}
+	}, [ recentID ]);
 
 	if (!hero) {
 		return (

@@ -85,6 +85,13 @@ export const SettingsModal = (props: Props) => {
 			saveOptions(copy);
 		};
 
+		const setShow3DDice = (value: boolean) => {
+			const copy = Utils.copy(options);
+			copy.show3DDice = value;
+			setOptions(copy);
+			saveOptions(copy);
+		};
+
 		return (
 			<Expander title='Appearance'>
 				<Space orientation='vertical' style={{ width: '100%' }}>
@@ -100,6 +107,7 @@ export const SettingsModal = (props: Props) => {
 						]}
 					/>
 					<Toggle label='Show data source' value={options.showDataSource} onChange={setShowDataSource} />
+					<Toggle label='Show 3D dice when rolling' value={options.show3DDice} onChange={setShow3DDice} />
 				</Space>
 			</Expander>
 		);
@@ -195,13 +203,6 @@ export const SettingsModal = (props: Props) => {
 			saveOptions(copy);
 		};
 
-		const setShowSources = (value: boolean) => {
-			const copy = Utils.copy(options);
-			copy.showSources = value;
-			setOptions(copy);
-			saveOptions(copy);
-		};
-
 		const setSinglePage = (value: boolean) => {
 			const copy = Utils.copy(options);
 			copy.singlePage = value;
@@ -227,7 +228,6 @@ export const SettingsModal = (props: Props) => {
 			<Expander title='Heroes - Interactive View'>
 				<Space orientation='vertical' style={{ width: '100%' }}>
 					<Toggle label='Show skills in groups' value={options.showSkillsInGroups} onChange={setShowSkillsInGroups} />
-					<Toggle label='Show feature / ability sources' value={options.showSources} onChange={setShowSources} />
 					<LabelControl
 						label='Ability card width'
 						control={

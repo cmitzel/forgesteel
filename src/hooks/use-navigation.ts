@@ -78,6 +78,12 @@ export const useNavigation = () => {
 		// New UI only: the Settings page, at one of its categories
 		goToSettings: (category?: string) => {
 			return navigate(category ? `/settings/${category}` : '/settings');
+		},
+		goToHelp: (topicID?: string) => {
+			if (topicID) {
+				return navigate(`/help/${topicID}`);
+			}
+			return navigate('/help');
 		}
 	};
 };

@@ -221,6 +221,33 @@ export class AbilityLogic {
 		return keywords;
 	};
 
+	/**
+	 * A short lowercase word for the kind of action an ability is, used to pick its colour
+	 * (main, maneuver, trigger, move, villain, champion, perform); empty for no action.
+	 */
+	static getUsageMonogram = (ability: Ability, hero?: Hero) => {
+		if (AbilityLogic.getKeywords(ability, hero).includes(AbilityKeyword.Performance)) {
+			return 'perform';
+		}
+
+		switch (ability.type.usage) {
+			case AbilityUsage.MainAction:
+				return 'main';
+			case AbilityUsage.Maneuver:
+				return 'maneuver';
+			case AbilityUsage.Trigger:
+				return 'trigger';
+			case AbilityUsage.Move:
+				return 'move';
+			case AbilityUsage.VillainAction:
+				return 'villain';
+			case AbilityUsage.ChampionAction:
+				return 'champion';
+		}
+
+		return '';
+	};
+
 	static getDistance = (distance: AbilityDistance, ability?: Ability, hero?: Hero) => {
 		if (distance.type === AbilityDistanceType.Self) {
 			if (distance.qualifier) {

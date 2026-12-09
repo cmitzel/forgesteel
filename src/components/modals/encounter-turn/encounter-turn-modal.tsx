@@ -1,13 +1,17 @@
-import { Button, Divider, Flex, Space } from 'antd';
+import { Alert, Button, Divider, Flex, Space } from 'antd';
 import { ConditionEndType, ConditionType } from '@/enums/condition-type';
 import { Encounter, EncounterGroup } from '@/models/encounter';
 import { HeroInfo, MonsterInfo } from '@/components/panels/token/token';
 import { Condition } from '@/models/condition';
 import { ConditionLogic } from '@/logic/condition-logic';
+import { DiceTray } from '@/components/panels/dice-tray/dice-tray';
+import { DieResult } from '@/models/die-result';
+import { DieType } from '@/enums/die-type';
 import { EncounterLogic } from '@/logic/encounter-logic';
 import { FactionType } from '@/enums/faction-type';
 import { Field } from '@/components/controls/field/field';
 import { Format } from '@/utils/format';
+import { GroupColorDot } from '@/components/controls/group-color/group-color';
 import { HeaderText } from '@/components/controls/header-text/header-text';
 import { Hero } from '@/models/hero';
 import { Markdown } from '@/components/controls/markdown/markdown';
@@ -16,6 +20,7 @@ import { MonsterOrganizationType } from '@/enums/monster-organization-type';
 import { Random } from '@/utils/random';
 import { SelectablePanel } from '@/components/controls/selectable-panel/selectable-panel';
 import { Utils } from '@/utils/utils';
+import { useOptions } from '@/contexts/data-context';
 import { useState } from 'react';
 
 import './encounter-turn-modal.scss';
@@ -173,7 +178,7 @@ export const EncounterTurnModal = (props: Props) => {
 			return (
 				<SelectablePanel key={group.id} onSelect={onClick}>
 					<HeaderText tags={group.faction === FactionType.Ally ? [ 'Ally' ] : []} style={{ marginTop: '0' }}>
-						{group.name ? group.name : `Group ${encounter.groups.indexOf(group) + 1}`}
+						<GroupColorDot color={group.color} />{group.name ? group.name : `Group ${encounter.groups.indexOf(group) + 1}`}
 					</HeaderText>
 					<Space orientation='vertical' style={{ width: '100%' }}>
 						{
@@ -207,8 +212,11 @@ export const EncounterTurnModal = (props: Props) => {
 			);
 		};
 
-		const activeEnemyGroups = encounter.groups.filter(g => (g.faction === FactionType.Enemy) && !EncounterLogic.isGroupDefeated(g));
-		const activeAllyGroups = encounter.groups.filter(g => (g.faction === FactionType.Ally) && !EncounterLogic.isGroupDefeated(g));
+		// Reinforcements that haven't arrived yet don't take turns
+		const inFight = encounter.groups.filter(g => !EncounterLogic.isGroupDefeated(g) && !EncounterLogic.isGroupPending(g, encounter));
+		const activeEnemyGroups = inFight.filter(g => g.faction === FactionType.Enemy);
+		const activeAllyGroups = inFight.filter(g => g.faction === FactionType.Ally);
+		const arrivingNextRound = encounter.groups.filter(g => (g.slots.length > 0) && (g.arrivesInRound === encounter.round + 1));
 		const activeHeroes = encounter.heroes.filter(h => !h.state.defeated);
 
 		if (!encounter.initiative) {
@@ -256,18 +264,28 @@ export const EncounterTurnModal = (props: Props) => {
 				content.push(
 					<div key='start-round'>
 						<HeaderText>Round {encounter.round + 1}</HeaderText>
+						{
+							arrivingNextRound.length > 0 ?
+								<Alert
+									type='warning'
+									showIcon={true}
+									style={{ marginBottom: '10px' }}
+									title={`Reinforcements arrive this round: ${arrivingNextRound.map(g => g.name || `Group ${encounter.groups.indexOf(g) + 1}`).join(', ')}`}
+								/>
+								: null
+						}
 						<div className='ds-text'>
 							Select a {encounter.initiative === 'monsters' ? 'monster group' : 'hero or ally'} to start the round and gain <b>{EncounterLogic.getMaliceGained(encounter)} malice</b>.
 						</div>
 						<Space orientation='vertical' style={{ width: '100%' }}>
 							{
 								encounter.initiative === 'monsters' ?
-									activeEnemyGroups
+									[ ...activeEnemyGroups, ...arrivingNextRound.filter(g => g.faction === FactionType.Enemy) ]
 										.filter(g => g.encounterState === 'ready')
 										.map(g => getGroupButton(g, () => startRound(g.id)))
 									:
 									[
-										...activeAllyGroups
+										...[ ...activeAllyGroups, ...arrivingNextRound.filter(g => g.faction === FactionType.Ally) ]
 											.filter(g => g.encounterState === 'ready')
 											.map(g => getGroupButton(g, () => startRound(g.id))),
 										...activeHeroes
@@ -446,19 +464,50 @@ interface SimpleRollPanelProps {
 
 const SimpleRollPanel = (props: SimpleRollPanelProps) => {
 	const [ roll, setRoll ] = useState<number | null>(null);
+	const [ dice, setDice ] = useState<DieResult[] | null>(null);
+	const [ rolling, setRolling ] = useState<boolean>(false);
+	const options = useOptions();
+
+	const rollDie = () => {
+		const value = Random.die(10);
+		setRoll(value);
+
+		if (options.show3DDice) {
+			// The result is revealed once the die comes to rest
+			setDice([ { type: DieType.D10, value: value } ]);
+			setRolling(true);
+		}
+	};
 
 	return (
 		<div className='simple-roll-panel'>
 			{
 				roll === null ?
-					<Button block={true} onClick={() => setRoll(Random.die(10))}>
+					<Button block={true} onClick={rollDie}>
 						{props.label}: Roll 1d10
 					</Button>
-					:
+					: null
+			}
+			{
+				dice ?
+					<DiceTray
+						dice={dice}
+						height={140}
+						onSettled={values => {
+							setRoll(values[0]);
+							setRolling(false);
+						}}
+						onReroll={() => setRolling(true)}
+					/>
+					: null
+			}
+			{
+				(roll !== null) && !rolling ?
 					<Field
 						label={roll}
 						value={<Markdown text={roll <= 5 ? props.text1to5 : props.text6to0} useSpan={true} />}
 					/>
+					: null
 			}
 		</div>
 	);
